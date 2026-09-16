@@ -1,0 +1,61 @@
+/* A continuous astronomical plate, sized against a stable mobile viewport. */
+.destination-index{padding-top:0;margin-bottom:2rem}
+.map-in-cosmos{visibility:hidden}
+.cosmos{width:100%;margin-left:0;height:540vh;height:540svh;margin-top:0;isolation:isolate;z-index:3}
+.cosmos-stage{top:0;height:100vh;height:100svh;contain:layout paint}
+.cosmos-stage canvas{width:100%;height:100%;display:block}
+.cosmos-cap{top:0;bottom:auto;left:0;right:0;margin:0;font-size:clamp(.88rem,1.3vw,1.08rem);line-height:1.5;letter-spacing:.28em;color:#babfb9;transition:none;will-change:transform,opacity}
+html.cosmos-enhanced body,html.cosmos-enhanced .nav{transition:none}
+html.cosmic-night{color-scheme:dark}
+.nav.cosmos-active{--ink:var(--cosmos-nav-ink);--ink-dim:var(--cosmos-nav-ink);--accent:var(--cosmos-nav-ink);--bg:var(--cosmos-control-bg)}
+#astro{margin-top:-98vh;margin-top:-98svh;border-top-color:transparent}
+.chapter#astro{border-top-color:transparent}
+#astro .titlecard,#astro .chapter-intro{position:relative;z-index:1;transform:translate3d(0,var(--cosmos-copy-shift,0px),0);transition:none}
+#astro .titlecard{opacity:var(--cosmos-text-arrival,1)}
+#astro .chapter-intro{opacity:var(--cosmos-intro-arrival,1)}
+#astroGrid{opacity:var(--cosmos-arrival,1);transform:translate3d(var(--cosmos-photo-shift-x,0px),var(--cosmos-photo-shift,0px),0)}
+#astroGrid .swiper-slide-active img{transform:scale(var(--cosmos-photo-scale,1))}
+#astroGrid[inert] .swiper-slide{transition:none}
+#astroGrid .swiper-slide:not(.swiper-slide-active){opacity:calc(.3 * var(--cosmos-details-arrival,1))}
+#astroGrid .vw-dock,#astroGrid .vw-cap,#astroGrid .vw-arr{opacity:var(--cosmos-details-arrival,1);transition:none}
+#astroWrap{opacity:var(--cosmos-sky-arrival,1)}
+html.cosmos-enhanced #astroGrid .viewer.reveal{transform:none;opacity:1;transition:none}
+.cosmos-cue{position:absolute;top:76%;left:20px;right:20px;text-align:center;pointer-events:none;opacity:0;font:clamp(1.25rem,2.2vw,2rem)/1.5 var(--serif);letter-spacing:.06em}
+.cosmos-cue small{display:block;margin-top:.65rem;font:400 .65rem/1.5 var(--sans);letter-spacing:.2em}
+html.cosmic-night .lightbox{background:rgba(8,10,11,.97);--ink:#faf9f5;--ink-dim:#b0aea5;--accent:#ebdbbc;--panel:#202220;--hairline-strong:rgba(235,219,188,.3)}
+
+.cosmos-reduced{height:auto;margin:1rem 0 4rem!important;width:100%;padding:2rem max(6vw,calc((100vw - 80rem)/2))}
+.cosmos-reduced .cosmos-stage{display:contents}
+.cosmos-reduced #cosmosCanvas,.cosmos-reduced .cosmos-cap{display:none}
+.cosmos-reduced .cosmos-cue{position:static;margin:0 auto 2rem;opacity:1}
+.cosmos-stills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:rgba(235,219,188,.14)}
+.cosmos-stills[hidden]{display:none}
+.cosmos-stills figure{background:#141413;padding-bottom:1.5rem}
+.cosmos-stills canvas{display:block;width:100%;height:250px}
+.cosmos-stills figcaption{text-align:center;color:#b9c0bd;font:.8rem var(--serif);letter-spacing:.16em}
+.cosmos-reduced+#astro{margin-top:0}
+@media(max-width:760px){
+  .cosmos{height:470vh;height:470svh}
+  #astro{margin-top:-98vh;margin-top:-98svh;border-top-color:transparent}
+  .cosmos-reduced{height:auto;padding:1rem 20px;margin-bottom:2rem!important}
+  .cosmos-stills{grid-template-columns:1fr}
+  .cosmos-stills canvas{height:220px}
+  .cosmos-cue{font-size:clamp(1.1rem,4.8vw,1.4rem)}
+}
+@media(max-height:500px){.cosmos-cue{top:78%;font-size:1.15rem}.cosmos-cue small{margin-top:.3rem;font-size:.55rem}}
+/* Short landscape screens exhibit the photograph beside its introduction so
+   the final galaxy stays in view instead of flying below the fold. */
+@media(max-height:500px) and (min-aspect-ratio:3/2){
+  #astro{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:3vw;align-items:start;padding-top:100px}
+  #astro .titlecard{grid-column:1;grid-row:1;margin-bottom:.75rem;gap:.6rem}
+  #astro .titlecard h2{font-size:clamp(1.3rem,3vw,1.8rem);line-height:1.35}
+  #astro .tc-line{flex-basis:1rem}#astro .tc-en{margin-left:.6rem;font-size:.48rem}
+  #astro .chapter-intro{grid-column:1;grid-row:2;font-size:.78rem;line-height:1.8;margin:0;align-self:start}
+  #astroGrid{grid-column:2;grid-row:1/3;min-width:0}
+  #astro .viewer-main{height:58vh;height:58svh;min-height:0}
+  #astro .vw-dock{margin-top:1rem}
+}
+/* A direct chapter link lands on the completed photograph, not mid-transition. */
+#astro{scroll-margin-top:calc(2vh - 100px);scroll-margin-top:calc(2svh - 100px)}
+.cosmos-reduced+#astro{scroll-margin-top:1rem}
+@media(max-width:760px){#astro{scroll-margin-top:calc(2vh - 82px);scroll-margin-top:calc(2svh - 82px)}.cosmos-reduced+#astro{scroll-margin-top:1rem}}

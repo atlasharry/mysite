@@ -298,6 +298,7 @@ html[lang="en"] .dintro{letter-spacing:.01em}
 .dlb{position:fixed;inset:0;z-index:60;background:rgba(26,21,12,.93);touch-action:none;
   display:flex;align-items:center;justify-content:center;padding:3.5rem 4.5rem;
   opacity:0;transition:opacity .28s ease}
+.dlb[hidden]{display:none}
 .dlb.show{opacity:1}
 .dlb-print{background:#fdfbf6;padding:12px 12px 14px;border-radius:2px;margin:0;
   box-shadow:0 30px 80px rgba(0,0,0,.55);max-width:min(92vw,1100px)}
@@ -321,4 +322,30 @@ html[lang="en"] .dintro{letter-spacing:.01em}
   .dlb-back{display:block}
   .dlb-x{font-size:2.7rem;padding:1rem 1.2rem}
   .dlb-print img{max-height:calc(100vh - 11rem)}
+}
+
+/* Shared gallery interaction refinements. */
+:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
+.dback,#dlang,.dfoot a{min-height:44px;display:inline-flex;align-items:center}
+#dlang{min-width:44px;justify-content:center}
+.dlb button{min-width:44px;min-height:44px}
+.dlb{overscroll-behavior:contain}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* The diary keeps its paper and binding without squeezing tablet prose. */
+@media(min-width:761px) and (max-width:900px){
+  .diaryrow{grid-template-columns:1fr;gap:2.2rem}
+  .dnote{width:100%;max-width:330px;margin:0 auto}
+}
+@media(max-width:480px){
+  .diary-page{padding-left:20px;padding-right:20px}
+  .notebook{padding-left:24px;padding-right:10px}
+  .notebook::before{left:1px;width:18px}
+  .dsheet{padding:1.7rem 12px 1.8rem 18px;transform:none}
+  .dsheet::before{left:10px}
+  .dhero-copy h1{min-height:82px}
+  .dhero-copy .dsub{padding-right:0}
 }

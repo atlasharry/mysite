@@ -25,7 +25,7 @@
   }
   function pic(base, ar, alt){
     return '<img src="' + base + '.webp" alt="' + esc(alt || "") + '"' +
-      (ar ? ' style="aspect-ratio:' + ar + '"' : "") + ' loading="lazy">';
+      (ar ? ' style="aspect-ratio:' + ar + '"' : "") + ' loading="lazy" decoding="async">';
   }
 
 
@@ -635,12 +635,18 @@
       if(img.complete && img.naturalWidth) img.classList.add("ld");
       else img.addEventListener("load", function(){ img.classList.add("ld"); }, { once: true });
     });
+    var returnParams = new URLSearchParams({ lang: lang });
+    var returnTheme = q.get("theme");
+    if(returnTheme === "light" || returnTheme === "dark") returnParams.set("theme", returnTheme);
+    var returnHref = "../index.html?" + returnParams.toString() + "#mapWrap";
+    document.querySelector(".dback").href = returnHref;
+    document.getElementById("footBack").href = returnHref;
     wireLightbox();
   }
 
   /* ---- 灯箱：手账里的每张照片都能点开 ----
      桌面：←/→ 翻页、Esc 或点空白关闭；触屏：横滑翻页、竖滑关闭、底部返回 */
-  var lb = null, lbList = [], lbIdx = 0;
+  var lb = null, lbList = [], lbIdx = 0, lbRelease = null;
   function lbBuild(){
     lb = document.createElement("div");
     lb.className = "dlb";
@@ -665,6 +671,7 @@
     });
     var sw = null;
     lb.addEventListener("pointerdown", function(e){ sw = { x: e.clientX, y: e.clientY }; }, { passive: true });
+    lb.addEventListener("pointercancel", function(){ sw = null; });
     lb.addEventListener("pointerup", function(e){
       if(!sw) return;
       var dx = e.clientX - sw.x, dy = e.clientY - sw.y;
@@ -682,15 +689,18 @@
     img.alt = it.cap || "";
     lb.querySelector(".dlb-cap").textContent = it.cap || "";
     lb.querySelector(".dlb-back").textContent = (lang === "zh") ? "← 返回" : "← Back";
-    lb.hidden = false;
-    document.body.style.overflow = "hidden";
-    requestAnimationFrame(function(){ lb.classList.add("show"); });
+    if(lb.hidden){
+      lb.hidden = false; lockScroll();
+      lb.setAttribute("aria-label", lang === "zh" ? "旅行照片" : "Travel photographs");
+      lbRelease = activateDialog(lb, lbClose);
+    }
+    requestAnimationFrame(function(){ if(!lb.hidden) lb.classList.add("show"); });
   }
   function lbClose(){
     if(!lb || lb.hidden) return;
     lb.classList.remove("show");
-    document.body.style.overflow = "";
-    setTimeout(function(){ lb.hidden = true; }, 280);
+    lb.hidden = true; unlockScroll();
+    if(lbRelease){ lbRelease(); lbRelease = null; }
   }
   function lbNav(d){ lbOpen(lbIdx + d); }
   function wireLightbox(){
@@ -699,12 +709,16 @@
     /* DOM 顺序 = 列表顺序：主相纸、拍立得、照片墙 */
     document.querySelectorAll(".dhero-photos .print, .dwall .snap").forEach(function(f, i){
       f.classList.add("openable");
+      f.tabIndex = 0; f.setAttribute("role", "button");
+      f.setAttribute("aria-label", (lang === "zh" ? "查看照片 " : "View photograph ") + (i + 1));
+      f.setAttribute("aria-haspopup", "dialog");
+      f.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); lbOpen(i); } });
       f.addEventListener("click", function(){ lbOpen(i); });
     });
   }
 
   document.addEventListener("DOMContentLoaded", function(){
-    if(!D){ location.replace("../#mapWrap"); return; }
+    if(!D){ location.replace("../index.html#mapWrap"); return; }
     render();
     document.getElementById("dlang").addEventListener("click", function(){
       lang = (lang === "zh") ? "en" : "zh";

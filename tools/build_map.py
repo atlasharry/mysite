@@ -59,11 +59,11 @@ def build_globe(res, step, min_deg2, outfile):
             xs = [p[0] for p in ring]; ys = [p[1] for p in ring]
             if (max(xs)-min(xs)) * (max(ys)-min(ys)) < min_deg2: continue
             if max(ys) < -58: continue
-            pts = [[round(p[0]), round(p[1])] for p in ring[::step]]
+            pts = [[round(p[0], 2), round(p[1], 2)] for p in ring[::step]]
             if len(pts) >= 3: rings.append(pts)
     js = "window.WORLD_GLOBE=" + json.dumps(rings, separators=(",", ":")) + ";\n"
     with open(outfile, "w", encoding="utf-8") as fh:
         fh.write(js)
     print("ok: %s -> %d rings, %.1f KB" % (outfile, len(rings), len(js) / 1024))
 
-build_globe("110m/physical/ne_110m_land.json", 4, 40.0, "js/worldmap-globe.js")
+build_globe("110m/physical/ne_110m_land.json", 2, 18.0, "js/worldmap-globe.js")

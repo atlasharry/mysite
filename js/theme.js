@@ -1,7 +1,7 @@
 (function(){
   var KEY = "site-theme";
-  var theme = "dark";
-  try { theme = localStorage.getItem(KEY) || "dark"; } catch(e){}
+  var theme = "light";
+  try { theme = localStorage.getItem(KEY) || "light"; } catch(e){}
   var q = null;
   try { q = new URLSearchParams(location.search).get("theme"); } catch(e){}
   if(q === "light" || q === "dark") theme = q;
@@ -11,7 +11,7 @@
   function apply(){
     document.documentElement.dataset.theme = theme;
     var btn = document.getElementById("themeToggle");
-    if(btn) btn.innerHTML = (theme === "dark") ? SUN : MOON;
+    if(btn){ btn.innerHTML = (theme === "dark") ? SUN : MOON; btn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme"); }
     dispatchEvent(new CustomEvent("themechange", { detail: theme }));
   }
   /* 主题切换必须整页同帧翻转：View Transition 做统一交叉淡变；
@@ -21,7 +21,7 @@
     var de = document.documentElement;
     de.classList.add("theming");
     var done = function(){ de.classList.remove("theming"); };
-    if(document.startViewTransition){
+    if(document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches){
       var vt = document.startViewTransition(apply);
       vt.finished.then(done, done);
     } else {

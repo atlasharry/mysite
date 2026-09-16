@@ -7,6 +7,9 @@ i18n: {
     travel:{zh:"旅行",en:"Travel"}, about:{zh:"关于",en:"About"}
   },
   hero: {
+    kicker:{zh:"影像、科学与途中的风景",en:"FILM, SCIENCE & THE WORLD IN BETWEEN"},
+    caption:{zh:"我看见的世界 · 作品 Ⅱ",en:"The World I See · Plate II"},
+    selected:{zh:"浏览作品",en:"Selected works"},
     tagline:{zh:"以镜头与模型，讲述同一个世界",en:"The same world, twice: once through a lens, once in code"},
     sub:{zh:"导演 · AI算法码农 · 白日梦想家",en:"Filmmaker · AI Researcher · Daydreamer"},
     story:{zh:"听听我的故事",en:"The story so far"},
@@ -18,17 +21,17 @@ i18n: {
     stills:{zh:"剧照",en:"Stills"},
     open:{zh:"简介 · 剧照 →",en:"Synopsis · Stills →"}
   },
-  ui: { back:{zh:"← 返回",en:"← Back"} },
+  ui: { skip:{zh:"跳到内容",en:"Skip to content"}, menu:{zh:"目录",en:"Menu"}, back:{zh:"← 返回",en:"← Back"} },
   aigc: { title:{zh:"AI × 创作",en:"AI × Art"}, alt:{zh:"AI × ART",en:"AI × 创作"} },
   research: { title:{zh:"研究与工程",en:"Research & Engineering"}, alt:{zh:"RESEARCH",en:"研究与工程"}, papers:{zh:"论文发表",en:"Publications"},
     resumeCta:{zh:"查看完整简历",en:"View full résumé"} },
-  astro: { title:{zh:"星空",en:"Astronomy"}, alt:{zh:"ASTRONOMY",en:"星空"},
+  astro: { bridge:{zh:"抬头，还有更远的世界。",en:"Now, let’s look up."}, title:{zh:"星空",en:"Astronomy"}, alt:{zh:"ASTRONOMY",en:"星空"},
     intro:{zh:"这些，是我仰望星空时拍下的画面。我幻想有一天能抵达宇宙的尽头，看看这个世界更广阔的样子。旅程还在继续，少年将继续探索这个世界。",
            en:"These are the frames I caught while looking up. I dream that one day I will reach the far end of the universe, and see how much wider this world can be. The journey goes on, and the boy keeps exploring."},
     empty:{zh:"银河与极光，整理中",en:"Galaxies and aurorae, coming soon"} },
   travel: {
     title:{zh:"旅行",en:"Travel"}, alt:{zh:"TRAVEL",en:"旅行"},
-    hint:{zh:"拖动地图 · 点击图钉，看看我在那里看见的世界",en:"Drag to roam · tap a pin to see what I saw there"},
+    hint:{zh:"放大探索 · 选择一个坐标，翻开旅行手账",en:"Zoom to explore · choose a place and open its story"},
     empty:{zh:"整理中",en:"Coming soon"},
     view:{zh:"点击查看",en:"Click to view"},
     diaryTip:{zh:"打开旅行手账 →",en:"Open travel diary →"},
@@ -38,7 +41,7 @@ i18n: {
     goto:{zh:"去看看我走过的世界",en:"See where I've been"}
   },
   about: { title:{zh:"关于",en:"About"}, alt:{zh:"ABOUT",en:"关于"}, resume:{zh:"查看简历",en:"Résumé"} },
-  footer: { line:{zh:"© 2026 余城宇 · Harry Yu",en:"© 2026 Chengyu (Harry) Yu"} },
+  footer: { note:{zh:"保持好奇，继续看见。",en:"Stay curious. Keep looking."}, line:{zh:"© 2026 余城宇 · Harry Yu",en:"© 2026 Chengyu (Harry) Yu"} },
   onboard: { tip:{zh:"在这里切换 中 / EN 与明暗主题",en:"Language & theme, right up here"} }
 },
 
@@ -160,7 +163,7 @@ exhibition: {
 },
 
 astro: [
-  { src:"assets/astro/astro-01", ar:"2000/1512", cap:{zh:"",en:""} },
+  { src:"assets/astro/astro-01", ar:"2000/1512", cosmosFit:{x:.501,y:.496,r:.427,angle:.553,squash:.47}, cap:{zh:"",en:""} },
   { src:"assets/astro/astro-02", ar:"2000/1336", cap:{zh:"",en:""} },
   { src:"assets/astro/astro-03", ar:"1910/1967", cap:{zh:"",en:""} },
   { src:"assets/astro/astro-04", ar:"1902/1270", cap:{zh:"",en:""} },

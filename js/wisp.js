@@ -16,8 +16,8 @@
     if(!hero || chars.length < 3 || !story || reduced || scrollY > 120){ lit(); fin(); return; }
     /* 每次会话只演一次：回访/刷新时入口立即点亮 */
     try {
-      if(sessionStorage.getItem("wisp")){ lit(); fin(); return; }
-      sessionStorage.setItem("wisp", "1");
+      if(sessionStorage.getItem("wisp-restored")){ lit(); fin(); return; }
+      sessionStorage.setItem("wisp-restored", "1");
     } catch(e){}
     setTimeout(function(){
       try { play(hero, chars); } catch(e){ lit(); fin(); }
@@ -25,6 +25,12 @@
   });
 
   function play(hero, chars){
+    chars = hero.querySelectorAll("h1 .hc");
+    hero.classList.add("exposing");
+    function settleName(){
+      hero.classList.remove("exposing");
+      hero.querySelectorAll("h1 .hc").forEach(function(c){ c.classList.remove("gh"); });
+    }
     var light = document.documentElement.dataset.theme === "light";
     var ACCD = light ? "rgba(156,124,71," : "rgba(235,219,188,";
 
@@ -54,6 +60,7 @@
 
     (function frame(now){
       var t = now - born;
+      if(document.hidden || scrollY > hero.offsetTop + hero.offsetHeight) t = 4600;
       ctx.clearRect(0, 0, W, H);
       /* 拉长匀速——星轨本就是匀速自转画出的 */
       var grow = seg(t, 700, 2950);
@@ -80,13 +87,13 @@
         ctx.fillStyle = ACCD + (s.al * (0.5 + 0.5 * shb) * (1 - out)) + ")";
         ctx.beginPath(); ctx.arc(hx, hy, s.sz, 0, 7); ctx.fill();
       }
-      if(t > 2950) chars.forEach(function(c){ c.classList.remove("gh"); });
+      if(t > 2950 && hero.classList.contains("exposing")) settleName();
       /* 收束完成即点亮正文——less is more */
       if(!litDone && t > 3900){ litDone = true; lit(); }
       if(t < 4500 && !gone) requestAnimationFrame(frame);
       else {
         cv.remove();
-        chars.forEach(function(c){ c.classList.remove("gh"); });
+        settleName();
         if(!litDone) lit();
         fin();
       }

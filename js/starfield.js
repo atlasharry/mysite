@@ -12,8 +12,9 @@
 window.createStarfield = function(canvas, opts){
   var o = Object.assign({ density: 6500, twinkle: true }, opts || {});
   var ctx = canvas.getContext("2d");
-  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var stars = [], W = 0, H = 0, visible = true;
+  var motion = matchMedia("(prefers-reduced-motion: reduce)");
+  var reduced = motion.matches;
+  var stars = [], W = 0, H = 0, visible = false;
 
   function resize(){
     var nw = canvas.clientWidth, nh = canvas.clientHeight;
@@ -51,22 +52,31 @@ window.createStarfield = function(canvas, opts){
     }
     ctx.globalAlpha = 1;
   }
-  var lastDraw = 0;
+  var lastDraw = 0, frameId = 0;
   function loop(now){
-    /* 30fps 足够闪烁质感；滚动中完全跳过绘制 */
-    if(visible && !window.__pageScrolling() && now - lastDraw > 33){
-      draw(now); lastDraw = now;
-    }
-    requestAnimationFrame(loop);
+    frameId = 0;
+    if(!visible || document.hidden || reduced || !o.twinkle) return;
+    if(!window.__pageScrolling() && now - lastDraw > 33){ draw(now); lastDraw = now; }
+    frameId = requestAnimationFrame(loop);
   }
-
+  function syncAnimation(){
+    if(visible && !document.hidden && !reduced && o.twinkle){
+      if(!frameId) frameId = requestAnimationFrame(loop);
+    } else if(frameId){ cancelAnimationFrame(frameId); frameId = 0; }
+  }
   resize();
+  /* The astronomy viewer and fonts can change this section after startup.
+     Keep the bitmap matched to its CSS box so stars never stretch into lines. */
+  if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);
   addEventListener("resize", resize);
   addEventListener("themechange", function(){ draw(performance.now()); });
-  if(!reduced){
-    requestAnimationFrame(loop);
-    new IntersectionObserver(function(en){ visible = en[0].isIntersecting; }, {threshold: 0}).observe(canvas);
-  }
+  document.addEventListener("visibilitychange", syncAnimation);
+  motion.addEventListener("change", function(event){
+    reduced = event.matches; draw(performance.now()); syncAnimation();
+  });
+  new IntersectionObserver(function(entries){
+    visible = entries[0].isIntersecting; syncAnimation();
+  }, { threshold: 0 }).observe(canvas);
   return { resize: resize };
 };
 

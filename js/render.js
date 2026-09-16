@@ -4,7 +4,7 @@
   function esc(s){ var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
   function pic(base, alt){
     return '<picture><source srcset="' + base + '.webp" type="image/webp">' +
-      '<img src="' + base + '.jpg" alt="' + esc(alt) + '" loading="lazy"></picture>';
+      '<img src="' + base + '.jpg" alt="' + esc(alt) + '" loading="lazy" decoding="async"></picture>';
   }
 
   /* ---- 共用：大图滑动组件（Swiper 驱动：方向锁定、触摸物理、中心舞台） ---- */
@@ -23,19 +23,25 @@
     items.forEach(function(it, i){
       var s = document.createElement("div");
       s.className = "swiper-slide";
+      s.cosmosFit = it.cosmosFit || null;
+      s.tabIndex = i === 0 ? 0 : -1; s.setAttribute("role", "button");
+      s.setAttribute("aria-label", (I18N.lang === "zh" ? "查看照片 " : "View photograph ") + (i + 1));
+      s.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); s.click(); } });
       s.innerHTML = '<img src="' + it.src + '.webp" loading="lazy" alt=""' +
         (it.ar ? ' style="aspect-ratio:' + it.ar + '"' : "") + '>';
       wrapper.appendChild(s);
       var th = document.createElement("img");
-      th.src = it.src + "-thumb.webp"; th.loading = "lazy"; th.className = "vw-th"; th.alt = "";
+      th.src = it.src + "-thumb.webp"; th.loading = "lazy"; th.className = "vw-th"; th.alt = (I18N.lang === "zh" ? "照片 " : "Photograph ") + (i + 1); th.tabIndex = 0; th.setAttribute("role", "button");
+      th.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); sw.slideTo(i); } });
       th.addEventListener("click", function(e){ e.stopPropagation(); sw.slideTo(i); });
       dock.appendChild(th);
     });
     function update(idx){
+      Array.prototype.forEach.call(wrapper.children, function(slide, k){ slide.tabIndex = k === idx ? 0 : -1; });
       var ths = dock.querySelectorAll(".vw-th");
-      ths.forEach(function(t2, k){ t2.classList.toggle("on", k === idx); });
+      ths.forEach(function(t2, k){ t2.classList.toggle("on", k === idx); t2.setAttribute("aria-pressed", String(k === idx)); });
       var active = ths[idx];
-      if(active) dock.scrollTo({ left: active.offsetLeft - dock.clientWidth/2 + active.clientWidth/2, behavior: "smooth" });
+      if(active) dock.scrollTo({ left: active.offsetLeft - dock.clientWidth/2 + active.clientWidth/2, behavior: reduced ? "instant" : "smooth" });
       var c = items[idx] ? (items[idx].cap || "") : "";
       cap.textContent = c; cap.style.display = c ? "" : "none";
     }
@@ -52,12 +58,17 @@
       passiveListeners: true,
       resistanceRatio: .65,
       speed: reduced ? 0 : 520,
-      on: { slideChange: function(){ update(this.activeIndex); } }
+      on: {
+        slideChange: function(){ update(this.activeIndex); },
+        transitionEnd: function(){ v.dispatchEvent(new Event("viewerchange", {bubbles:true})); }
+      }
     });
     /* 按宽高比显式定尺寸：高吃满舞台、宽不超视口，取小者；加载前后布局一致 */
+    var destroyed = false, retry = null;
     function sizeSlides(){
+      if(destroyed) return;
       var H = main.clientHeight;
-      if(!H){ setTimeout(sizeSlides, 120); return; }   /* 尚未入档时稍后重试 */
+      if(!H){ retry = setTimeout(sizeSlides, 120); return; }   /* 尚未入档时稍后重试 */
       var maxW = Math.min(innerWidth * 0.92, 960);
       Array.prototype.forEach.call(wrapper.children, function(s, i){
         var img = s.querySelector("img");
@@ -69,9 +80,14 @@
       });
       sw.update();
       sw.slideTo(sw.activeIndex, 0);
+      v.dispatchEvent(new Event("viewerchange", {bubbles:true}));
     }
     requestAnimationFrame(sizeSlides);
-    addEventListener("resize", sizeSlides);
+    var resizeObserver = new ResizeObserver(sizeSlides);
+    resizeObserver.observe(main);
+    v.destroyViewer = function(){
+      destroyed = true; clearTimeout(retry); resizeObserver.disconnect(); sw.destroy(true, true);
+    };
 
     /* 点击当前居中的图 -> 大图 */
     wrapper.addEventListener("click", function(e){
@@ -98,6 +114,9 @@
       h1.innerHTML = '<span class="hc">余</span><span class="hc">城</span><span class="hc">宇</span>' +
         '<span class="hero-en">HARRY YU</span>';
     }
+    if(h1.closest(".hero").classList.contains("exposing")){
+      h1.querySelectorAll(".hc").forEach(function(c){ c.classList.add("gh"); });
+    }
   }
 
   /* ---- 影像 ---- */
@@ -107,6 +126,11 @@
     SITE.films.forEach(function(f){
       var card = document.createElement("article");
       card.className = "film reveal";
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", t(SITE.i18n.films.open) + " · " + t(f.title));
+      card.setAttribute("aria-haspopup", "dialog");
+      card.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openFilm(f); } });
       var posterHtml = f.poster
         ? '<div class="film-poster">' + pic(f.poster, t(f.title)) + '</div>'
         : '<div class="film-poster typo"><span>' + esc(t(f.title)) + '</span></div>';
@@ -124,7 +148,7 @@
 
   function openFilm(f){
     var old = document.getElementById("filmSheet");
-    if(old) old.remove();
+    if(old) return;
     var ov = document.createElement("div");
     ov.className = "overlay"; ov.id = "filmSheet";
     var posterHtml = f.poster
@@ -151,7 +175,12 @@
     }
     document.body.appendChild(ov);
     lockScroll();
-    function closeSheet(){ ov.remove(); unlockScroll(); }
+    ov.setAttribute("aria-label", t(f.title));
+    var releaseFocus = activateDialog(ov, closeSheet);
+    function closeSheet(){
+      if(viewer && viewer.destroyViewer) viewer.destroyViewer();
+      ov.remove(); unlockScroll(); releaseFocus();
+    }
     ov.querySelector(".sheet-close").addEventListener("click", closeSheet);
     ov.querySelector(".sheet-back").addEventListener("click", closeSheet);
     ov.addEventListener("click", function(e){ if(e.target === ov) closeSheet(); });
@@ -163,7 +192,7 @@
     box.innerHTML = "";
     var bar = document.createElement("div");
     bar.className = "resume-bar reveal";
-    bar.innerHTML = '<a href="resume/" target="_blank" rel="noopener">' +
+    bar.innerHTML = '<a href="resume/index.html" target="_blank" rel="noopener">' +
       esc(t(SITE.i18n.research.resumeCta)) + ' ↗</a>';
     box.appendChild(bar);
     var tl = document.createElement("div");
@@ -217,7 +246,11 @@
           '<img src="' + w.src + '.jpg" alt="' + esc(ex.titleEn + " " + w.num) + '" loading="lazy" style="aspect-ratio:' + w.ar + '"></picture>' +
           '</span></div>' +
           '<figcaption><span class="art-num">' + w.num + '</span></figcaption>';
-        fig.querySelector(".frame").addEventListener("click", function(){
+        var frame = fig.querySelector(".frame");
+        frame.tabIndex = 0; frame.setAttribute("role", "button");
+        frame.setAttribute("aria-label", t(SITE.i18n.travel.view) + " · " + ex.titleEn + " " + w.num);
+        frame.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); frame.click(); } });
+        frame.addEventListener("click", function(){
           openLightbox(ex.works.map(function(x){ return { src: x.src + ".webp", cap: ex.titleZh + " · " + ex.titleEn + " " + x.num }; }), i);
         });
         row.appendChild(fig);
@@ -232,19 +265,21 @@
   function renderAstro(){
     var grid = $("#astroGrid"); if(!grid) return;
     if(!astroCanvasDone){
-      var wrap = $("#astroWrap");
-      var cv = document.createElement("canvas");
-      wrap.appendChild(cv);
-      createStarfield(cv, { density: 9000, night: true });   /* 星空章节永远是夜 */
-      astroCanvasDone = true;
+      var backdrop = document.getElementById("astroWrap");
+      if(backdrop){
+        var stars = document.createElement("canvas"); backdrop.appendChild(stars);
+        createStarfield(stars, { density: 9000, night: true }); astroCanvasDone = true;
+      }
     }
+    var previousViewer = grid.querySelector(".viewer");
+    if(previousViewer && previousViewer.destroyViewer) previousViewer.destroyViewer();
     grid.innerHTML = "";
     if(!SITE.astro.length){
       grid.innerHTML = '<p class="empty-state reveal">' + esc(t(SITE.i18n.astro.empty)) + '</p>';
       observeReveals(grid);
       return;
     }
-    var viewer = createViewer(SITE.astro.map(function(x){ return { src: x.src, ar: x.ar, cap: t(x.cap) }; }));
+    var viewer = createViewer(SITE.astro.map(function(x){ return { src: x.src, ar: x.ar, cosmosFit: x.cosmosFit, cap: t(x.cap) }; }));
     viewer.classList.add("reveal");
     grid.appendChild(viewer);
     observeReveals(grid);
@@ -259,7 +294,7 @@
       '<h2>' + esc(t(SITE.i18n.about.title)) + '<span class="tc-en">' + esc(t(SITE.i18n.about.alt)) + '</span></h2></header>' +
       '<p>' + esc(t(SITE.about.bio)) + '</p>' +
       '<div class="contact-row">' +
-      '<a href="resume/" target="_blank" rel="noopener">' + esc(t(SITE.i18n.about.resume)) + '</a>' +
+      '<a href="resume/index.html" target="_blank" rel="noopener">' + esc(t(SITE.i18n.about.resume)) + '</a>' +
       SITE.about.contact.map(function(c){
         return '<a href="' + c.url + '" target="_blank" rel="noopener">' + esc(t(c.label)) + '</a>';
       }).join("") + '</div></div>' +
@@ -268,22 +303,7 @@
       '<img src="' + SITE.about.portrait + '.jpg" alt="余城宇 Harry Yu" loading="lazy">' +
       '</picture></figure></div>';
     observeReveals(box);
-    requestAnimationFrame(sizeAboutPhoto);
   }
-  /* 照片高度 = 左栏（标题→按钮）高度，两端严格对齐。
-     照片高度决定其宽度、宽度又影响左栏换行——迭代到不动点，修缩放时大时小 */
-  function sizeAboutPhoto(){
-    var left = document.querySelector("#about .bio"), ph = document.querySelector(".about-photo");
-    if(!left || !ph) return;
-    if(innerWidth < 760){ ph.style.height = ""; return; }
-    for(var i = 0; i < 3; i++){
-      var h = left.getBoundingClientRect().height;
-      if(Math.abs((parseFloat(ph.style.height) || 0) - h) < 0.5) break;
-      ph.style.height = h + "px";
-    }
-  }
-  addEventListener("resize", sizeAboutPhoto);
-  addEventListener("load", sizeAboutPhoto);
 
   /* ---- 渲染调度：后续任务往这里注册 ---- */
   var renderers = [renderHeroName, renderFilms, renderResearch, renderExhibit, renderAstro, renderAbout];
