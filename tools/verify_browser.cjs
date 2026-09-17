@@ -30,9 +30,13 @@ const executablePath = process.env.CHROME_PATH || '/Applications/Google Chrome.a
         if (width <= 760) {
           const portrait = await page.locator('.about-photo').boundingBox();
           assert(Math.abs(portrait.x + portrait.width / 2 - width / 2) < 2, 'Phone portrait is centered');
-          const artWidths = await page.locator('.artwork img').evaluateAll(images => images.map(img => img.getBoundingClientRect().width));
-          assert.equal(artWidths.length, 5, 'All five framed works remain');
-          assert(artWidths.every(w => w >= 210), 'Phone framed photographs have a readable size');
+          const frames = await page.locator('.artwork .frame').evaluateAll(elements => elements.map(el => el.getBoundingClientRect().toJSON()));
+          assert.equal(frames.length, 5, 'All five framed works remain');
+          assert(frames.every(r => r.width >= 44 && r.height >= 44), 'Every photograph remains easy to tap');
+          if (width <= 600) {
+            assert(Math.abs(frames[0].top - frames[1].top) < 1 && Math.abs(frames[1].top - frames[2].top) < 1, 'First phone row shows three photographs together');
+            assert(Math.abs(frames[3].top - frames[4].top) < 1 && frames[3].top > frames[0].bottom, 'Second phone row shows two photographs together');
+          }
           await page.locator('#menuToggle').click();
           await page.locator('#navLinks a[href="#astro"]').waitFor({ state: 'visible', timeout: 3000 });
           await page.keyboard.press('Escape');

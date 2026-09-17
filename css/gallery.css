@@ -163,11 +163,19 @@ html{scroll-padding-top:100px}
 .onboard-tip{background:var(--panel);border:1px solid var(--accent-dim);color:var(--ink);padding:.55rem .9rem;border-radius:4px;text-shadow:none}
 @media(max-width:760px){.nav nav a[href="#astro"]{display:flex}}
 
-/* Small screens retain real, readable framed photographs. */
+/* A compact two-row exhibition: three photographs, then two. */
 @media(max-width:600px){
-  .wall-row{flex-direction:column;align-items:center;gap:2.4rem}
-  .artwork{width:min(100%,22rem);flex-basis:auto;flex-grow:0!important}
-  .exhibit-wall{gap:2.4rem}
-  .art-num{margin-right:0}
+  .exhibit-wall{gap:1.8rem;padding-top:.5rem}
+  .wall-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:clamp(8px,2.4vw,14px)}
+  .wall-row:last-child{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+  .artwork{width:auto;min-width:0}
+  .artwork::before{width:115%;top:-1.4rem;height:calc(100% + 2rem)}
+  .artwork .frame{padding:clamp(3px,1vw,5px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 8px 18px rgba(0,0,0,.3)}
+  :root[data-theme="light"] .artwork .frame{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 8px 18px rgba(20,20,19,.15)}
+  .artwork .mat{padding:clamp(4px,1.3vw,7px)}
+  .artwork figcaption{display:block;margin-top:.65rem}
+  .artwork .art-num{display:block;margin:0 0 .2rem;font-size:.6rem}
+  .art-title{font-size:clamp(.75rem,2.7vw,.9rem);line-height:1.4;overflow-wrap:anywhere}
+  .art-meta{margin-top:.3rem;font-size:.625rem;line-height:1.55;letter-spacing:0;overflow-wrap:anywhere}
 }
 .lb-back{min-height:44px;background:var(--panel);color:var(--ink);border-color:var(--hairline-strong)}
