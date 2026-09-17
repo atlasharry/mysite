@@ -19,6 +19,7 @@
   var detailWaiters = [];
   var buildSerial = 0;
   var handedOff = false;
+  var mapWidth = 1, mapHeight = 1, dragFrame = 0, pendingView = null;
 
   function t(value) {
     return I18N.t(value);
@@ -46,7 +47,12 @@
   }
 
   function aspect() {
-    return Math.max(1, wrap.clientWidth) / Math.max(1, wrap.clientHeight);
+    return mapWidth / mapHeight;
+  }
+
+  function measureMap() {
+    mapWidth = Math.max(1, wrap.clientWidth);
+    mapHeight = Math.max(1, wrap.clientHeight);
   }
 
   function overview() {
@@ -91,6 +97,9 @@
   }
 
   function stopAnimation() {
+    cancelAnimationFrame(dragFrame);
+    dragFrame = 0;
+    pendingView = null;
     if (!animation) return;
     cancelAnimationFrame(animation);
     animation = 0;
@@ -166,7 +175,7 @@
     var expectedOutline = outline;
     loadDetail(function (loaded) {
       if (!loaded || serial !== buildSerial || outline !== expectedOutline) return;
-      if (state.w < overview().w * .98 && !animation) outline.setAttribute("d", WORLD_MAP_PATH_DETAIL);
+      if (state.w < overview().w * .98 && !animation && !(drag && drag.moved)) outline.setAttribute("d", WORLD_MAP_PATH_DETAIL);
     });
   }
 
@@ -188,7 +197,7 @@
 
   function resizeMarkers() {
     if (!markerLayer) return;
-    var unit = state.w / Math.max(1, svg.clientWidth);
+    var unit = state.w / mapWidth;
     markerLayer.querySelectorAll(".map-marker,.map-cluster").forEach(function (el) {
       var point = el.__point;
       if (!point) return;
@@ -209,7 +218,7 @@
   }
 
   function clusters() {
-    var threshold = 32 * state.w / Math.max(1, svg.clientWidth);
+    var threshold = 32 * state.w / mapWidth;
     var groups = [];
     SITE.locations.forEach(function (loc) {
       var point = project(loc);
@@ -460,7 +469,13 @@
     head.className = "map-index-head";
     head.innerHTML = '<h3 class="map-index-title">' + esc(words("目的地", "Destinations")) +
       '</h3><span>' + SITE.locations.length + '</span><p>' +
-      esc(words("选择城市，翻开一页旅行手账", "Choose a place and open its travel diary")) + '</p>';
+      esc(words("从地图上的坐标探索，也可直接选择城市", "Explore the map, or choose a city from the list")) + '</p>' +
+      '<button class="map-explore-link" type="button"><span>' + esc(words("向下探索地图", "Explore the map below")) +
+      '</span><span class="map-guide-arrow" aria-hidden="true">↓</span></button>';
+    head.querySelector("button").addEventListener("click", function () {
+      wrap.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+      wrap.querySelector(".map-zoom-in").focus({ preventScroll: true });
+    });
     box.appendChild(head);
     var links = document.createElement("div");
     links.className = "map-index-links";
@@ -485,6 +500,7 @@
   function build() {
     wrap = document.getElementById("mapWrap");
     if (!wrap || !window.WORLD_MAP_PATH) return;
+    measureMap();
     stopAnimation();
     hideTooltip();
     dismissedTooltipAnchor = null;
@@ -589,6 +605,7 @@
 
   function bindMap() {
     svg.addEventListener("pointerdown", function (event) {
+      suppressClick = false;
       hideTooltip();
       if (event.pointerType === "touch" && state.w === overview().w) return;
       stopAnimation();
@@ -601,26 +618,35 @@
       if (!drag.moved) {
         if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy)) return;
         drag.moved = true;
+        closeChooser();
+        baseOutline();
         try { svg.setPointerCapture(event.pointerId); } catch (_) {}
       }
-      setView({
-        x: drag.vx - dx * state.w / svg.clientWidth,
-        y: drag.vy - dy * state.h / svg.clientHeight,
+      pendingView = {
+        x: drag.vx - dx * state.w / mapWidth,
+        y: drag.vy - dy * state.h / mapHeight,
         w: state.w,
         h: state.h
-      });
-      closeChooser();
+      };
+      if (!dragFrame) dragFrame = requestAnimationFrame(flushDrag);
     });
+    function flushDrag() {
+      cancelAnimationFrame(dragFrame);
+      dragFrame = 0;
+      if (pendingView) { var view = pendingView; pendingView = null; setView(view); }
+    }
     function endDrag(event) {
       if (!drag || drag.id !== event.pointerId) return;
+      flushDrag();
       var moved = drag.moved;
       suppressClick = moved;
       drag = null;
-      if (moved) renderMarkers();
+      if (moved) { renderMarkers(); settleOutline(); }
     }
     svg.addEventListener("pointerup", endDrag);
     svg.addEventListener("pointercancel", endDrag);
     svg.addEventListener("dblclick", function (event) {
+      if (event.target.closest(".map-marker,.map-cluster")) return;
       var point = pointFromEvent(event);
       zoom(.6, point.x, point.y);
     });
@@ -651,6 +677,7 @@
       if (size === lastSize) return;
       var wasOverview = Math.abs(state.w - lastOverviewWidth) < 1;
       lastSize = size;
+      measureMap();
       stopAnimation();
       setView(wasOverview ? overview() : state);
       lastOverviewWidth = overview().w;

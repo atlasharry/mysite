@@ -31,7 +31,7 @@ i18n: {
     empty:{zh:"银河与极光，整理中",en:"Galaxies and aurorae, coming soon"} },
   travel: {
     title:{zh:"旅行",en:"Travel"}, alt:{zh:"TRAVEL",en:"旅行"},
-    hint:{zh:"放大探索 · 选择一个坐标，翻开旅行手账",en:"Zoom to explore · choose a place and open its story"},
+    hint:{zh:"点击下方地图上的坐标，翻开旅行手账",en:"Tap a pin on the map below to open a travel diary"},
     empty:{zh:"整理中",en:"Coming soon"},
     view:{zh:"点击查看",en:"Click to view"},
     diaryTip:{zh:"打开旅行手账 →",en:"Open travel diary →"},

@@ -542,6 +542,17 @@
     }
     var r=wrap.getBoundingClientRect();
     geometry.top=r.top+pageY;geometry.height=r.height;geometry.total=Math.max(1,r.height-H);
+    /* A track starts D before the copy's original position and ends at the
+       same place in document flow. Sticky releases exactly at the photo's
+       arrival, without counter-scrolling the text from JavaScript. */
+    document.querySelectorAll(".astro-copy-track").forEach(function(track){
+      var previousLead=parseFloat(track.style.getPropertyValue("--cosmos-copy-lead"))||0;
+      var naturalTop=track.getBoundingClientRect().top+pageY+previousLead;
+      var lead=reduced?0:geometry.total*.20;
+      var top=naturalTop-(geometry.top+geometry.total);
+      track.style.setProperty("--cosmos-copy-lead",lead.toFixed(3)+"px");
+      track.style.setProperty("--cosmos-copy-top",reduced?"auto":top.toFixed(3)+"px");
+    });
     var img=document.querySelector("#astroGrid .swiper-slide-active img");
     if(img){
       var fit=img.parentElement.cosmosFit || {x:.5,y:.5,r:.36,angle:ROT,squash:SQ};
@@ -601,9 +612,6 @@
     arrivalStyle("--cosmos-arrival",alpha);
     arrivalStyle("--cosmos-details-arrival",detailsAlpha);
     arrivalStyle("--cosmos-sky-arrival",reduced?1:ease(seg(lastP,.86,.99)));
-    /* Bring the copy into its final composition before the photograph arrives;
-       native scrolling consumes this offset exactly, without a timed catch-up. */
-    arrivalStyle("--cosmos-copy-shift",(!reduced && lastP>.80 && lastP<1 ? -(1-lastP)*geometry.total : 0).toFixed(3)+"px");
     applyNightBg();
     wrap.dataset.progress=lastP.toFixed(4);
     if(!reduced && onstage && !locked){

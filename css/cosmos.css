@@ -10,7 +10,11 @@ html.cosmic-night{color-scheme:dark}
 .nav.cosmos-active{--ink:var(--cosmos-nav-ink);--ink-dim:var(--cosmos-nav-ink);--accent:var(--cosmos-nav-ink);--bg:var(--cosmos-control-bg)}
 #astro{margin-top:-98vh;margin-top:-98svh;border-top-color:transparent}
 .chapter#astro{border-top-color:transparent}
-#astro .titlecard,#astro .chapter-intro{position:relative;z-index:1;transform:translate3d(0,var(--cosmos-copy-shift,0px),0);transition:none}
+/* Native sticky follows compositor scrolling without waiting for a JS frame.
+   The trailing space and negative margin cancel, preserving the photo layout. */
+.astro-copy-track{--cosmos-copy-lead:0px;display:flow-root;position:relative;z-index:1;pointer-events:none;margin-top:calc(0px - var(--cosmos-copy-lead))}
+.astro-copy-track::after{content:"";display:block;height:var(--cosmos-copy-lead)}
+#astro .titlecard,#astro .chapter-intro{position:sticky;top:var(--cosmos-copy-top,auto);z-index:1;pointer-events:auto;transform:none;transition:none}
 #astro .titlecard{opacity:var(--cosmos-text-arrival,1)}
 #astro .chapter-intro{opacity:var(--cosmos-intro-arrival,1)}
 #astroGrid{opacity:var(--cosmos-arrival,1);transform:translate3d(var(--cosmos-photo-shift-x,0px),var(--cosmos-photo-shift,0px),0)}
@@ -34,6 +38,7 @@ html.cosmic-night .lightbox{background:rgba(8,10,11,.97);--ink:#faf9f5;--ink-dim
 .cosmos-stills canvas{display:block;width:100%;height:250px}
 .cosmos-stills figcaption{text-align:center;color:#b9c0bd;font:.8rem var(--serif);letter-spacing:.16em}
 .cosmos-reduced+#astro{margin-top:0}
+.cosmos-reduced+#astro .titlecard,.cosmos-reduced+#astro .chapter-intro{position:relative;top:auto}
 @media(max-width:760px){
   .cosmos{height:470vh;height:470svh}
   #astro{margin-top:-98vh;margin-top:-98svh;border-top-color:transparent}
@@ -48,6 +53,8 @@ html.cosmic-night .lightbox{background:rgba(8,10,11,.97);--ink:#faf9f5;--ink-dim
 @media(max-height:500px) and (min-aspect-ratio:3/2){
   #astro{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:3vw;align-items:start;padding-top:100px}
   #astro .titlecard{grid-column:1;grid-row:1;margin-bottom:.75rem;gap:.6rem}
+  #astro .astro-title-track{grid-column:1;grid-row:1}
+  #astro .astro-intro-track{grid-column:1;grid-row:2;align-self:start}
   #astro .titlecard h2{font-size:clamp(1.3rem,3vw,1.8rem);line-height:1.35}
   #astro .tc-line{flex-basis:1rem}#astro .tc-en{margin-left:.6rem;font-size:.48rem}
   #astro .chapter-intro{grid-column:1;grid-row:2;font-size:.78rem;line-height:1.8;margin:0;align-self:start}
