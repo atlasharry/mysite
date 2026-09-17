@@ -6,6 +6,7 @@
   var MIN_W = 150;
   var state = { x: 0, y: 0, w: 1000, h: 500 };
   var wrap, svg, outline, markerLayer, chooser, animation, drag;
+  var tooltip, tooltipAnchor, dismissedTooltipAnchor, tooltipHideTimer;
   var lastSize = "";
   var lastOverviewWidth = 1000;
   var suppressClick = false;
@@ -80,6 +81,7 @@
   }
 
   function setView(view) {
+    hideTooltip();
     state = normalize(view);
     svg.setAttribute("viewBox", [state.x, state.y, state.w, state.h].map(function (n) {
       return n.toFixed(2);
@@ -234,6 +236,7 @@
   function activate(el, fn) {
     el.addEventListener("click", function (event) {
       event.stopPropagation();
+      hideTooltip();
       if (suppressClick) {
         suppressClick = false;
         return;
@@ -243,8 +246,54 @@
     el.addEventListener("keydown", function (event) {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
+      hideTooltip();
       fn();
     });
+  }
+
+  function hideTooltip(fade) {
+    clearTimeout(tooltipHideTimer);
+    if (tooltipAnchor) tooltipAnchor.removeAttribute("aria-describedby");
+    tooltipAnchor = null;
+    if (!tooltip) return;
+    tooltip.classList.remove("is-visible");
+    if (fade && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      var closing = tooltip;
+      tooltipHideTimer = setTimeout(function () { closing.hidden = true; }, 200);
+    } else tooltip.hidden = true;
+  }
+
+  function labelMarker(el, name, meta) {
+    function show() {
+      if (!tooltip || el === dismissedTooltipAnchor || handedOff || chooser || animation || (drag && drag.moved)) return;
+      if (tooltipAnchor === el && !tooltip.hidden) return;
+      hideTooltip();
+      tooltipAnchor = el;
+      tooltip.querySelector(".map-tooltip-name").textContent = name;
+      tooltip.querySelector(".map-tooltip-meta").textContent = meta;
+      tooltip.hidden = false;
+      el.setAttribute("aria-describedby", tooltip.id);
+      var mapRect = wrap.getBoundingClientRect(), anchorRect = el.getBoundingClientRect();
+      var x = anchorRect.left + anchorRect.width / 2 - mapRect.left - wrap.clientLeft;
+      var y = anchorRect.top + anchorRect.height / 2 - mapRect.top - wrap.clientTop;
+      var width = tooltip.offsetWidth, height = tooltip.offsetHeight, pad = 12;
+      var top = y - height - 28, below = top < pad;
+      if (below) top = y + 28;
+      var left = Math.max(pad, Math.min(wrap.clientWidth - width - pad, x - width / 2));
+      tooltip.classList.toggle("is-below", below);
+      tooltip.style.setProperty("--map-label-anchor", Math.max(14, Math.min(width - 14, x - left)) + "px");
+      tooltip.style.left = left + "px";
+      tooltip.style.top = Math.max(pad, Math.min(wrap.clientHeight - height - pad, top)) + "px";
+      tooltip.classList.add("is-visible");
+    }
+    el.addEventListener("pointerenter", function (event) { if (event.pointerType !== "touch") show(); });
+    el.addEventListener("focus", show);
+    function leave() {
+      if (tooltipAnchor === el) hideTooltip(true);
+      if (dismissedTooltipAnchor === el) dismissedTooltipAnchor = null;
+    }
+    el.addEventListener("pointerleave", leave);
+    el.addEventListener("blur", leave);
   }
 
   function marker(loc) {
@@ -257,9 +306,8 @@
       "aria-label": words("打开旅行手账：", "Open travel diary: ") + name
     });
     group.__point = point;
-    var title = svgEl("title");
-    title.textContent = name;
-    group.appendChild(title);
+    labelMarker(group, name, Math.abs(loc.lat).toFixed(2) + "°" + (loc.lat < 0 ? "S" : "N") +
+      "  /  " + Math.abs(loc.lon).toFixed(2) + "°" + (loc.lon < 0 ? "W" : "E"));
     group.appendChild(svgEl("circle", { "class": "map-hit", "r": "22" }));
     group.appendChild(svgEl("circle", { "class": "map-dot", "r": "4" }));
     activate(group, function () { location.href = route(loc); });
@@ -274,9 +322,8 @@
       "aria-label": words("选择地点，共 ", "Choose a destination, ") + group.items.length
     });
     el.__point = { x: group.x, y: group.y };
-    var title = svgEl("title");
-    title.textContent = group.items.map(function (loc) { return t(loc.name); }).join(" · ");
-    el.appendChild(title);
+    labelMarker(el, group.items.map(function (loc) { return t(loc.name); }).join(" · "),
+      group.items.length + words(" 个旅行地点", " TRAVEL NOTES"));
     el.appendChild(svgEl("circle", { "class": "map-hit", "r": "22" }));
     el.appendChild(svgEl("circle", { "class": "map-cluster-disc", "r": "13" }));
     var text = svgEl("text");
@@ -287,6 +334,7 @@
   }
 
   function renderMarkers() {
+    hideTooltip();
     markerLayer.textContent = "";
     clusters().forEach(function (group) {
       markerLayer.appendChild(group.items.length === 1 ? marker(group.items[0]) : cluster(group));
@@ -303,6 +351,7 @@
   }
 
   function openChooser(group, anchor) {
+    hideTooltip();
     closeChooser();
     currentFocus = anchor;
     chooser = document.createElement("div");
@@ -408,6 +457,8 @@
     wrap = document.getElementById("mapWrap");
     if (!wrap || !window.WORLD_MAP_PATH) return;
     stopAnimation();
+    hideTooltip();
+    dismissedTooltipAnchor = null;
     var previousView = buildSerial ? Object.assign({}, state) : null;
     wrap.parentElement.querySelectorAll(".destination-index").forEach(function (el) { el.remove(); });
     buildSerial += 1;
@@ -432,6 +483,13 @@
     markerLayer = svgEl("g", { "class": "map-markers" });
     svg.appendChild(markerLayer);
     wrap.appendChild(svg);
+    tooltip = document.createElement("div");
+    tooltip.id = "mapTooltip";
+    tooltip.className = "map-tooltip";
+    tooltip.setAttribute("role", "tooltip");
+    tooltip.innerHTML = '<div class="map-tooltip-inner"><span class="map-tooltip-meta"></span><span class="map-tooltip-name"></span></div>';
+    tooltip.hidden = true;
+    wrap.appendChild(tooltip);
     [["60°N", 8, 77], ["0°", 8, 253], ["60°S", 8, 424], ["180°W", 12, 490], ["0°", 492, 490], ["180°E", 940, 490]].forEach(function (value) {
       var label = document.createElement("span");
       label.className = "map-coordinate";
@@ -483,7 +541,7 @@
       },
       hide: function (hidden) {
         handedOff = hidden;
-        if (hidden) { stopAnimation(); closeChooser(); drag = null; }
+        if (hidden) { stopAnimation(); closeChooser(); hideTooltip(); drag = null; }
         wrap.classList.toggle("map-in-cosmos", hidden);
         wrap.inert = hidden;
         if (hidden) wrap.setAttribute("aria-hidden", "true");
@@ -502,6 +560,7 @@
 
   function bindMap() {
     svg.addEventListener("pointerdown", function (event) {
+      hideTooltip();
       if (event.pointerType === "touch" && state.w === overview().w) return;
       stopAnimation();
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY, vx: state.x, vy: state.y, moved: false };
@@ -539,7 +598,11 @@
     if (!wrapBound) {
       wrapBound = true;
       wrap.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") closeChooser(true);
+        if (event.key === "Escape") {
+          closeChooser(true);
+          dismissedTooltipAnchor = tooltipAnchor;
+          hideTooltip();
+        }
       });
     }
     if (!documentBound) {

@@ -41,7 +41,7 @@ html{scroll-padding-top:100px}
 .bio p{font-size:clamp(.93rem,1.15vw,1.02rem);line-height:2.15;text-align:left;max-width:42rem}
 .about-photo{height:auto!important;width:100%;max-width:300px;margin-left:auto}
 .about-photo picture{width:100%}
-.about-photo img{width:100%;height:auto;aspect-ratio:1086/1290;border-radius:0;object-fit:cover;filter:saturate(.78)}
+.about-photo img{width:100%;height:auto;aspect-ratio:1086/1290;border-radius:0;object-fit:cover}
 .contact-row{gap:.65rem 1.4rem;margin-top:2rem}
 .contact-row a{border:0;border-bottom:1px solid var(--hairline-strong);padding:.55rem 0;font-size:.71rem;letter-spacing:.04em;min-height:44px}
 .contact-row a:hover{background:none;color:var(--ink)}
