@@ -97,11 +97,13 @@
 .map-corner-label { left: 24px; top: 24px; letter-spacing: .17em; }
 
 .map-chooser {
-  position: absolute; z-index: 6; display: grid; min-width: 150px;
-  max-height: calc(100% - 20px); overflow-y: auto; padding: .55rem;
-  background: color-mix(in srgb, var(--bg) 94%, transparent);
-  border: 1px solid var(--accent-dim); box-shadow: 0 12px 35px rgba(0, 0, 0, .18);
+  position: absolute; z-index: 6; display: grid; min-width: 200px; width: max-content; max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px); overflow-y: auto; padding: .75rem 1rem; border-radius: 12px;
+  background: var(--bg); background: color-mix(in srgb, var(--bg) 95%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, .16), inset 0 1px 0 color-mix(in srgb, var(--ink) 7%, transparent);
   transform: translate(-50%, -50%);
+  animation: map-place-arrive .28s cubic-bezier(.2,.75,.25,1) both;
 }
 .map-chooser strong {
   min-height: 44px; padding: .25rem 2.5rem .4rem .55rem; display: flex; align-items: center;
@@ -109,13 +111,18 @@
 }
 .map-chooser a {
   display: flex; align-items: center; min-height: 44px; padding: .35rem .55rem;
-  color: var(--ink); font-size: .82rem; line-height: 1.35; text-decoration: none;
+  color: var(--ink); font: 400 .95rem/1.45 var(--serif); text-decoration: none; border-radius: 5px;
 }
 .map-chooser a:hover, .map-chooser a:focus-visible { background: var(--accent); color: var(--bg); outline: none; }
 .map-chooser-close {
   position: absolute; top: .55rem; right: .55rem; width: 44px; height: 44px;
   border: 0; background: transparent; color: var(--ink-dim); font-size: 1.1rem; cursor: pointer;
 }
+.map-chooser-meta { color: var(--accent); padding: .2rem 2.5rem 0 .55rem; font: 500 .55rem/1.5 var(--sans); letter-spacing: .1em; }
+.map-place-card strong { min-height: 0; padding: .4rem 2.5rem .7rem .55rem; color: var(--ink); font: 400 1.2rem/1.5 var(--serif); letter-spacing: .06em; }
+.map-place-card a { margin-top: .15rem; border-top: 1px solid var(--hairline); border-radius: 0; color: var(--accent); font: 500 .75rem/1.5 var(--sans); }
+@keyframes map-place-arrive { from { opacity: 0; translate: 0 7px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .map-chooser { animation: none; } }
 
 .destination-index {
   display: grid; grid-template-columns: minmax(170px, .32fr) 1fr;

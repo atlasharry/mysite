@@ -6,6 +6,7 @@
   var MIN_W = 150;
   var state = { x: 0, y: 0, w: 1000, h: 500 };
   var wrap, svg, outline, markerLayer, chooser, animation, drag;
+  var closingChooser, chooserCloseTimer;
   var tooltip, tooltipAnchor, dismissedTooltipAnchor, tooltipHideTimer;
   var lastSize = "";
   var lastOverviewWidth = 1000;
@@ -233,15 +234,21 @@
     return el;
   }
 
-  function activate(el, fn) {
+  function activate(el, fn, touchFn) {
+    var pointerType = "";
+    el.addEventListener("pointerdown", function (event) { pointerType = event.pointerType; });
     el.addEventListener("click", function (event) {
       event.stopPropagation();
       hideTooltip();
+      // Safari can report a touch-generated click as a mouse event.
+      var input = pointerType || event.pointerType;
+      var touch = input === "touch" || input === "pen" || (!input && matchMedia("(hover: none)").matches);
+      pointerType = "";
       if (suppressClick) {
         suppressClick = false;
         return;
       }
-      if (!drag || !drag.moved) fn();
+      if (!drag || !drag.moved) (touch && touchFn ? touchFn : fn)();
     });
     el.addEventListener("keydown", function (event) {
       if (event.key !== "Enter" && event.key !== " ") return;
@@ -287,7 +294,7 @@
       tooltip.classList.add("is-visible");
     }
     el.addEventListener("pointerenter", function (event) { if (event.pointerType !== "touch") show(); });
-    el.addEventListener("focus", show);
+    el.addEventListener("focus", function () { if (!matchMedia("(hover: none)").matches) show(); });
     function leave() {
       if (tooltipAnchor === el) hideTooltip(true);
       if (dismissedTooltipAnchor === el) dismissedTooltipAnchor = null;
@@ -310,7 +317,7 @@
       "  /  " + Math.abs(loc.lon).toFixed(2) + "°" + (loc.lon < 0 ? "W" : "E"));
     group.appendChild(svgEl("circle", { "class": "map-hit", "r": "22" }));
     group.appendChild(svgEl("circle", { "class": "map-dot", "r": "4" }));
-    activate(group, function () { location.href = route(loc); });
+    activate(group, function () { location.href = route(loc); }, function () { openChooser({ items: [loc] }, group); });
     return group;
   }
 
@@ -342,11 +349,23 @@
     resizeMarkers();
   }
 
-  function closeChooser(returnFocus) {
+  function closeChooser(returnFocus, fade) {
+    clearTimeout(chooserCloseTimer);
+    if (closingChooser) { closingChooser.remove(); closingChooser = null; }
     if (!chooser) return;
-    var focus = chooser.__returnFocus;
-    chooser.remove();
+    var panel = chooser, focus = panel.__returnFocus;
     chooser = null;
+    if (focus) focus.removeAttribute("aria-expanded");
+    if (fade && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      var opacity = getComputedStyle(panel).opacity;
+      panel.style.translate = getComputedStyle(panel).translate;
+      panel.style.animation = "none";
+      panel.inert = true;
+      panel.setAttribute("aria-hidden", "true");
+      panel.animate([{ opacity: opacity }, { opacity: 0 }], { duration: 160, easing: "ease", fill: "forwards" });
+      closingChooser = panel;
+      chooserCloseTimer = setTimeout(function () { panel.remove(); closingChooser = null; }, 180);
+    } else panel.remove();
     if (returnFocus && focus && focus.isConnected) focus.focus();
   }
 
@@ -354,19 +373,28 @@
     hideTooltip();
     closeChooser();
     currentFocus = anchor;
+    var single = group.items.length === 1, loc = group.items[0];
     chooser = document.createElement("div");
-    chooser.className = "map-chooser";
+    chooser.className = "map-chooser" + (single ? " map-place-card" : "");
     chooser.setAttribute("role", "dialog");
-    chooser.setAttribute("aria-label", words("选择目的地", "Choose a destination"));
+    chooser.setAttribute("aria-label", single ? t(loc.name) : words("选择目的地", "Choose a destination"));
     chooser.__returnFocus = anchor;
+    anchor.setAttribute("aria-expanded", "true");
+    if (single) {
+      var meta = document.createElement("span");
+      meta.className = "map-chooser-meta";
+      meta.textContent = Math.abs(loc.lat).toFixed(2) + "°" + (loc.lat < 0 ? "S" : "N") +
+        " / " + Math.abs(loc.lon).toFixed(2) + "°" + (loc.lon < 0 ? "W" : "E");
+      chooser.appendChild(meta);
+    }
     var title = document.createElement("strong");
-    title.textContent = words("选择目的地", "Choose a destination");
+    title.textContent = single ? t(loc.name) : group.items.length + words(" 个旅行地点", " TRAVEL NOTES");
     chooser.appendChild(title);
     group.items.forEach(function (loc) {
       var link = document.createElement("a");
       link.dataset.loc = loc.id;
       link.href = route(loc);
-      link.textContent = t(loc.name);
+      link.textContent = single ? words("查看手账 ↗", "Open travel diary ↗") : t(loc.name);
       chooser.appendChild(link);
     });
     var close = document.createElement("button");
@@ -374,15 +402,16 @@
     close.className = "map-chooser-close";
     close.setAttribute("aria-label", words("关闭", "Close"));
     close.textContent = "×";
-    close.addEventListener("click", function () { closeChooser(true); });
+    close.addEventListener("click", function () { closeChooser(true, true); });
     chooser.appendChild(close);
     wrap.appendChild(chooser);
     var wrapRect = wrap.getBoundingClientRect();
     var anchorRect = anchor.getBoundingClientRect();
     chooser.style.left = anchorRect.left + anchorRect.width / 2 - wrapRect.left + "px";
     chooser.style.top = anchorRect.top + anchorRect.height / 2 - wrapRect.top + "px";
+    var panel = chooser;
     requestAnimationFrame(function () {
-      if (!chooser) return;
+      if (chooser !== panel) return;
       var rect = chooser.getBoundingClientRect();
       var dx = 0, dy = 0, pad = 10;
       if (rect.left < wrapRect.left + pad) dx = wrapRect.left + pad - rect.left;
@@ -608,7 +637,7 @@
     if (!documentBound) {
       documentBound = true;
       document.addEventListener("pointerdown", function (event) {
-        if (chooser && !chooser.contains(event.target) && event.target !== currentFocus) closeChooser();
+        if (chooser && !chooser.contains(event.target) && !currentFocus.contains(event.target)) closeChooser(false, true);
       });
     }
   }
