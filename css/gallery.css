@@ -136,6 +136,12 @@ html{scroll-padding-top:100px}
 .onboard-tip{max-width:17rem}
 .grain-bridge{height:26vh}
 .artwork .frame:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
+.artwork figcaption{display:flex;align-items:baseline;gap:.8rem;margin-top:1.1rem;text-align:left;letter-spacing:normal}
+.artwork .art-num{flex:none;margin-right:0;color:var(--accent);font:400 .66rem/1.6 var(--serif)}
+.art-label{min-width:0}
+.art-title{display:block;color:var(--ink);font:400 clamp(.92rem,1.25vw,1.1rem)/1.45 var(--serif);text-wrap:balance}
+.art-meta{display:block;margin-top:.4rem;color:var(--ink-dim);font:400 .63rem/1.7 var(--sans);letter-spacing:.035em;font-variant-numeric:tabular-nums}
+.art-place{display:block}
 @media(max-width:760px){
   .nav .wordmark{order:1}
   .nav-tools{order:2;margin-left:auto;margin-right:1rem;gap:.4rem}

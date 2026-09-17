@@ -243,15 +243,18 @@
         fig.style.flexGrow = grow.toFixed(3);
         fig.innerHTML = '<div class="frame"><span class="mat">' +
           '<picture><source srcset="' + w.src + '.webp" type="image/webp">' +
-          '<img src="' + w.src + '.jpg" alt="' + esc(ex.titleEn + " " + w.num) + '" loading="lazy" style="aspect-ratio:' + w.ar + '"></picture>' +
+          '<img src="' + w.src + '.jpg" alt="' + esc(w.title + " · " + t(w.place)) + '" loading="lazy" style="aspect-ratio:' + w.ar + '"></picture>' +
           '</span></div>' +
-          '<figcaption><span class="art-num">' + w.num + '</span></figcaption>';
+          '<figcaption><span class="art-num" aria-hidden="true">' + w.num + '</span><div class="art-label">' +
+          '<span class="art-title" lang="en">' + esc(w.title) + '</span>' +
+          '<span class="art-meta"><time datetime="' + w.date + '">' + w.date.replace(/-/g, ".") + '</time>' +
+          '<span class="art-place">' + esc(t(w.place)) + '</span></span></div></figcaption>';
         var frame = fig.querySelector(".frame");
         frame.tabIndex = 0; frame.setAttribute("role", "button");
-        frame.setAttribute("aria-label", t(SITE.i18n.travel.view) + " · " + ex.titleEn + " " + w.num);
+        frame.setAttribute("aria-label", t(SITE.i18n.travel.view) + " · " + w.title + " · " + t(w.place));
         frame.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); frame.click(); } });
         frame.addEventListener("click", function(){
-          openLightbox(ex.works.map(function(x){ return { src: x.src + ".webp", cap: ex.titleZh + " · " + ex.titleEn + " " + x.num }; }), i);
+          openLightbox(ex.works.map(function(x){ return { src: x.src + ".webp", cap: x.title + " · " + x.date.replace(/-/g, ".") + " · " + t(x.place) }; }), i);
         });
         row.appendChild(fig);
       });

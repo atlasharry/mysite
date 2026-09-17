@@ -154,11 +154,11 @@ exhibition: {
     en:"“Is the world we know one continuous whole, or a mosaic of brief, vivid moments?\nThese photographs are my answer: fragments of light picked up along the way. They are imperfect and they don’t last, but together they trace the shape of a life. Each one marks a small collision between what I saw and what I felt. None of this is a finished map. The moments keep settling into meaning, and I keep chasing landscapes I don’t have names for yet.\nI hope you find more than my world here. I hope some of it feels like yours.”"
   },
   works: [
-    { src:"assets/world/world-01", num:"Ⅰ", ar:"1336/2000" },
-    { src:"assets/world/world-02", num:"Ⅱ", ar:"2000/1334" },
-    { src:"assets/world/world-03", num:"Ⅲ", ar:"2000/1334" },
-    { src:"assets/world/world-04", num:"Ⅳ", ar:"1334/2000" },
-    { src:"assets/world/world-05", num:"Ⅴ", ar:"2000/1333" }
+    { src:"assets/world/world-01", num:"Ⅰ", ar:"1336/2000", title:"Tokyo at Dusk", date:"2024-12-20", place:{zh:"涩谷，东京",en:"Shibuya, Tokyo"} },
+    { src:"assets/world/world-02", num:"Ⅱ", ar:"2000/1334", title:"Sunset Above the Clouds", date:"2022-07-31", place:{zh:"天山，新疆",en:"Tianshan Mountains, Xinjiang"} },
+    { src:"assets/world/world-03", num:"Ⅲ", ar:"2000/1334", title:"Egret Over Eaves", date:"2023-07-26", place:{zh:"苏州，中国",en:"Suzhou, China"} },
+    { src:"assets/world/world-04", num:"Ⅳ", ar:"1334/2000", title:"Between Rock and Sky", date:"2023-08-25", place:{zh:"拱门国家公园，犹他州",en:"Arches National Park, Utah"} },
+    { src:"assets/world/world-05", num:"Ⅴ", ar:"2000/1333", title:"Shadows in the Morning Mist", date:"2022-10-25", place:{zh:"郊外，纽约",en:"Outskirts, New York"} }
   ]
 },
 
