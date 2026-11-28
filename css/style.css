@@ -212,10 +212,6 @@ html[lang^="en"] .tc-en{letter-spacing:.3em}
 @media (max-width:700px){.film-sheet{grid-template-columns:1fr}}
 
 /* ========== research ========== */
-.resume-bar{margin:-1.8rem 0 3rem}
-.resume-bar a{display:inline-block;border:1px solid var(--accent-dim);color:var(--accent);
-  padding:.45rem 1.3rem;font-size:.8rem;letter-spacing:.14em;transition:background .3s,color .3s}
-.resume-bar a:hover{background:var(--accent);color:var(--bg)}
 .timeline{border-left:1px solid var(--hairline-strong);padding-left:2.2rem;display:flex;flex-direction:column;gap:2.6rem;max-width:46rem}
 .tl-item{position:relative}
 .tl-item::before{content:"";position:absolute;left:calc(-2.2rem - 3.5px);top:.6rem;width:7px;height:7px;border-radius:50%;background:var(--accent)}

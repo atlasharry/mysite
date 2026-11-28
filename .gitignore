@@ -16,8 +16,6 @@ skills-lock.json
 Thumbs.db
 .DS_Store
 
-# 根目录简历源文件（发布版在 resume/）
+# 简历源文件和旧的简历目录仅限本地
 /Harry Yu_Resume2026_06.pdf
-
-# 简历 PDF 不再上线（隐私）：只保留去敏网页版 resume/index.html
-resume/*.pdf
+/resume/

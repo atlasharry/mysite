@@ -9,7 +9,7 @@ FONTS = [
      "build/Lora.ttf", "assets/fonts/lora-subset.woff2"),
 ]
 text = ""
-for f in ["index.html", "js/data.js", "resume/index.html"]:
+for f in ["index.html", "js/data.js"]:
     text += pathlib.Path(f).read_text(encoding="utf-8")
 chars = "".join(sorted(set(text))) + "0123456789ⅠⅡⅢⅣⅤ·—×"
 pathlib.Path("build").mkdir(exist_ok=True)

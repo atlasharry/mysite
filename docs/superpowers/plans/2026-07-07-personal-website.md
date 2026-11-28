@@ -39,7 +39,6 @@ mysite/
 │   ├─ films/ world/ astro/ travel/   # 优化后图片（webp+jpg+thumb）
 │   ├─ fonts/               # 子集化 woff2
 │   └─ raw/                 # 用户原图（已 gitignore）
-├─ resume/index.html        # 网页安全版简历（浅色、可打印为 PDF）
 ├─ tools/
 │   ├─ optimize.py          # 图片压缩管线
 │   ├─ build_map.py         # 抽象世界地图生成
@@ -249,7 +248,7 @@ footer{padding:4rem 1rem 3rem;text-align:center;color:var(--ink-dim);font-size:.
 - [ ] **Step 3: 建空 js 文件与 .nojekyll**
 
 ```powershell
-New-Item -ItemType Directory -Force js,css,tools,assets\films,assets\world,assets\astro,assets\travel,assets\fonts,resume | Out-Null
+New-Item -ItemType Directory -Force js,css,tools,assets\films,assets\world,assets\astro,assets\travel,assets\fonts | Out-Null
 "" | Out-File -Encoding utf8 .nojekyll
 foreach($f in "data","i18n","starfield","transitions","render","worldmap","worldmap-data"){ "" | Out-File -Encoding utf8 "js\$f.js" }
 ```
@@ -304,7 +303,7 @@ i18n: {
     hint:{zh:"点击图钉，看看我在那里看见的世界",en:"Click a pin to see what I saw there"},
     empty:{zh:"整理中",en:"Coming soon"}
   },
-  about: { title:{zh:"关于",en:"About"}, resume:{zh:"查看简历",en:"Résumé"} },
+  about: { title:{zh:"关于",en:"About"} },
   footer: { line:{zh:"© 2026 余城宇 · Harry Yu",en:"© 2026 Harry Yu"} }
 },
 
@@ -1396,15 +1395,13 @@ git commit -m "feat: 星空画廊与章节星空背景（空状态就绪）"
 
 ---
 
-### Task 12: 关于/联系板块与网页安全版简历
+### Task 12: 关于/联系板块
 
 **Files:**
 - Modify: `js/render.js`（追加 renderAbout 并注册）、`css/style.css`
-- Create: `resume/index.html`
 
 **Interfaces:**
 - Consumes: `SITE.about`（bio/contact）、`SITE.i18n.about`
-- Produces: `resume/index.html`（独立浅色页，`@media print` 优化，浏览器 Ctrl+P 即可另存 PDF——隐私红线：不含手机号/住址/出生日期）
 
 - [ ] **Step 1: js/render.js 插入（renderAstro 之后）**
 
@@ -1414,7 +1411,6 @@ git commit -m "feat: 星空画廊与章节星空背景（空状态就绪）"
     var box = $("#aboutBody"); if(!box) return;
     box.innerHTML = '<div class="bio reveal"><p>' + esc(t(SITE.about.bio)) + '</p></div>' +
       '<div class="contact-row reveal">' +
-      '<a href="resume/" target="_blank" rel="noopener">' + esc(t(SITE.i18n.about.resume)) + '</a>' +
       SITE.about.contact.map(function(c){
         return '<a href="' + c.url + '" target="_blank" rel="noopener">' + esc(c.label) + '</a>';
       }).join("") + '</div>';
@@ -1436,89 +1432,9 @@ git commit -m "feat: 星空画廊与章节星空背景（空状态就绪）"
 .contact-row a:hover{background:var(--accent);color:var(--bg)}
 ```
 
-- [ ] **Step 3: 写 resume/index.html（浅色、可打印、无隐私字段）**
+- [ ] **Step 3: 验证**
 
-```html
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>余城宇 · 简历 | Harry Yu · Résumé</title>
-<meta name="robots" content="noindex">
-<style>
-body{background:#faf9f5;color:#141413;font:15px/1.75 "Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:52rem;margin:0 auto;padding:3rem 1.5rem}
-h1{font-family:"Noto Serif SC",Georgia,serif;letter-spacing:.15em;font-size:1.7rem}
-.sub{color:#6f6d66;font-size:.85rem;margin-top:.3rem}
-h2{font-family:"Noto Serif SC",Georgia,serif;font-size:1.02rem;letter-spacing:.2em;margin:2.2rem 0 .8rem;border-bottom:1px solid #e8e6dc;padding-bottom:.4rem}
-ul{padding-left:1.2rem}
-li{margin:.35rem 0}
-.item{display:flex;justify-content:space-between;flex-wrap:wrap;font-weight:600;margin-top:1rem}
-.item span:last-child{color:#6f6d66;font-weight:400;font-size:.85rem}
-.desc{color:#444;font-size:.9rem}
-a{color:#8a6f45}
-@media print{body{padding:0;font-size:12.5px}a{color:inherit;text-decoration:none}}
-</style>
-</head>
-<body>
-<h1>余城宇 <small>Harry (Chengyu) Yu</small></h1>
-<p class="sub">yuchengyu.ycy@gmail.com · linkedin.com/in/chengyu-yu</p>
-
-<h2>教育背景 EDUCATION</h2>
-<div class="item"><span>卡内基梅隆大学 Carnegie Mellon University · 计算机科学硕士</span><span>2025.8 – 2026.12</span></div>
-<p class="desc">GPA 3.72/4.0</p>
-<div class="item"><span>卫斯理大学 Wesleyan University · 计算机科学 × 电影研究（双专业）</span><span>2021.9 – 2025.6</span></div>
-<p class="desc">GPA 4.0/4.0 · Phi Beta Kappa · 计算机科学高荣誉毕业 · 弗里曼亚洲奖学金（中国唯一全奖）</p>
-
-<h2>实习经历 EXPERIENCE</h2>
-<div class="item"><span>字节跳动 · 多模态大模型算法实习生</span><span>2026.5 – 至今 · 上海</span></div>
-<ul>
-<li>主导 POI 审核多模态 Agent 主调度器设计，统一编排 5+ 可复用 Skill，存在性通过指标召回率 91%→97%</li>
-<li>设计 Plan-Execute Agent 无损上下文压缩策略，整体 token 下降 27%（289k→213k）</li>
-<li>构建「稳定前缀 + 动态上下文」缓存方案，预计输入 token 成本下降 25%–50%</li>
-</ul>
-<div class="item"><span>同花顺 · AIGC 大模型算法实习生</span><span>2024.6 – 2024.8 · 杭州</span></div>
-<ul>
-<li>H800 集群独立训练并上线 5+ LoRA 风格模型，端到端流水线累计服务 100 万+ 用户</li>
-<li>基于 ComfyUI 开发内部扩散模型 GUI，工作流成功率 92%→99.8%</li>
-<li>调研 DiT、时空 VAE 等视频生成架构，制定美学评判标准，输出覆盖 5000+ 员工的技术报告</li>
-</ul>
-
-<h2>科研 RESEARCH</h2>
-<div class="item"><span>Privacy Pioneer · AI 浏览器隐私扫描插件（privacy-tech-lab）</span><span>2024.6 – 2026.4</span></div>
-<ul><li>训练 10+ TinyBERT 模型实时分析网络流量，追踪片段检测 F1 96%；重构 Tokenizer 管线提升分类准确率 40%</li></ul>
-<div class="item"><span>美国国家科学基金会 · 跨平台选举广告透明度项目 · 学生科研负责人</span><span>2022.12 – 2024.9</span></div>
-<ul><li>标准化 200 万+ 行跨平台政治广告数据，以共同作者身份发表于 Nature 子刊 Scientific Data</li></ul>
-
-<h2>论文 PUBLICATIONS</h2>
-<ul>
-<li>Ning, J., Li, X., &amp; Yu, C.（共同一作，评审中）(2026). <em>Revision or Re-Solving? Decomposing Second-Pass Gains in Multi-LLM Pipelines.</em> <a href="https://arxiv.org/abs/2604.01029">arXiv:2604.01029</a></li>
-<li>Zhang, M., et al. incl. <strong>Yu, H.</strong> (2025). <em>Comparable 2022 General Election Advertising Datasets from Meta and Google.</em> <a href="https://doi.org/10.1038/s41597-025-05228-w">Nature Scientific Data, 12, 968</a></li>
-<li><strong>Yu, H.</strong>, Yin, P., &amp; Zimmeck, S. (2026). <em>Global Web, Local Privacy? An International Review of Web Tracking.</em> <a href="https://www.sciltp.com/journals/pc/articles/2603003347">Pragmatic Cybersecurity, 1(1)</a></li>
-</ul>
-
-<h2>电影 FILMS</h2>
-<ul>
-<li>《生日礼物》Birthday Present（2026）— 编剧/导演/摄影/剪辑 · 剧情短片 12 分钟</li>
-<li>《岁岁平安》（2026）— AIGC 艺术家 · AI 电影大奖（西班牙）与首尔国际 AI 电影节官方入围</li>
-<li>《归栖》Finding Home（2025）— 摄影指导 · 澳门国际微电影节官方入围</li>
-</ul>
-
-<h2>技能 SKILLS</h2>
-<p class="desc">Python · TypeScript/JavaScript · C/C++ · Java · SML/OCaml ｜ Transformer · DiT · VLM · Latent Diffusion · LoRA ｜ RLHF · DPO · RAG · Prompt Engineering ｜ MySQL · BigQuery · Firebase</p>
-</body>
-</html>
-```
-
-- [ ] **Step 4: 验证**
-
-关于板块：双语简介 + 三个按钮（查看简历 / Email / LinkedIn），hover 反色。`http://localhost:8000/resume/` 打开浅色简历页；Ctrl+P 打印预览排版正常；页面内全文搜索确认无手机号、无住址、无出生日期。
-
-- [ ] **Step 5: Commit**
-
-```powershell
-git add js/render.js css/style.css resume/index.html
-git commit -m "feat: 关于/联系板块与网页安全版简历页"
-```
+切换中英文，检查 About 简介与公开联系方式。
 
 ---
 
@@ -1530,7 +1446,7 @@ git commit -m "feat: 关于/联系板块与网页安全版简历页"
 - Modify: `css/style.css`（文件头部插入 @font-face）
 
 **Interfaces:**
-- Consumes: `index.html` + `js/data.js` + `resume/index.html` 的全部字符集
+- Consumes: `index.html` + `js/data.js` 的全部字符集
 - Produces: 标题字体自托管；下载失败时站点仍以系统字体栈正常渲染（渐进增强）
 
 - [ ] **Step 1: 写 tools/subset_fonts.py**
@@ -1547,7 +1463,7 @@ FONTS = [
      "build/Lora.ttf", "assets/fonts/lora-subset.woff2"),
 ]
 text = ""
-for f in ["index.html", "js/data.js", "resume/index.html"]:
+for f in ["index.html", "js/data.js"]:
     text += pathlib.Path(f).read_text(encoding="utf-8")
 chars = "".join(sorted(set(text))) + "0123456789ⅠⅡⅢⅣⅤ·—×"
 pathlib.Path("build").mkdir(exist_ok=True)
@@ -1668,7 +1584,7 @@ git commit -m "chore: 移动端补丁、隐私终检、部署文档"
 
 ## Self-Review 记录
 
-- **Spec 覆盖**：六板块 + hero ✓；暗场转场（fade-band）+ 唯一特殊转场（颗粒桥）✓；双语一键切换 + localStorage + 浏览器语言默认 ✓；画展厅（射灯/前言墙/五作品）✓；世界地图（抽象 SVG/图钉/空状态/数据驱动）✓；星空首尾呼应（hero 浓 → body 底纹稀 → astro 回归）✓；隐私红线与安全版简历 ✓；性能预算与验收清单对应 Task 14 ✓；不做项（无视频嵌入/无浅色模式/无多页路由——resume 为独立工具页不在导航叙事内，符合"单页"定位）✓
+- **Spec 覆盖**：六板块 + hero ✓；暗场转场（fade-band）+ 唯一特殊转场（颗粒桥）✓；双语一键切换 + localStorage + 浏览器语言默认 ✓；画展厅（射灯/前言墙/五作品）✓；世界地图（抽象 SVG/图钉/空状态/数据驱动）✓；星空首尾呼应（hero 浓 → body 底纹稀 → astro 回归）✓；隐私红线 ✓；性能预算与验收清单对应 Task 14 ✓；不做项（无视频嵌入/无浅色模式/无多页路由）✓
 - **占位符扫描**：无 TBD/TODO；《双盲》《岁岁平安》《归栖》的空字段是 spec 明确的「数据驱动空状态」，渲染层已定义回退（`films.wip`/空状态文案）✓
 - **类型一致性**：`I18N.t/onChange`、`observeReveals`、`openLightbox(items:[{src,cap}])`、`pic(base,alt)`、`createStarfield(canvas,{density})`、投影公式 `(lon+180)/360*1000, (90-lat)/180*500` 在 Task 2/4/5/6/9/10/11 中签名一致 ✓
 

@@ -67,4 +67,5 @@ WebKit 检查需先安装对应浏览器：`/tmp/mysite-qa/node_modules/.bin/pla
 
 - 《生日礼物》正片任何形式不得上传/外链（FIRST 世界首映资格）
 - 手机号/住址/出生日期/亲属信息不进仓库不上站
+- 完整简历（含网页、PDF 和文档中的副本）仅限本地保存
 - `assets/raw/` 已 gitignore，原图不入库

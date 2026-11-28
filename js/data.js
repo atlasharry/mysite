@@ -23,8 +23,7 @@ i18n: {
   },
   ui: { skip:{zh:"跳到内容",en:"Skip to content"}, menu:{zh:"目录",en:"Menu"}, back:{zh:"← 返回",en:"← Back"} },
   aigc: { title:{zh:"AI × 创作",en:"AI × Art"}, alt:{zh:"AI × ART",en:"AI × 创作"} },
-  research: { title:{zh:"研究与工程",en:"Research & Engineering"}, alt:{zh:"RESEARCH",en:"研究与工程"}, papers:{zh:"论文发表",en:"Publications"},
-    resumeCta:{zh:"查看完整简历",en:"View full résumé"} },
+  research: { title:{zh:"研究与经历",en:"Research and Experience"}, alt:{zh:"RESEARCH",en:"研究与经历"}, papers:{zh:"论文发表",en:"Publications"} },
   astro: { bridge:{zh:"抬头，还有更远的世界。",en:"Now, let’s look up."}, title:{zh:"星空",en:"Astronomy"}, alt:{zh:"ASTRONOMY",en:"星空"},
     intro:{zh:"这些，是我仰望星空时拍下的画面。我幻想有一天能抵达宇宙的尽头，看看这个世界更广阔的样子。旅程还在继续，少年将继续探索这个世界。",
            en:"These are the frames I caught while looking up. I dream that one day I will reach the far end of the universe, and see how much wider this world can be. The journey goes on, and the boy keeps exploring."},
@@ -40,7 +39,7 @@ i18n: {
     back:{zh:"返回全图",en:"Full map"},
     goto:{zh:"去看看我走过的世界",en:"See where I've been"}
   },
-  about: { title:{zh:"关于",en:"About"}, alt:{zh:"ABOUT",en:"关于"}, resume:{zh:"查看简历",en:"Résumé"} },
+  about: { title:{zh:"关于",en:"About"}, alt:{zh:"ABOUT",en:"关于"} },
   footer: { note:{zh:"保持好奇，继续看见。",en:"Stay curious. Keep looking."}, line:{zh:"© 2026 余城宇 · Harry Yu",en:"© 2026 Chengyu (Harry) Yu"} },
   onboard: { tip:{zh:"在这里切换 中 / EN 与明暗主题",en:"Language & theme, right up here"} }
 },

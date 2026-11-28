@@ -56,9 +56,6 @@ html{scroll-padding-top:100px}
 .badge{border:0;border-left:1px solid var(--accent-dim);border-radius:0;padding:.12rem 0 .12rem .6rem;font-size:.61rem;line-height:1.6;margin:.65rem 0 0;display:block;color:var(--accent)}
 .film-open{font-size:.64rem;margin-top:1rem;letter-spacing:.07em;padding:.4rem 0;min-height:36px}
 #researchBody{display:grid;grid-template-columns:1.2fr 1fr;column-gap:7vw}
-.resume-bar{grid-column:1/-1;margin:-1rem 0 3rem}
-.resume-bar a{border:0;border-bottom:1px solid var(--hairline-strong);padding:.5rem 0;min-height:44px;font-size:.73rem}
-.resume-bar a:hover{background:none;color:var(--ink)}
 .timeline{padding-left:1.5rem;gap:2rem}
 .tl-item::before{left:calc(-1.5rem - 3px);width:5px;height:5px}
 .tl-title{font-weight:400;font-size:1rem;line-height:1.7}
@@ -69,7 +66,8 @@ html{scroll-padding-top:100px}
 .paper{padding:1.35rem 0;font-size:.71rem}
 .paper .p-title{font:400 1rem/1.75 var(--lat-serif)}
 .worldmap{margin-top:5rem}
-.chapter-intro{text-align:left;max-width:44rem;margin:0 0 3rem;font-size:.91rem;line-height:2;color:var(--ink-dim)}
+.chapter-intro,#aboutBody p:lang(en){font-size:.91rem;line-height:2}
+.chapter-intro{text-align:left;max-width:44rem;margin:0 0 3rem;color:var(--ink-dim)}
 .viewer-main{height:clamp(320px,62vh,650px)}
 .viewer-main .swiper-slide img{border-radius:0;border:0;box-shadow:none}
 .viewer-main .swiper-slide{filter:none;opacity:.3}
@@ -111,10 +109,11 @@ html{scroll-padding-top:100px}
   .contact-row a{font-size:.79rem}
   .films{gap:2.5rem 1rem}.film-title{font-size:1rem}.film-meta{margin-top:1rem}
   .film-sub{font-size:.75rem;line-height:1.8}.badge{font-size:.66rem}.film-open{font-size:.6rem}
-  #researchBody{display:block}.resume-bar{margin:-.8rem 0 2.5rem}.papers{margin-top:3rem}
+  #researchBody{display:block}.papers{margin-top:3rem}
   .timeline{padding-left:1.2rem}.tl-item::before{left:calc(-1.2rem - 3px)}
   .worldmap{margin-top:3rem}.map-hint{font-size:.72rem;letter-spacing:.04em}
-  .chapter-intro{font-size:.89rem;line-height:1.95;margin-bottom:2rem}
+  .chapter-intro,#aboutBody p:lang(en){font-size:.89rem;line-height:1.95}
+  .chapter-intro{margin-bottom:2rem}
   .viewer-main{height:clamp(260px,46svh,500px)}.vw-arr{width:44px;height:44px}.vw-prev{left:.5rem}.vw-next{right:.5rem}
   .viewer.small .viewer-main{height:260px}.vw-cap{font-size:.72rem;letter-spacing:.07em}
   .site-footer{margin-top:1rem;padding:2rem 0}.site-footer>div{font-size:.56rem;margin-top:1rem}
