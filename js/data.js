@@ -17,8 +17,7 @@ i18n: {
     stills:{zh:"剧照",en:"Stills"}
   },
   aigc: { title:{zh:"AI × 创作",en:"AI × Art"}, alt:{zh:"AI × ART",en:"AI × 创作"} },
-  research: { title:{zh:"研究与工程",en:"Research & Engineering"}, alt:{zh:"RESEARCH",en:"研究与工程"}, papers:{zh:"论文发表",en:"Publications"},
-    resumeCta:{zh:"查看完整简历",en:"View full résumé"} },
+  research: { title:{zh:"研究与工程",en:"Research & Engineering"}, alt:{zh:"RESEARCH",en:"研究与工程"}, papers:{zh:"论文发表",en:"Publications"} },
   astro: { title:{zh:"星空",en:"Astronomy"}, alt:{zh:"ASTRONOMY",en:"星空"}, empty:{zh:"银河与极光，整理中",en:"Galaxies and aurorae, coming soon"} },
   travel: {
     title:{zh:"旅行",en:"Travel"}, alt:{zh:"TRAVEL",en:"旅行"},
@@ -29,7 +28,7 @@ i18n: {
     back:{zh:"返回全图",en:"Full map"},
     goto:{zh:"去看看我走过的世界",en:"See where I've been"}
   },
-  about: { title:{zh:"关于",en:"About"}, alt:{zh:"ABOUT",en:"关于"}, resume:{zh:"查看简历",en:"Résumé"} },
+  about: { title:{zh:"关于",en:"About"}, alt:{zh:"ABOUT",en:"关于"} },
   footer: { line:{zh:"© 2026 余城宇 · Harry Yu",en:"© 2026 Harry Yu"} },
   onboard: { tip:{zh:"在这里切换 中 / EN 与明暗主题",en:"Language & theme, right up here"} }
 },

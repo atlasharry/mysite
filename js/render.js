@@ -158,11 +158,6 @@
   function renderResearch(){
     var box = $("#researchBody"); if(!box) return;
     box.innerHTML = "";
-    var bar = document.createElement("div");
-    bar.className = "resume-bar reveal";
-    bar.innerHTML = '<a href="resume/" target="_blank" rel="noopener">' +
-      esc(t(SITE.i18n.research.resumeCta)) + ' ↗</a>';
-    box.appendChild(bar);
     var tl = document.createElement("div");
     tl.className = "timeline";
     SITE.research.timeline.forEach(function(item){
@@ -256,7 +251,6 @@
       '<h2>' + esc(t(SITE.i18n.about.title)) + '<span class="tc-en">' + esc(t(SITE.i18n.about.alt)) + '</span></h2></header>' +
       '<p>' + esc(t(SITE.about.bio)) + '</p>' +
       '<div class="contact-row">' +
-      '<a href="resume/" target="_blank" rel="noopener">' + esc(t(SITE.i18n.about.resume)) + '</a>' +
       SITE.about.contact.map(function(c){
         return '<a href="' + c.url + '" target="_blank" rel="noopener">' + esc(t(c.label)) + '</a>';
       }).join("") + '</div></div>' +

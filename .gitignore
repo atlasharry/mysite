@@ -11,5 +11,6 @@ assets/raw/
 Thumbs.db
 .DS_Store
 
-# 根目录简历源文件（发布版在 resume/）
+# 简历仅保留于本地，不作为网站内容发布
 /Harry Yu_Resume2026_06.pdf
+/resume/
