@@ -1,0 +1,547 @@
+/* The night album. The numbers are the eleven engravings on the bezel. */
+#reader:has(.sky-plates),
+.sky-plates {
+  --midnight: #090d11;
+  --paper: #0d1216;
+  --page: var(--midnight);
+  --ink: #f2f3ee;
+  --muted: #c1cbcd;
+  --inkblue: #e0c59f;
+  --delicate: rgb(156 173 174/0.23);
+  --interval: clamp(5.23rem, 9.65vw, 12.4rem);
+  color: var(--ink);
+  background: var(--midnight);
+}
+.night-spread {
+  position: relative;
+  width: min(85.4vw, 1510px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  column-gap: 2.06%;
+  row-gap: var(--interval);
+}
+.sky-intro {
+  width: min(88.56vw, 1634px);
+  min-height: min(100svh, 1308px);
+  padding: calc(var(--bar) + max(1.87vw, 1.986rem)) 0 clamp(2rem, 2.74vw, 3.85rem);
+}
+.sky-plates .photo-1 {
+  grid-column: 5/13;
+  width: min(100%, max(min(36vw, 762px), calc((100svh - var(--bar) - 8.41vw) * 1.3227)));
+  justify-self: center;
+}
+.night-letter {
+  grid-column: 1/5;
+  margin-inline: 4% 7%;
+}
+#reader .night-letter h1 {
+  font: 412 clamp(3.8rem, 6.78vw, 8.31rem) / 1.09 var(--serif);
+  letter-spacing: 0.051em;
+}
+#reader .night-letter h1:lang(en) {
+  font: 390 clamp(3.06rem, 5.69vw, 7.13rem) / 1.01 var(--serif);
+  letter-spacing: -0.046em;
+}
+.night-letter p {
+  font: 409 clamp(1.065rem, 1.43vw, 1.61rem) / 2.01 var(--serif);
+  text-wrap: pretty;
+  letter-spacing: 0.021em;
+  margin: clamp(1.45rem, 3.16vw, 3.895rem) 0 0;
+}
+.night-letter p:lang(en) {
+  font: 368 clamp(1.21rem, 1.68vw, 1.94rem) / 1.54 var(--serif);
+  letter-spacing: 0;
+}
+.night-letter .link {
+  color: var(--inkblue);
+  gap: 0.96em;
+  margin-top: clamp(0.9rem, 2.64vw, 3rem);
+}
+.sky-plates figure {
+  position: relative;
+  line-height: 0;
+}
+.sky-frame .print {
+  background: #060709;
+  outline-offset: 6px;
+}
+.sky-frame .print img {
+  height: auto;
+  width: 100%;
+}
+.sky-frame .print:after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px #ded3bd15;
+  transition: box-shadow 0.44s;
+}
+#reader .sky-frame figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 1.16em;
+  font: 420 clamp(0.891rem, 1.071vw, 1.25rem) / 1.61 var(--serif);
+  color: #d6d6cf;
+  text-wrap: balance;
+  letter-spacing: 0.035em;
+  margin-top: 0.973rem;
+}
+#reader .sky-frame figcaption:lang(en) {
+  font-size: clamp(1.06rem, 1.28vw, 1.51rem);
+  letter-spacing: 0;
+}
+.silver-index {
+  font: 391 0.95em/1 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: #cfb78c;
+  letter-spacing: 0.046em;
+}
+.quoted {
+  display: block;
+}
+.quoted blockquote {
+  font: 410 clamp(1.16rem, 1.75vw, 2.24rem) / 1.86 var(--serif);
+  letter-spacing: 0.019em;
+  text-wrap: pretty;
+}
+.quoted blockquote:lang(en) {
+  font: italic 371 clamp(1.31rem, 2.16vw, 2.62rem) / 1.37 var(--serif);
+  letter-spacing: -0.011em;
+}
+.quoted .link {
+  color: var(--inkblue);
+  margin-top: 1.45rem;
+  line-height: 1.62;
+}
+.frost {
+  padding-top: clamp(4rem, 7.07vw, 8.5rem);
+  align-items: center;
+}
+.frost .quoted {
+  grid-column: 1/5;
+}
+.mountain-letter {
+  display: block;
+  width: clamp(82px, 8.18vw, 153px);
+  margin: 0 0 clamp(2.12rem, 3.74vw, 4.48rem) 1.1vw;
+  transform: rotate(-7.1deg);
+  transition: transform 0.93s var(--curve);
+}
+.mountain-letter img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(-0.12rem 0.57rem 0.47rem #020409b0);
+}
+.photo-2 {
+  grid-column: 5/13;
+  margin-left: 5%;
+}
+.pair-light {
+  padding-top: var(--interval);
+  align-items: center;
+}
+.photo-3 {
+  grid-column: 1/5;
+}
+.photo-4 {
+  grid-column: 6/13;
+  align-self: end;
+}
+.ember {
+  padding-block: var(--interval) clamp(5rem, 8vw, 10rem);
+  row-gap: clamp(4rem, 7.8vw, 9rem);
+}
+.photo-5 {
+  grid-column: 1/6;
+  width: 87%;
+  justify-self: end;
+}
+.photo-6 {
+  grid-column: 7/13;
+  align-self: end;
+}
+.photo-7 {
+  grid-column: 1/8;
+}
+.photo-8 {
+  grid-column: 9/13;
+}
+.lampglow {
+  --red-intensity: 0.8;
+  isolation: isolate;
+  position: relative;
+}
+.lampglow:before {
+  position: absolute;
+  content: '';
+  inset: -12% 0;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 81% 50% at 41% 50%,
+    #710e1a 7%,
+    #490c15 39%,
+    #2c0c1547 82%,
+    transparent
+  );
+  opacity: var(--red-intensity);
+}
+.red-room {
+  width: min(100%, 2110px);
+  padding-block: clamp(4rem, 6vw, 8.4rem);
+}
+.photo-9 {
+  grid-column: 1/8;
+}
+#reader .photo-9 figcaption {
+  margin-left: var(--edge-x);
+}
+.red-room .quoted {
+  grid-column: 9/13;
+  margin-inline: -2.4vw max(var(--edge-x), 6.05vw);
+}
+.red-room .quoted blockquote:lang(zh) {
+  font-size: clamp(1.1rem, 1.53vw, 1.84rem);
+  line-height: 1.97;
+}
+.red-room .quoted blockquote:lang(en) {
+  font-size: clamp(1.26rem, 1.83vw, 2.28rem);
+}
+.night-spread.cluster {
+  padding-top: var(--interval);
+}
+.photo-10 {
+  grid-column: 1/7;
+}
+.photo-11 {
+  grid-column: 7/13;
+}
+.last-light {
+  padding-block: clamp(4.46rem, 9.3vw, 11.14rem) clamp(5.68rem, 10.96vw, 13.185rem);
+}
+.last-light blockquote {
+  grid-column: 2/12;
+  text-align: center;
+  font: 395 clamp(1.58rem, 2.72vw, 3.4rem) / 1.8 var(--serif);
+  letter-spacing: 0.055em;
+  text-wrap: balance;
+}
+.last-light blockquote:lang(en) {
+  font: italic 357 clamp(1.94rem, 3.17vw, 4rem) / 1.26 var(--serif);
+  letter-spacing: 0;
+}
+#reader:has(.sky-plates) .print-end {
+  border-top: 1px solid var(--delicate);
+  color: var(--muted);
+}
+@media (hover: hover) {
+  .quoted:hover .mark {
+    transform: translate(0.17em, -0.17em);
+  }
+  .quoted:hover .mountain-letter {
+    transform: rotate(1.8deg) translateY(-0.28rem);
+  }
+  .sky-frame .print:hover:after {
+    box-shadow: inset 0 0 0 1px #ded3bd5e;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lampglow::before {
+      animation: observatory-glow linear both;
+      animation-timeline: view();
+      animation-range: entry 0 exit 98%;
+    }
+    .last-light blockquote {
+      animation: after-light linear both;
+      animation-timeline: view();
+      animation-range: entry 6% entry 87%;
+    }
+  }
+}
+@keyframes observatory-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  45%,
+  57% {
+    opacity: 0.96;
+  }
+}
+@keyframes after-light {
+  from {
+    transform: translateY(1.38rem);
+    opacity: 0.48;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (max-width: 1050px) {
+  .night-spread {
+    width: 89vw;
+  }
+  .sky-intro {
+    width: 91.5vw;
+  }
+  .night-letter {
+    margin-inline: 1% 4%;
+  }
+  .night-letter p:lang(zh) {
+    line-height: 1.84;
+  }
+  .red-room {
+    width: 100%;
+  }
+  .red-room .quoted {
+    margin-inline: -3vw 5vw;
+  }
+  .night-spread .quoted .link {
+    margin-top: 0.98rem;
+  }
+}
+@media (max-width: 840px) {
+  .sky-intro {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding: calc(var(--bar) + clamp(2.346rem, 6vw, 4rem)) 0 0;
+    row-gap: clamp(2.1rem, 5.51vw, 4.1rem);
+    width: min(87.7vw, 646px);
+  }
+  .sky-intro .night-letter,
+  .sky-intro .photo-1 {
+    grid-column: 1;
+    width: 100%;
+    margin: 0;
+  }
+  #reader .night-letter h1:lang(zh) {
+    font-size: clamp(2.85rem, 8.4vw, 4.9rem);
+  }
+  #reader .night-letter h1:lang(en) {
+    font-size: clamp(3.05rem, 9vw, 5.54rem);
+  }
+  .night-letter p {
+    font-size: 1.066rem;
+    line-height: 1.87;
+    margin-top: 1.45rem;
+  }
+  .night-letter p:lang(en) {
+    font-size: 1.22rem;
+  }
+  .night-letter .link {
+    margin-top: 0.66rem;
+  }
+  .quoted blockquote {
+    font-size: 1.055rem;
+    line-height: 1.83;
+  }
+  .quoted blockquote:lang(en) {
+    font-size: 1.26rem;
+  }
+  .photo-2 {
+    grid-column: 6/13;
+    margin-left: 0;
+  }
+  .red-room .quoted {
+    grid-column: 8/13;
+    margin-inline: 1vw 5vw;
+  }
+  .red-room .quoted blockquote:lang(zh) {
+    font-size: 1.063rem;
+    line-height: 1.89;
+  }
+  .red-room .quoted blockquote:lang(en) {
+    font-size: 1.221rem;
+  }
+  .mountain-letter {
+    margin-bottom: 1.42rem;
+  }
+}
+@media (max-width: 694px) {
+  #reader:has(.sky-plates),
+  .sky-plates {
+    --interval: 4.52rem;
+  }
+  .night-spread {
+    width: var(--column);
+  }
+  #reader .sky-frame figcaption {
+    margin-top: 0.646rem;
+    gap: 0.93em;
+  }
+  .frost {
+    display: flex;
+    flex-direction: column;
+    gap: 1.58rem;
+    padding-top: var(--interval);
+  }
+  /* Reserve the Milky Way's full width before the lazy image decodes.
+     Otherwise its caption can determine the initial height of the spread. */
+  .frost .photo-2 {
+    width: 100%;
+  }
+  .frost .quoted {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1.41rem;
+    align-items: center;
+  }
+  .frost .quoted .link {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 0.7rem;
+  }
+  .mountain-letter {
+    width: clamp(65px, 17.38vw, 100px);
+    grid-area: 1/2/3/3;
+    margin-bottom: 0.84rem;
+    margin-right: 0.31rem;
+    transform: rotate(5.4deg);
+  }
+  .frost blockquote:lang(zh) {
+    font-size: 1.035rem;
+    letter-spacing: 0.021em;
+  }
+  .pair-light {
+    column-gap: 1.43rem;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.29fr);
+  }
+  .photo-3,
+  .photo-4 {
+    width: 100%;
+    grid-column: auto;
+    /* A native button baseline can include the full-resolution image
+       height in mobile WebKit. Align the two mounted prints by their edge. */
+    align-self: end;
+  }
+  .photo-3 .print {
+    width: 100%;
+  }
+  .ember {
+    display: flex;
+    flex-direction: column;
+    gap: 3.66rem;
+  }
+  .photo-5 {
+    width: min(76%, 319px);
+    align-self: center;
+  }
+  .photo-6 {
+    width: 90%;
+    margin-left: auto;
+  }
+  .photo-7 {
+    width: 100%;
+    margin-right: auto;
+  }
+  .photo-8 {
+    width: min(81%, 344px);
+  }
+  .red-room {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.82rem;
+    padding: 1.412rem 0 2.21rem;
+  }
+  .photo-9 {
+    width: 100%;
+  }
+  .red-room .quoted {
+    width: var(--column);
+    margin: 0;
+  }
+  .red-room .quoted .link {
+    margin-top: 0.42rem;
+  }
+  .lampglow:before {
+    background: radial-gradient(ellipse 94% 50% at 32% 50%, #560d15 11%, #380d11b7, transparent 98%);
+  }
+  .night-spread.cluster {
+    display: flex;
+    flex-direction: column;
+    gap: 3.54rem;
+  }
+  .photo-10 {
+    width: 93%;
+    margin-left: auto;
+  }
+  .photo-11 {
+    width: 100%;
+  }
+  .last-light {
+    width: var(--content);
+  }
+  .last-light blockquote {
+    grid-column: 1/-1;
+    font-size: clamp(1.09rem, 4.19vw, 1.58rem);
+    letter-spacing: 0.014em;
+  }
+  .last-light blockquote:lang(en) {
+    font-size: clamp(1.48rem, 5.59vw, 2.24rem);
+  }
+}
+@media (max-width: 374px) {
+  .frost .quoted {
+    column-gap: 0.98rem;
+  }
+  .mountain-letter {
+    width: 58px;
+  }
+  .last-light blockquote:lang(zh) {
+    font-size: 1rem;
+    letter-spacing: 0;
+  }
+}
+
+/* Unmask the photograph at the number currently in the telescope. */
+:root[data-night-join]::view-transition {
+  background: #090d11;
+  animation: none;
+}
+:root[data-night-join]::view-transition-group(exhibition-print) {
+  animation-duration: 0.653s;
+  animation-timing-function: cubic-bezier(0.31, 0.12, 0.17, 0.99);
+}
+:root[data-night-join][data-carrier='in']::view-transition-image-pair(exhibition-print) {
+  animation: remove-stop 0.562s cubic-bezier(0.31, 0.12, 0.17, 0.99) both;
+}
+:root[data-night-join][data-carrier='out']::view-transition-image-pair(exhibition-print) {
+  animation: restore-stop 0.65s cubic-bezier(0.31, 0.12, 0.17, 0.99) both;
+}
+@keyframes remove-stop {
+  from {
+    clip-path: inset(0 round 50%);
+  }
+  to {
+    clip-path: inset(0 round 0%);
+  }
+}
+@keyframes restore-stop {
+  from {
+    clip-path: inset(0 round 0%);
+  }
+  to {
+    clip-path: inset(0 round 50%);
+  }
+}
+html[data-night-join] .sky-frame .print:has([data-transfer]) {
+  background: transparent;
+}
+html[data-night-join] .sky-frame .print:has([data-transfer])::after {
+  display: none;
+}
+:root[data-night-join][data-carrier='in']::view-transition-old(root) {
+  animation: close-type 0.124s ease-out both;
+}
+:root[data-night-join][data-carrier='in']::view-transition-new(root) {
+  animation: open-type 0.371s 0.241s var(--curve) both;
+}
+:root[data-night-join][data-carrier='out']::view-transition-new(root) {
+  animation: open-type 0.325s 0.382s var(--curve) both;
+}

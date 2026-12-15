@@ -1,0 +1,11 @@
+{
+  "prompt": "Original numerical sky dome outside the registered photograph, based on catalogue coordinates and photometry. Density and lights for the Lake Tekapo reconstruction. Regenerate with tools/tekapo-sphere.cjs.",
+  "source": "https://data.astrometry.net/4100/index-4108.fits",
+  "credit": "Tycho-2 (Høg et al., 2000), via Astrometry.net. ESA Hipparcos.",
+  "sourceSha256": "192086ee4ba56b6f74e3bc313d1bf56cbbbb486b23b66686a6e121978a06cdf2",
+  "sha256": "c5a2ee439e33f47a46f240344a467382ded954e8e768608fd48783c0535ff9fe",
+  "createdAt": "2026-12-14T06:43:09.936Z",
+  "stars": 98088,
+  "width": 4096,
+  "height": 1024
+}

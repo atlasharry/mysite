@@ -1,7 +1,5 @@
-/* 旅行手账数据：每个地点一页（一组图 + 手写文字）。
-   图片为 assets/raw/travel/<loc>/ 经管线产出的 assets/travel/<loc>/<loc>-NN。
-   geo：Natural Earth 50m 提取的轮廓（note 便签描边 / stamp 邮戳剪影）、
-        便签定位点 dot、邮戳环形文字与剪影摆位 silT */
+/* 旅行手记原文与图片。每组照片依次为 cover、polaroid 和 strip。
+   编辑时保留中英文段落顺序，排版与照片组合见 sequence.js。 */
 window.DIARY = {
   norway: {
     geo: {
@@ -407,7 +405,9 @@ window.DIARY = {
   neijiang: {
     geo: {
       emblem: "neijiang",
-      vb: "0 0 190 104",
+      noteIllustration: "../assets/travel/neijiang/homecoming.svg",
+      noteLabel: { zh: "内江老屋前的梯坎一路向下，晾着的小方巾和半坡的灯头随风轻晃。",
+                   en: "Stone steps lead down from an old house in Neijiang. A small towel on the line and a hanging street lamp sway in the breeze." },
       stampTop: "NEIJIANG", stampBottom: "SICHUAN"
     },
     name: { zh: "内江", en: "Neijiang" },
@@ -823,7 +823,7 @@ window.DIARY = {
            en: "One person, one telescope, and the whole southern sky" },
     intro: {
       zh: "背着 20 公斤的望远镜降落在南半球，\n白天沿着雪山与冰川湖赶路，\n夜里，把镜筒对准银河。",
-      en: "Landing in the southern hemisphere with a twenty-kilo telescope,\ndriving between snow mountains and glacial lakes by day,\nand pointing the tube at the Milky Way by night."
+      en: "Landing in the southern hemisphere with a twenty-kilo telescope,\ndriving between snowy peaks and glacial lakes by day,\nand pointing the tube at the Milky Way by night."
     },
     cover:    { src: "../assets/travel/newzealand/newzealand-01", ar: "2000/1234", cap: "Dawn over the Remarkables ♡" },
     polaroid: { src: "../assets/travel/newzealand/newzealand-02", ar: "750/1001", cap: "My 20kg companion" },
@@ -857,11 +857,11 @@ window.DIARY = {
         en: [
           "Alone, with a twenty-kilogram telescope on my back, I went to the dark-sky reserve beside Lake Tekapo to watch the stars, and jumped from ten thousand feet above Queenstown.",
           "On the day I left, the tripod and the equatorial mount went into the checked suitcase; the tube I carried through security in my arms. Someone asked what was inside. A telescope, I said.",
-          "In the little house at Tekapo I set it up in the living room first. The lake was right outside, snow mountains on the far shore; once night fell, overhead hung the entire southern hemisphere: stars that never climb above the horizon back north, all waiting there for me.",
+          "In the little house at Tekapo I set it up in the living room first. The lake was right outside, snow-covered peaks on the far shore; once night fell, overhead hung the entire southern hemisphere: stars that never climb above the horizon back north, all waiting there for me.",
           "Winter nights come early.",
-          "There is not a single streetlamp in the dark-sky reserve. I planted the telescope by the lake, my breath frosting over the finder scope. The Milky Way rose from behind the snow mountains and crossed the whole zenith; the two Magellanic Clouds sat like smudges of fog that would not wipe away, and the Southern Cross hung low over the far end of the lake. The shutter opened again and again while I stamped my feet beside it, not daring to switch on a white light.",
+          "There is not a single streetlamp in the dark-sky reserve. I planted the telescope by the lake, my breath frosting over the finder scope. The Milky Way rose behind the snow-covered peaks and arched overhead; the two Magellanic Clouds sat like smudges of fog that would not wipe away, and the Southern Cross hung low over the far end of the lake. The shutter opened again and again while I stamped my feet beside it, not daring to switch on a white light.",
           "By day I walked the lakeshore. The window of the Church of the Good Shepherd framed a cross, and behind it the snowline; the summit of Mt John belongs to the observatory, white domes standing shoulder to shoulder, and I held a hot chocolate up there, reading the names of the peaks off the direction plate one by one. Lake Pukaki was a blue that did not look quite real, and at the end of it stood Aoraki, Mount Cook.",
-          "On the morning I reached Queenstown the sky caught fire, the Remarkables pressing down on a lake of violet light. Then, on a later morning, the cabin door opened at ten thousand feet: below were clouds, and below the clouds, snow mountains and lakes. We fell for some thirty seconds, not enough time to think anything, only enough to look.",
+          "On the morning I reached Queenstown the sky caught fire, the Remarkables pressing down on a lake of violet light. Then, on a later morning, the cabin door opened at ten thousand feet: below were clouds, and below the clouds, snowy peaks and lakes. We fell for some thirty seconds, not enough time to think anything, only enough to look.",
           "Looking back, that trip was two postures: a whole night of looking up, and one short fall. Starlight that set out a million years ago settles on the lake; a person falls from ten thousand feet back to earth in a few minutes. Between the telescope and the parachute is one and the same sky. I had only gone around to its other side, to see it."
         ]
       },

@@ -1,0 +1,264 @@
+/* Individual programmes and journals are real, addressable reading pages. */
+#reader {
+  --leaf: color-mix(in srgb, var(--stock) 72%, var(--page));
+  --printed: var(--dye);
+  min-height: 100svh;
+  position: relative;
+  background: var(--page);
+  color: var(--ink);
+  overflow: clip;
+}
+:root[data-theme='dark'] #reader:not(.deep) {
+  --leaf: color-mix(in srgb, var(--dye) 7%, var(--page));
+  --printed: var(--inkblue);
+}
+#reader.deep {
+  --leaf: var(--stock);
+  --ink: #f6f5f0;
+  --muted: #d7dddb;
+  --quiet: #c8d0d2;
+  --printed: var(--dye);
+  --delicate: rgb(255 255 255 / 0.22);
+  --inkblue: #cfdeff;
+  --page: #10161d;
+  --paper: #182024;
+}
+#reader :is(h1, blockquote, .standfirst) {
+  text-wrap: balance;
+}
+#reader h1 {
+  font-size: clamp(2.8rem, 5.7vw, 6rem);
+  line-height: 1.22;
+  font-weight: 425;
+  letter-spacing: 0.018em;
+}
+#reader h1:lang(en) {
+  line-height: 1.02;
+  font-weight: 405;
+  letter-spacing: -0.034em;
+}
+#reader h1:lang(ko) {
+  word-break: keep-all;
+}
+#reader figure {
+  min-width: 0;
+}
+#reader figcaption {
+  font: 430 var(--fine) / 1.55 var(--sans);
+  letter-spacing: 0.018em;
+  margin-top: 0.8rem;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.print {
+  display: block;
+  position: relative;
+  width: 100%;
+  cursor: zoom-in;
+}
+.print img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.corner {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  bottom: 0;
+  right: 0;
+  width: 46px;
+  height: 46px;
+  background: #0911127a;
+  color: #fafcf9;
+  opacity: 0;
+  transition: opacity 0.31s;
+}
+@media (hover: hover) {
+  .print:hover .corner,
+  .print:focus-visible .corner {
+    opacity: 1;
+  }
+}
+
+.colophon {
+  margin: clamp(2.5rem, 6vw, 7rem) auto 0;
+  display: grid;
+  gap: 1.5rem;
+  justify-items: center;
+}
+.colophon:empty {
+  display: none;
+}
+.neijiang-note {
+  width: clamp(176px, 24vw, 290px);
+}
+:root[data-theme='dark'] .neijiang-note {
+  filter: brightness(1.6);
+}
+.related {
+  color: var(--printed);
+  font-size: clamp(0.96rem, 1.27vw, 1.21rem);
+  padding: 0 1.25rem;
+  letter-spacing: 0.015em;
+}
+.signature-link {
+  color: var(--printed);
+  display: grid;
+  justify-items: center;
+  gap: 0.54rem;
+}
+.signature-link .imprint {
+  width: clamp(7.7rem, 12.4vw, 12.16rem);
+  height: auto;
+  transform: rotate(-5.5deg);
+}
+.signature-link .link {
+  color: inherit;
+  gap: 0.61em;
+  font-size: clamp(0.83rem, 1.07vw, 1rem);
+}
+.signature-link:hover .mark {
+  transform: translateX(0.31em);
+}
+.story-end {
+  margin-top: var(--gap);
+  padding-bottom: clamp(3.6rem, 6vw, 7rem);
+}
+.story-return {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: clamp(1.8rem, 3.2vw, 3.6rem);
+}
+.afterword {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 4.6%;
+  width: 100%;
+  padding-block: clamp(1.5rem, 3.5vw, 3.5rem);
+  border-block: 1px solid var(--delicate);
+}
+.after-picture {
+  display: block;
+  overflow: hidden;
+  flex: 0 0 19%;
+  aspect-ratio: 1.68;
+}
+.after-picture img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 0.81s var(--curve);
+}
+.after-picture.full-poster {
+  background: var(--leaf);
+}
+.after-picture.full-poster img {
+  object-fit: contain;
+}
+.after-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  flex: 1;
+  min-width: 0;
+}
+.after-text span {
+  font-size: var(--fine);
+  color: var(--muted);
+}
+.after-text strong {
+  font: 430 clamp(1.55rem, 3vw, 3.65rem) / 1.28 var(--serif);
+  text-wrap: balance;
+}
+.afterword .mark {
+  margin-inline-end: 0.31rem;
+  width: clamp(2rem, 3.2vw, 3.6rem);
+  height: auto;
+  transition: transform 0.33s var(--curve);
+  stroke-width: 1;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .afterword:hover .mark {
+    transform: translateX(0.27rem);
+  }
+  .afterword:hover .after-picture:not(.full-poster) img {
+    transform: scale(1.055);
+  }
+}
+
+.print-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4rem 0;
+}
+.print-end .afterword {
+  width: 56%;
+  border: 0;
+  padding: 0;
+}
+.print-end .after-text strong {
+  font-size: clamp(1.32rem, 1.75vw, 2rem);
+}
+
+@media (max-width: 780px) {
+  .after-text {
+    gap: 0.4em;
+  }
+  .after-text strong {
+    font-size: clamp(1.13rem, 4.9vw, 1.64rem);
+  }
+  .after-picture {
+    flex-basis: 23%;
+    aspect-ratio: 1.15;
+  }
+  .afterword .mark {
+    width: 1.53rem;
+  }
+  .print-end {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .print-end .afterword {
+    width: 100%;
+  }
+}
+@media (max-width: 380px) {
+  .after-text strong,
+  .print-end .after-text strong {
+    font-size: 1.04rem;
+  }
+}
+
+:root[data-theme='dark'] #reader.deep {
+  --leaf: var(--stock);
+  --printed: var(--dye);
+}
+:root[data-theme='dark'] .neijiang-note {
+  filter: invert(1) hue-rotate(180deg) brightness(1.08);
+}
+
+/* The last work in each collection already has a navigation line.
+   Use that same space for a clear link to the following chapter. */
+.print-end .after-picture.face {
+  aspect-ratio: 4/5;
+  flex: 0 0 clamp(62px, 7.42vw, 107px);
+  padding: 4px;
+  background: #fcf9f2;
+}
+.print-end .after-picture.face img {
+  object-fit: cover;
+  object-position: 50% 41%;
+}
+.print-end .after-picture.next-stamp {
+  flex-basis: clamp(69px, 7.79vw, 117px);
+}
+.afterword[data-chapter] .after-text strong:lang(en) {
+  line-height: 1.139;
+  letter-spacing: -0.017em;
+}

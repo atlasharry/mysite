@@ -1,0 +1,31 @@
+{
+  "prompt": "First view of the Lake Tekapo recollection in Harry Yu’s portfolio. Local photographic materials, a registered sky and a 3D reflector modelled in code after the New Zealand journal. Rendered in WebGL 2 by js/tekapo. Reproduce with tools/tekapo-plates.cjs.",
+  "credit": "Plate materials by Harry Yu. Numerical sky uses ESA/Gaia/DPAC, and Tycho-2 via Astrometry.net.",
+  "createdAt": "2026-12-14T15:46:44.166Z",
+  "width": 2160,
+  "height": 1296,
+  "sha256": "305172b755b1eaec0cb2e77feb986ee8b537e46b1830d34a1abee497b7ec1ec7",
+  "sources": [
+    {
+      "file": "assets/astro/astro-02.webp",
+      "sha256": "871d9fa8414f32d9a66fb007b1b875b10a40c4ca32cc3aeab664994935847cf4"
+    },
+    {
+      "file": "assets/travel/newzealand/newzealand-06.webp",
+      "sha256": "d7e603831ed2e2a72d6dbc999a4158b2eb5fef418979d408334c8ac26aec7f50"
+    },
+    {
+      "file": "assets/travel/newzealand/newzealand-03.webp",
+      "sha256": "b06b3c2bc309ec72b59f958eb49785704d55f0edca1e83d212d2c40d08f9d809"
+    },
+    {
+      "file": "art/light/m24.webp",
+      "sha256": "3279df19662d8a55c93dca96db1e1148231261a6612548e01b82e55c590ee6b1"
+    },
+    {
+      "file": "art/light/sky-dome.webp",
+      "sha256": "c5a2ee439e33f47a46f240344a467382ded954e8e768608fd48783c0535ff9fe"
+    }
+  ],
+  "reference": "assets/travel/newzealand/newzealand-02.webp"
+}

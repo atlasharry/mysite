@@ -1,0 +1,1138 @@
+/* Navigation is a book of addressable works. Neither an article nor a
+   contact sheet is a dialog. Use the browser history to return to the
+   very same paragraph, map view and frame. */
+(() => {
+  'use strict';
+  // Preserve the printed alternatives intact when only part of the
+  // programme arrives. A missing enhancement such as WebGL does not
+  // take the ordinary journal reader or the vector map out of service.
+  if (!window.Print || !window.Book || !window.Pages || !window.Light || !window.ReadingPlace) return;
+  if (
+    !Print.readerOnly &&
+    (!window.Chapters ||
+      !window.Atlas ||
+      !window.Scope ||
+      !window.Tekapo?.walk ||
+      !window.Wall ||
+      !window.Research ||
+      !window.Colophon ||
+      !window.Passage)
+  )
+    return;
+  const { readerOnly, header, byId, back, t, say, home, prefers, isPrimary } = Print;
+  const main = byId('mainContent'),
+    reader = byId('reader'),
+    sheet = byId('all');
+  const { initial, byKey, byId: entries } = Book;
+  const nav = Array.from(byId('links').querySelectorAll('a'));
+  const params = new URLSearchParams(location.search);
+  const initialTitle = document.title;
+  const locations = ['top', 'about', 'research', 'films', 'photographs', 'travel', 'mapWrap', 'astro'];
+  const shortcuts = {
+    home: 'top',
+    world: 'photographs',
+    gallery: 'photographs',
+    stars: 'astro',
+    aigc: 'film/suisui',
+    researchBody: 'research',
+    filmList: 'films',
+    exhibitWall: 'photographs',
+    cosmos: 'astro',
+    mainContent: 'top'
+  };
+  let stage,
+    mode = 'book',
+    key = 'top',
+    section = 'top',
+    switching = 0,
+    activeEntry = null;
+  let previousUrl = '',
+    recalculate = false,
+    lastFocus = null,
+    memo = null,
+    unfolding = false,
+    currentStyle = '';
+  const positions = new Map();
+  let serial = 0;
+  const anchors = 'a,button,input,select,summary,[tabindex="0"]';
+
+  function readKey() {
+    if (readerOnly)
+      return 'journal/' + (entries[params.get('loc')]?.type === 'journal' ? params.get('loc') : 'norway');
+    let hash = location.hash.slice(1);
+    try {
+      hash = decodeURIComponent(hash);
+    } catch {
+      return 'top';
+    }
+    if (Object.hasOwn(shortcuts, hash)) hash = shortcuts[hash];
+    if (Print.directory(hash)) return 'all';
+    const shared = Book.illustration(hash);
+    if (shared) return shared.entry.key;
+    if (Book.skyPosition(hash) >= 0) return Book.night.key;
+    if (locations.includes(hash) || Object.hasOwn(byKey, hash)) return hash;
+    return 'top';
+  }
+  function chapterOf(id) {
+    if (id === 'mapWrap') return 'travel';
+    return id;
+  }
+  function titleFor(k) {
+    if (byKey[k]) return t(byKey[k].title) + ' · ' + say('余城宇', 'Harry Yu');
+    if (k === 'all') return say('作品目录 · 余城宇', 'Work index · Harry Yu');
+    return say('余城宇 · Harry Yu｜导演与 AI 研究者', initialTitle);
+  }
+  function focus(node) {
+    if (!node) return;
+    if (!node.matches(anchors)) node.tabIndex = -1;
+    node.focus({ preventScroll: true });
+  }
+  function focusChapter(k) {
+    const chapter = byId(k);
+    const title = k === 'top' ? byId('home-name') : chapter?.querySelector('h2');
+    // After a return from the telescope the shore may be inert until
+    // its next paint. The named section is already in reading order.
+    focus(!title || title.closest('[inert],[hidden]') ? chapter : title);
+  }
+  function styleOf(value) {
+    if (currentStyle === value) return;
+    currentStyle = value;
+    header.dataset.surface = value;
+    Print.surround();
+  }
+  function sync() {
+    recalculate = false;
+    header.classList.toggle('solid', scrollY > 12 || mode === 'sheet');
+    if (mode === 'entry') {
+      paperColour();
+      return;
+    }
+    Research.straighten();
+    // The work index occupies the cover's place. Its lower edge still
+    // leads to the portrait and publications through normal scrolling.
+    let target = mode === 'sheet' ? 'all' : 'top';
+    const threshold = header.offsetHeight + Math.min(innerHeight * 0.34, 270);
+    for (const id of locations) {
+      if (id === 'mapWrap' || (mode === 'sheet' && id === 'top')) continue;
+      if (byId(id)?.getBoundingClientRect().top <= threshold) target = id;
+    }
+    if (scrollY > 100 && scrollY + innerHeight >= document.documentElement.scrollHeight - 4) target = 'astro';
+    section = target;
+    if (mode === 'sheet' && header.classList.contains('reading') !== (target === 'all')) {
+      if (target === 'all') sheetAddress();
+      else Print.reading(null);
+    }
+    let ink = target === 'all' ? 'paper' : 'page';
+    const y = Math.max(header.offsetHeight + 5, Math.min(innerHeight * 0.167, header.offsetHeight + 38));
+    for (const [element, tone] of [
+      [byId('research'), 'paper'],
+      [byId('photographs'), 'night'],
+      [byId('travel'), 'page'],
+      [byId('astro'), 'night'],
+      [byId('closing'), 'night']
+    ]) {
+      if (!element) continue;
+      const r = element.getBoundingClientRect();
+      if (r.top <= y && r.bottom >= y) ink = tone;
+    }
+    styleOf(ink);
+    for (const a of nav) {
+      const on = a.hash === '#' + chapterOf(section);
+      if (on && !a.hasAttribute('aria-current')) a.setAttribute('aria-current', 'location');
+      if (!on && a.hasAttribute('aria-current')) a.removeAttribute('aria-current');
+    }
+  }
+  function onScroll() {
+    if (!recalculate) {
+      recalculate = true;
+      requestAnimationFrame(sync);
+    }
+    if (header.classList.contains('open')) Print.menu(false);
+  }
+  const marker = ReadingPlace.read,
+    restoreMark = ReadingPlace.restore;
+  const rememberPosition = ReadingPlace.watch(() => switching);
+  function freeze(keyboard) {
+    const id = history.state?.pageId;
+    const data = { y: scrollY, mark: marker(), section, frame: stage?.active.index ?? initial };
+    const trigger = lastFocus?.isConnected ? lastFocus : document.activeElement;
+    // A pointer on the moving photograph is inside the cover, even when
+    // it projects over the programme. On return focus that region instead
+    // of a control which is now behind the film. Keep keyboard focus exact.
+    const inExposure =
+      !keyboard &&
+      mode === 'book' &&
+      (trigger?.matches('.frame-link') ||
+        (byId('top')?.classList.contains('carrying') && trigger?.closest('#top,#about')));
+    positions.set(id, { ...data, source: inExposure ? byId('top') : trigger });
+    while (positions.size > 96) positions.delete(positions.keys().next().value);
+    try {
+      history.replaceState({ ...history.state, ...data }, '');
+    } catch {
+      /* The current page is also kept in memory. */
+    }
+  }
+  function newPage() {
+    return {
+      pageId: Date.now() + '-' + ++serial,
+      origin: key,
+      parentMode: mode,
+      tag: 'yu',
+      frame: stage?.active.index ?? initial
+    };
+  }
+  function backTo(entry) {
+    // Titles can be remembered as places. Keep a route through a film
+    // and several journals as legible as the original visit to the map.
+    const label = entry.type === 'journal' ? t(entry.context) + say('手记', '') : t(entry.title);
+    return say('返回', 'Back to ') + label;
+  }
+  function returnInfo(entry) {
+    const name = history.state?.origin;
+    const index =
+      entry?.type === 'journal'
+        ? 'travel'
+        : entry?.type === 'film'
+          ? 'films'
+          : entry?.type === 'print'
+            ? 'photographs'
+            : entry?.type === 'sky'
+              ? 'astro'
+              : 'top';
+    const fallback = name && !readerOnly ? name : index;
+    const here = say('返回首页', 'Back home');
+    const names = {
+      all: say('作品目录', 'Work index'),
+      films: say('返回电影', 'All films'),
+      research: say('返回研究', 'Research'),
+      travel: say('返回手记', 'All journals'),
+      mapWrap: say('返回地图', 'Map'),
+      photographs: say('返回摄影', 'Photography'),
+      astro: say('返回星空', 'Night skies'),
+      top: here,
+      about: say('返回关于', 'About')
+    };
+    const previous = byKey[fallback];
+    return [
+      previous ? backTo(previous) : names[fallback] || here,
+      home(fallback === 'all' && entry ? 'all/' + entry.key : fallback)
+    ];
+  }
+  function paperColour() {
+    if (!activeEntry || mode !== 'entry') return;
+    const paper = reader.querySelector('.jacket,.programme,.photograph,.sky-plates');
+    const y = header.offsetHeight;
+    let shade = paper && paper.getBoundingClientRect().bottom > y ? paper : reader;
+    if (activeEntry.type === 'journal') {
+      if (shade === reader) {
+        for (const el of reader.querySelectorAll('.paper-section')) {
+          const box = el.getBoundingClientRect();
+          if (box.top <= y && box.bottom > y) {
+            shade = el;
+            break;
+          }
+        }
+      }
+      styleOf(shade.dataset.time === 'night' ? 'deep' : 'page');
+    }
+    const bg = getComputedStyle(shade).backgroundColor;
+    if (header.style.getPropertyValue('--article-ink') !== bg) header.style.setProperty('--article-ink', bg);
+  }
+  function paintEntry(entry, prepared = false) {
+    activeEntry = entry;
+    const dark = prepared ? reader.classList.contains('deep') : Pages.render(entry).dark;
+    for (const link of nav) {
+      if (link.hash === '#' + sectionFor(entry)) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    styleOf(dark ? 'deep' : 'page');
+    Print.reading(...returnInfo(entry));
+    Print.frameWay(entry);
+    paperColour();
+  }
+  function sheetAddress() {
+    const entry = byKey[history.state?.origin];
+    Print.reading(entry ? backTo(entry) : say('回到胶片', 'Back to filmstrip'), home(entry?.key || 'top'));
+    document.querySelector('.skip').href = '#all';
+  }
+  function paintSheet() {
+    activeEntry = null;
+    section = 'all';
+    Chapters.proofs();
+    styleOf('paper');
+    Print.frameWay(null);
+    header.style.removeProperty('--article-ink');
+    sheetAddress();
+  }
+  function base() {
+    activeEntry = null;
+    Print.reading(null);
+    header.style.removeProperty('--article-ink');
+    currentStyle = '';
+    styleOf('page');
+  }
+
+  function setMode(next, initialCover = false) {
+    mode = next;
+    document.body.dataset.mode = mode;
+    if (main) main.hidden = mode === 'entry';
+    if (sheet) sheet.hidden = mode !== 'sheet';
+    reader.hidden = mode !== 'entry';
+    if (!initialCover) stage?.pause(mode !== 'book');
+    if (mode !== 'entry') Pages.clear();
+  }
+  // On a cold Safari launch, the initial layout can precede the
+  // browser's first non-zero viewport. A scroll requested at that time
+  // may be replayed later using a page measured at zero height.
+  function sized() {
+    return innerHeight > 0 && innerWidth > 0 && (!window.visualViewport || window.visualViewport.height > 0);
+  }
+  function chapterMargin(target) {
+    const margin = parseFloat(getComputedStyle(target).scrollMarginTop);
+    return Number.isFinite(margin) ? margin : header.offsetHeight;
+  }
+  function settleFragment(k, token, pending) {
+    const target = byId(chapterOf(k));
+    if (!target) return;
+    const events = new AbortController();
+    const signal = events.signal;
+    const resize = new ResizeObserver(queue);
+    const destination = () => scrollY + target.getBoundingClientRect().top - chapterMargin(target);
+    // The first few frames can all have a valid height, but still use
+    // the entire phone screen. The toolbar arrives later and changes
+    // several chapters above this one. Remember the landing, not a timer.
+    let anchor = pending ? null : destination();
+    let raf = 0;
+    function stop() {
+      events.abort();
+      resize.disconnect();
+      cancelAnimationFrame(raf);
+    }
+    function queue() {
+      if (signal.aborted || raf) return;
+      raf = requestAnimationFrame(check);
+    }
+    function check() {
+      raf = 0;
+      if (token !== switching || mode !== 'book' || !target.isConnected) return stop();
+      if (document.hidden || !sized()) return;
+      const next = destination();
+      const placed = Math.abs(next - scrollY) < 1.4;
+      // A scroll with unchanged page geometry can also come from assistive
+      // navigation. Yield even when it wasn't preceded by a pointer event.
+      if (anchor !== null && Math.abs(next - anchor) < 1.2 && !placed) return stop();
+      if (anchor === null || !placed) scrollToKey(k, false);
+      anchor = next;
+    }
+    for (const type of [
+      'pointerdown',
+      'touchstart',
+      'wheel',
+      'keydown',
+      'click',
+      'pagehide',
+      'popstate',
+      'hashchange',
+      'beforetranslation'
+    ])
+      addEventListener(type, stop, { signal, capture: true, passive: true });
+    for (const type of ['resize', 'scroll', 'pageshow', 'load'])
+      addEventListener(type, queue, { signal, passive: true });
+    document.addEventListener('visibilitychange', queue, { signal });
+    window.visualViewport?.addEventListener('resize', queue, { signal });
+    resize.observe(main);
+    document.fonts.ready.then(queue);
+    queue();
+  }
+  // A visitor selecting a distant chapter is asking for a direct route.
+  // Keep nearby links on the physical page. Never run every intervening
+  // film, map and telescope movement backwards on the way to the cover.
+  function distant(k, source) {
+    if (mode !== 'book' || !locations.includes(k) || source?.matches('.to-desk,.fold-route')) return false;
+    const target = byId(chapterOf(k));
+    if (!target) return false;
+    const dy = k === 'top' ? -scrollY : target.getBoundingClientRect().top - chapterMargin(target);
+    return Math.abs(dy) > 1.26 * Math.max(246, innerHeight - header.offsetHeight);
+  }
+  function scrollToKey(k, soft) {
+    // The table itself moves during the fold. Its section is the anchor.
+    const target = byId(chapterOf(k));
+    if (k === 'top' || !target) {
+      scrollTo({ top: 0, behavior: soft ? 'smooth' : 'instant' });
+      return;
+    }
+    // Jumping from the navigation can skip the approach entirely.
+    window.Research?.settle();
+    window.Chapters?.prepare(k);
+    // One offset for native fragments and the enhanced navigation,
+    // including sections whose padding lives inside the rail.
+    const y = scrollY + target.getBoundingClientRect().top - chapterMargin(target);
+    scrollTo({ top: Math.max(0, y), behavior: soft ? 'smooth' : 'instant' });
+  }
+  async function showGrid(show, token) {
+    if (unfolding || prefers.matches || !stage || window.scrollY > 4 || stage.renderer !== 'webgl') return;
+    const wasHidden = sheet.hidden;
+    const release = () => {
+      document.body.classList.remove('contact-transition');
+    };
+    unfolding = true;
+    try {
+      if (show)
+        await Promise.race([
+          stage.preload(),
+          new Promise((r) => {
+            setTimeout(r, 155);
+          })
+        ]);
+      if (token !== switching) return;
+      sheet.hidden = false;
+      sheet.classList.add('measuring');
+      main.hidden = false;
+      document.body.classList.add('contact-transition');
+      byId('top').classList.add('opening-sheet');
+      stage.pause(false);
+      const slots = Array.from(sheet.querySelectorAll('.exposure'));
+      if (!slots.length) return;
+      const rects = [];
+      for (const slot of slots) {
+        const index = Number(slot.parentElement.dataset.order);
+        if (Number.isInteger(index)) rects[index] = slot.getBoundingClientRect().toJSON();
+      }
+      if (token === switching) await stage.unfold(rects, show);
+    } finally {
+      sheet.classList.remove('measuring');
+      if (token === switching) sheet.hidden = wasHidden;
+      byId('top').classList.remove('opening-sheet');
+      release();
+      unfolding = false;
+    }
+  }
+  // Expand the actual photograph out of its curved gate. The geometry
+  // meets the final image box before relinquishing the frame to the DOM.
+  async function matchPrint(entry, show, token) {
+    const hero = byId('top');
+    if (
+      unfolding ||
+      !stage ||
+      !entry ||
+      prefers.matches ||
+      document.hidden ||
+      window.scrollY > 2 ||
+      stage.renderer !== 'webgl'
+    )
+      return false;
+    if (show && stage.active.index !== entry.index) return false;
+    const oldHost = reader.parentElement,
+      after = reader.nextSibling;
+    const hidden = reader.hidden;
+    let photo;
+    unfolding = true;
+    try {
+      if (show) Pages.render(entry);
+      const shot = entry.type === 'film' && entry.stills.length ? '.film-shot' : '.lead';
+      photo = reader.querySelector(shot + ' img');
+      if (!photo) return false;
+      if (show) {
+        photo.loading = 'eager';
+        await Promise.race([
+          Promise.allSettled([photo.decode(), document.fonts.ready]),
+          new Promise((r) => {
+            setTimeout(r, 175);
+          })
+        ]);
+        if (!photo.naturalWidth || token !== switching || window.scrollY > 2) return false;
+      }
+      main.hidden = false;
+      reader.hidden = false;
+      stage.pause(false);
+      if (!show) stage.choose(entry.index, true);
+      document.body.classList.add('contact-transition', 'cut-to-print');
+      hero.classList.add('opening-sheet');
+      reader.classList.add('in-gate');
+      reader.inert = true;
+      hero.insertBefore(reader, hero.querySelector('.screen'));
+      photo.classList.add('under-gate');
+      const r = Print.pictureBox(photo);
+      const v = hero.querySelector('.ribbon').getBoundingClientRect();
+      const rect = { ...r, left: r.left - v.left, top: r.top - v.top };
+      if (!r.width || !r.height || rect.top > innerHeight * 0.92) return false;
+      const cover = (amount) => {
+        reader.style.opacity = String(Math.max(0, Math.min(1, (amount - 0.065) * 1.26)));
+      };
+      await stage.enlarge(rect, show, cover);
+      return true;
+    } finally {
+      reader.classList.remove('in-gate');
+      photo?.classList.remove('under-gate');
+      reader.inert = false;
+      reader.style.removeProperty('opacity');
+      if (reader.parentElement !== oldHost) oldHost.insertBefore(reader, after);
+      if (token === switching) reader.hidden = hidden;
+      document.body.classList.remove('contact-transition', 'cut-to-print');
+      hero.classList.remove('opening-sheet');
+      unfolding = false;
+    }
+  }
+  // A cut follows one real photograph or poster. Remember the exact
+  // source in this page's history; avoid projecting a neighbouring work.
+  let currentCut;
+  let printTicket = 0;
+  const carries = new WeakMap();
+  function visiblePrint(el) {
+    if (!el?.isConnected) return false;
+    const box = el.getBoundingClientRect();
+    const inScreen = Math.min(box.bottom, innerHeight) - Math.max(box.top, header.offsetHeight);
+    return (
+      box.width > 34 &&
+      box.height > 35 &&
+      inScreen > box.height * 0.54 &&
+      box.right > 0 &&
+      box.left < innerWidth &&
+      getComputedStyle(el).visibility === 'visible'
+    );
+  }
+  function candidate(source, entry) {
+    if (!source || !entry) return null;
+    const photo = (it) => ({ surface: it, poster: false });
+    const poster = (it) => ({ surface: it, poster: true });
+    if (entry.type === 'film' && source.closest('#films')) {
+      const preview = byId('films').querySelector('.film-tableau.shown');
+      const title = source.closest('.film-line');
+      const fromLine = title?.querySelector('img');
+      if (
+        preview?.dataset.show === entry.id &&
+        visiblePrint(preview) &&
+        parseFloat(getComputedStyle(preview).opacity) > 0.83
+      ) {
+        return entry.stills.length
+          ? photo(preview.querySelector('img'))
+          : poster(preview.querySelector('img'));
+      }
+      if (fromLine) return poster(fromLine);
+    }
+    if (source.closest('.film-memory') && entry.id === 'neijiang') {
+      return {
+        ...photo(source.closest('.film-memory').querySelector('.second-lane img')),
+        again: '.second-lane img'
+      };
+    }
+    if (source.matches('.sleeve') && entry.id === 'iceland')
+      return photo(source.querySelector('.slide-film img'));
+    if (source.matches('.crosscut') && entry.id === 'hangzhou') return photo(source.querySelector('img'));
+    if (source.matches('.all-night') && entry.type === 'sky') {
+      const n = Number(source.dataset.exposure);
+      const picture = Book.sky[n];
+      const shot = byId('astro').querySelector('.star-image img:last-of-type');
+      if (picture && shot?.getAttribute('src') === Print.imageURL(picture) && shot.naturalWidth)
+        return { ...photo(shot), exposure: n };
+      return null;
+    }
+    if (source.closest('.proofs') && entry.type === 'sky') {
+      const n = Number(source.dataset.exposure);
+      if (Book.sky[n]) return { ...photo(source.querySelector('img')), exposure: n };
+    }
+    if (source.closest('.plate') && entry.type === 'print') return photo(source.querySelector('img'));
+    if (source.closest('.lead-trip') && entry.type === 'journal' && !source.closest('.unfolded')) {
+      const image = byId('travel').querySelector('.table-print.chosen img');
+      return image &&
+        [Print.imageURL(entry.picture, true), Print.imageURL(entry.picture)].includes(
+          image.getAttribute('src')
+        )
+        ? photo(image)
+        : null;
+    }
+    if (source.closest('.proofs') && !entry.picture.mount) return photo(source.querySelector('img'));
+    return null;
+  }
+  function heroInReader(entry, poster, exposure) {
+    if (exposure != null) return reader.querySelector('.sky-frame [data-photo="' + exposure + '"] img');
+    const area = poster ? '.poster-sheet' : entry.type === 'film' ? '.film-shot img' : '.lead img';
+    return reader.querySelector(area);
+  }
+  function prepareJoin(entry, reference, backward) {
+    if (!entry || (!reference?.surface?.isConnected && !(backward && reference?.again))) return null;
+    const { surface, poster, exposure } = reference;
+    const nightJoin = exposure != null;
+    const art = nightJoin ? Book.sky[exposure] : entry.picture;
+    const tolerance = nightJoin ? 0.52 : 0.39;
+    const old = backward ? heroInReader(entry, poster, exposure) : surface;
+    if (!visiblePrint(old)) return null;
+    // A tall photograph cropped into a wide proof needs a different
+    // transition. Let the regular dissolve handle that change of lens.
+    if (!poster) {
+      const parts = art.ar.split('/').map(Number);
+      const ratio = parts[0] / parts[1],
+        box = old.getBoundingClientRect();
+      if (Math.abs(Math.log(box.width / box.height / ratio)) > tolerance) return null;
+    }
+    const html = document.documentElement;
+    const id = String(++printTicket);
+    function stock() {
+      const region =
+        document.body.dataset.mode === 'entry'
+          ? reader.querySelector('.programme,.jacket,.photograph,.sky-plates')
+          : null;
+      const paint = getComputedStyle(region || html);
+      return paint.backgroundColor;
+    }
+    html.dataset.join = id;
+    html.toggleAttribute('data-night-join', nightJoin);
+    const wall = entry.type === 'print' && surface?.closest('.plate');
+    const opening = wall ? old.getBoundingClientRect() : null;
+    if (wall) html.dataset.wall = backward ? 'out' : 'in';
+    else delete html.dataset.wall;
+    const projection = ['--room-first', '--room-last', '--mat-first', '--mat-last'];
+    // Keep the aperture of the gallery wall and the larger paper window
+    // precisely registered to the moving photograph, in both directions.
+    function approach(end) {
+      const far = backward ? end : opening,
+        near = backward ? opening : end;
+      const ratio = near.width / far.width;
+      const pose = (x, y, k) => `translate(${x}px, ${y}px) scale(${k})`;
+      const toward = pose(near.left - ratio * far.left, near.top - ratio * far.top, ratio);
+      const rest = pose(0, 0, 1);
+      const projectFrame = (r) => pose(r.left, r.top, r.width / near.width);
+      const values = [
+        backward ? toward : rest,
+        backward ? rest : toward,
+        projectFrame(opening),
+        projectFrame(end)
+      ];
+      projection.forEach((name, i) => html.style.setProperty(name, values[i]));
+    }
+    // Each still has a single full-size print in the reader. When changing
+    // aspect ratio, animate that print into the exact crop in the index.
+    // Posters keep their own surface, including the curvature of the paper.
+    const single = !poster && surface?.tagName === 'IMG';
+    const aim = (el) => html.style.setProperty('--crop', getComputedStyle(el).objectPosition);
+    if (single) {
+      html.dataset.carrier = backward ? 'out' : 'in';
+      html.toggleAttribute('data-summer', Boolean(surface.closest('.crosscut')));
+      if (!backward) aim(surface);
+    } else {
+      delete html.dataset.carrier;
+      delete html.dataset.summer;
+    }
+    html.style.setProperty('--outgoing', stock());
+    const marked = [];
+    function mark(el) {
+      el.dataset.transfer = id;
+      marked.push(el);
+    }
+    mark(old);
+    function finish() {
+      for (const el of marked) if (el.dataset.transfer === id) delete el.dataset.transfer;
+      if (html.dataset.join === id) {
+        delete html.dataset.join;
+        delete html.dataset.nightJoin;
+        delete html.dataset.wall;
+        projection.forEach((name) => html.style.removeProperty(name));
+        delete html.dataset.carrier;
+        delete html.dataset.summer;
+        html.style.removeProperty('--crop');
+        html.style.removeProperty('--outgoing');
+        html.style.removeProperty('--incoming');
+      }
+    }
+    async function complete() {
+      if (html.dataset.join !== id) return;
+      html.style.setProperty('--incoming', stock());
+      const el = backward
+        ? reference.again
+          ? reader.querySelector(reference.again)
+          : surface
+        : heroInReader(entry, poster, exposure);
+      if (!visiblePrint(el)) {
+        finish();
+        return;
+      }
+      const box = el.getBoundingClientRect();
+      if (!poster) {
+        const parts = art.ar.split('/').map(Number);
+        if (Math.abs(Math.log(box.width / box.height / (parts[0] / parts[1]))) > tolerance) {
+          finish();
+          return;
+        }
+      }
+      const image = el.tagName === 'IMG' ? el : el.querySelector('img');
+      if (!image) {
+        finish();
+        return;
+      }
+      image.loading = 'eager';
+      if (!image.complete || !image.naturalWidth) {
+        await Promise.race([
+          image.decode().catch(() => {}),
+          new Promise((resolve) => {
+            setTimeout(resolve, 130);
+          })
+        ]);
+      }
+      if (!image.naturalWidth || !el.isConnected || old.dataset.transfer !== id) {
+        finish();
+        return;
+      }
+      if (wall) approach(el.getBoundingClientRect());
+      if (single && backward) aim(el);
+      mark(el);
+    }
+    return { complete, finish };
+  }
+
+  function sectionFor(entry) {
+    if (entry?.type === 'journal') return 'travel';
+    if (entry?.type === 'film') return 'films';
+    if (entry?.type === 'print') return 'photographs';
+    if (entry?.type === 'sky') return 'astro';
+    return 'top';
+  }
+  async function render(k, options = {}) {
+    // The address may also have been typed/pasted into an existing tab.
+    // Give that browser-created entry the same return semantics.
+    if (!history.state?.pageId || history.state.tag !== 'yu') {
+      const data = newPage();
+      data.origin = null;
+      history.replaceState(data, '');
+    }
+    const token = ++switching;
+    window.Tekapo?.letter?.stop();
+    const oldMode = mode,
+      entry = byKey[k],
+      oldKey = key;
+    let matched = false;
+    if (unfolding) stage.endTransition();
+    const { pop = false, first = false, keyboard = false } = options;
+    previousUrl = location.href;
+    if (Light.active) Light.close();
+    const saved = pop ? positions.get(history.state?.pageId) || history.state : null;
+    const fromMenu = header.classList.contains('open') && options.source?.closest('#links');
+    if (!fromMenu) Print.menu(false);
+    key = k;
+    const next = entry ? 'entry' : k === 'all' ? 'sheet' : 'book';
+    const jump = next === 'book' && !first && !pop && distant(k, options.source);
+    const fade = !first && !pop && !prefers.matches && (next === 'entry' || oldMode === 'entry' || jump);
+    if (jump) {
+      const dest = byId(chapterOf(k));
+      Chapters.prepare(chapterOf(k));
+      for (const image of dest?.querySelectorAll('img[loading="lazy"]') || []) image.loading = 'eager';
+    }
+    const scene = options.flip ? (options.flip === 1 ? 'forward' : 'backward') : jump ? 'direct' : 'cut';
+    const switchPage = () => {
+      if (fromMenu) Print.menu(false);
+      document.documentElement.dataset.scene = scene;
+      const initialCover = first && !readerOnly && k === 'top';
+      const reference =
+        oldMode === 'sheet' && section !== 'all' && next === 'book' && !pop
+          ? byId('about').getBoundingClientRect().top
+          : null;
+      setMode(next, initialCover);
+      if (next === 'entry') paintEntry(entry, matched);
+      if (next === 'sheet') paintSheet();
+      if (next === 'book') {
+        const journal = activeEntry?.type === 'journal' ? activeEntry.id : null;
+        if (journal && (k === 'travel' || k === 'mapWrap' || saved?.section === 'travel'))
+          Chapters.face(journal);
+        base();
+      }
+      document.title = titleFor(k);
+      if (reference !== null)
+        scrollBy({ top: byId('about').getBoundingClientRect().top - reference, behavior: 'instant' });
+      if (initialCover) {
+        // Native page opening has no saved scroll target to resolve.
+        // Let the first paint and the observers supply the initial layout.
+        onScroll();
+        return;
+      }
+      // A dial position has a corresponding full plate, even when that
+      // photograph is near the end of the night album.
+      const position =
+        entry?.type === 'sky'
+          ? Math.max(0, Number(options.source?.dataset.exposure ?? Book.skyPosition(location.hash.slice(1))))
+          : 0;
+      const shared = entry && Book.illustration(location.hash.slice(1));
+      const plate =
+        shared && shared.entry === entry
+          ? reader.querySelector('.print[data-photo="' + shared.slot + '"]')
+          : null;
+      const landing =
+        plate ||
+        (position > 0 ? reader.querySelector('.sky-frame .print[data-photo="' + position + '"]') : null);
+      if (saved && typeof saved.y === 'number') {
+        if (next === 'book') window.Research?.settle();
+        if (next === 'book' && stage && Number.isInteger(saved.frame)) stage.choose(saved.frame, true);
+        restoreMark(saved.mark, saved.y);
+      } else if (next === 'book') {
+        const fold = k === 'travel' && !pop && window.Binding?.follow?.(options.source, keyboard);
+        if (fold) options.onBench = true;
+        else if (first && !sized()) Chapters.prepare(chapterOf(k));
+        else scrollToKey(k, !first && !pop && !jump && oldMode === 'book' && !prefers.matches);
+      } else if (landing) {
+        const shot = landing.querySelector('img');
+        shot.loading = 'eager';
+        const frame = landing.getBoundingClientRect();
+        const row = (plate || landing.closest('figure')).getBoundingClientRect();
+        const margin = header.offsetHeight;
+        const placed = margin + Math.max(18, (innerHeight - margin - row.height) * 0.5);
+        scrollTo({ top: scrollY + frame.top - placed, behavior: 'instant' });
+      } else scrollTo({ top: 0, behavior: 'instant' });
+      if (
+        pop &&
+        saved?.source?.isConnected &&
+        saved.source !== document.body &&
+        !saved.source.closest('[hidden]')
+      )
+        focus(saved.source);
+      else if (!first && next !== 'book')
+        focus(landing || (next === 'entry' ? reader : sheet).querySelector('h1'));
+      else if (!first && next === 'book' && !options.onBench && (keyboard || oldMode !== 'book')) {
+        focusChapter(k);
+      }
+      sync();
+      rememberPosition();
+      if (plate) {
+        const article = new URL(location.href);
+        article.hash = readerOnly ? '' : entry.key;
+        Pages.showPicture(entry, plate, article.href);
+      }
+    };
+    // This projection belongs to a deliberate visit from the signed
+    // travel letter. Normal scrolling and direct URLs stay independent.
+    if (
+      !readerOnly &&
+      !prefers.matches &&
+      !pop &&
+      !first &&
+      oldMode === 'entry' &&
+      k === 'astro' &&
+      oldKey === 'journal/newzealand' &&
+      options.source?.matches('.to-tekapo')
+    ) {
+      const picture = options.source.querySelector('img');
+      if (
+        visiblePrint(picture) &&
+        window.Tekapo.letter?.start(picture, () => {
+          if (token !== switching) return false;
+          switchPage();
+          return true;
+        })
+      )
+        return;
+    }
+    if (!first && next === 'entry' && oldMode === 'book' && !pop && section === 'top') {
+      matched = await matchPrint(entry, true, token);
+    } else if (!first && next === 'book' && oldMode === 'entry' && pop && saved?.y < 2 && activeEntry) {
+      saved.frame = activeEntry.index;
+      matched = await matchPrint(activeEntry, false, token);
+    } else if (next === 'sheet' && oldMode === 'book' && !first) {
+      Chapters.proofs();
+      await showGrid(true, token);
+    } else if (oldMode === 'sheet' && next === 'book' && k === 'top') {
+      await showGrid(false, token);
+    }
+    if (token !== switching) return;
+    const activeCut =
+      !matched &&
+      !readerOnly &&
+      !first &&
+      !prefers.matches &&
+      !document.hidden &&
+      document.startViewTransition &&
+      !options.flip;
+    const backward = pop && oldMode === 'entry';
+    let join = null;
+    if (activeCut && !backward && options.source && entry) {
+      const ref = candidate(options.source, entry);
+      join = prepareJoin(entry, ref, false);
+      if (join && options.source.isConnected) carries.set(options.source, { ...ref, key: entry.key });
+    } else if (activeCut && backward && saved?.source && activeEntry) {
+      const ref = carries.get(saved.source);
+      if (ref?.key === activeEntry.key) join = prepareJoin(activeEntry, ref, true);
+    }
+    if (!matched && !readerOnly && (fade || join) && document.startViewTransition) {
+      let update = false;
+      const change = () => {
+        if (!update && token === switching) {
+          update = true;
+          switchPage();
+          return join?.complete();
+        }
+      };
+      try {
+        document.documentElement.dataset.scene = scene;
+        const view = document.startViewTransition(change);
+        currentCut = view;
+        const clean = () => {
+          if (currentCut === view) currentCut = null;
+        };
+        view.finished.then(clean, clean);
+        view.ready.catch(() => {});
+        if (join) view.finished.then(join.finish, join.finish);
+        await view.updateCallbackDone;
+      } catch {
+        join?.finish();
+        change();
+      }
+    } else {
+      switchPage();
+      if (fade && !matched && !jump)
+        reader.animate([{ opacity: 0.48 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' });
+    }
+    if (first && next === 'book' && k !== 'top') settleFragment(k, token, !sized());
+    if (oldKey !== k && next === 'entry' && !first) Print.announce(t(entry.title));
+  }
+  let lastFlip = -Infinity;
+  function flip(direction, keyboard = false) {
+    if (!activeEntry || mode !== 'entry' || activeEntry.type === 'sky') return;
+    lastFlip = performance.now();
+    const next = Book.step(activeEntry, direction);
+    if (readerOnly) {
+      location.href = Print.route(next);
+      return;
+    }
+    const state = { ...history.state, frame: next.index, sequence: true };
+    history.replaceState(state, '', home(next.key));
+    render(next.key, { keyboard, flip: direction });
+  }
+  function go(k, source, keyboard = false) {
+    if (unfolding) return;
+    if (readerOnly) {
+      location.href = k.startsWith('journal/') ? Print.route(byKey[k]) : home(k);
+      return;
+    }
+    if (k === key && mode === 'book' && locations.includes(k)) {
+      if (distant(k, source)) {
+        render(k, { keyboard, source });
+        return;
+      }
+      Print.menu(false);
+      if (k === 'travel' && window.Binding?.follow?.(source, keyboard)) return;
+      scrollToKey(k, !prefers.matches);
+      if (keyboard) focusChapter(k);
+      return;
+    }
+    if (mode === 'entry' && source?.hasAttribute('data-jump')) {
+      flip(+source.dataset.jump, keyboard);
+      return;
+    }
+    const fromViewer = Light.active && !!source?.closest('dialog');
+    const replaceViewer = fromViewer && !!history.state?.viewer;
+    if (fromViewer) {
+      source = Light.source;
+      Light.close();
+    }
+    lastFocus = source;
+    freeze(keyboard);
+    lastFocus = null;
+    const state = newPage();
+    let dest = k;
+    if (k === Book.night.key && Number(source?.dataset.exposure) > 0)
+      dest = 'sky/' + Book.pad(Number(source.dataset.exposure) + 1);
+    if (k === 'all' && mode === 'entry' && activeEntry) {
+      state.indexPin = activeEntry.index;
+      state.indexExposure = Book.skyPosition(location.hash.slice(1));
+      dest =
+        'all/' + (state.indexExposure > 0 ? 'sky/' + Book.pad(1 + state.indexExposure) : activeEntry.key);
+    }
+    if (k === 'all' && mode === 'book') {
+      state.origin = 'top';
+      if (source?.matches('.frame-link')) {
+        const item = byKey[source.dataset.rollKey] || stage.active;
+        state.indexPin = item.index;
+        dest = 'all/' + item.key;
+      }
+    }
+    if ((mode === 'book' || (mode === 'sheet' && section !== 'all')) && k !== 'all')
+      state.origin = source?.closest('#mapWrap')
+        ? 'mapWrap'
+        : source?.closest('#travel')
+          ? 'travel'
+          : section;
+    if (mode === 'entry' && byKey[k]?.type === activeEntry?.type) {
+      // Keep a shelf as the return address. If a visitor arrived via
+      // another work, the last article is the nearer reading position.
+      const origin = history.state?.origin;
+      if (!byKey[origin]) {
+        state.origin = origin || sectionFor(byKey[k]);
+        state.sameSeries = true;
+      }
+    }
+    if (replaceViewer) history.replaceState(state, '', home(dest));
+    else history.pushState(state, '', home(dest));
+    render(k, { keyboard, source });
+  }
+  function leave() {
+    const state = history.state;
+    if (readerOnly) {
+      location.href = back.href;
+      return;
+    }
+    if (state?.tag === 'yu' && state.origin && !state.sameSeries) {
+      history.back();
+    } else {
+      const k = mode === 'sheet' ? 'top' : state?.origin || sectionFor(activeEntry);
+      const data = newPage();
+      data.origin = null;
+      history.replaceState(data, '', home(k));
+      render(k, { keyboard: true });
+    }
+  }
+  function browse(e) {
+    const anchor = e.target.closest('a');
+    if (!anchor || !isPrimary(e) || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
+    if (
+      anchor === back ||
+      (anchor.classList.contains('from-index') &&
+        mode === 'entry' &&
+        history.state?.origin === 'all' &&
+        !history.state?.sequence &&
+        !history.state?.sameSeries)
+    ) {
+      e.preventDefault();
+      leave();
+      return;
+    }
+    if (anchor.classList.contains('skip')) {
+      // An ordinary #reader jump would replace the address of the
+      // current work. Keep its URL and move keyboard focus directly.
+      e.preventDefault();
+      Print.menu(false);
+      if (mode === 'book' || (mode === 'sheet' && section !== 'all')) {
+        sync();
+        const atMap =
+          section === 'travel' && byId('mapWrap').getBoundingClientRect().top <= header.offsetHeight + 5;
+        const destination = atMap ? 'mapWrap' : section;
+        scrollToKey(destination, false);
+        focusChapter(destination);
+      } else {
+        scrollTo({ top: 0, behavior: 'instant' });
+        focus((mode === 'entry' ? reader : sheet).querySelector('h1'));
+      }
+      return;
+    }
+    if (readerOnly && Light.active && anchor.closest('dialog') && history.state?.viewer) {
+      e.preventDefault();
+      Light.close();
+      location.replace(anchor.href);
+      return;
+    }
+    if (readerOnly || anchor.classList.contains('to-start')) return;
+    const hash = anchor.getAttribute('href') || '';
+    const target = anchor.dataset.frameKey || (hash.startsWith('#') ? hash.slice(1) : '');
+    const k = Print.directory(target) ? 'all' : target;
+    if (k === 'all' || locations.includes(k) || byKey[k]) {
+      e.preventDefault();
+      // Firefox reports detail=1 for an Enter-generated link click.
+      // The selected chapter owns the next Tab even when the menu closes.
+      go(k, anchor, !e.detail || anchor.matches(':focus-visible') || !!anchor.closest('#links'));
+    }
+  }
+  document.addEventListener('click', browse);
+  function resumeText() {
+    const bar = header.getBoundingClientRect().bottom;
+    const content = mode === 'entry' ? reader : main;
+    const seen = Array.from(
+      content.querySelectorAll(
+        'h1,h2,p[data-place],.paper-section figure,.sky-frame,.letter-end,.story-return,.screening-note,.synopsis,.film-shot,.scene,.inscription,.first-work'
+      )
+    ).filter((el) => {
+      const b = el.getBoundingClientRect();
+      return b.width && b.bottom >= bar + 6 && b.top < innerHeight;
+    });
+    const spot =
+      seen.find((el) => el.getBoundingClientRect().top <= bar + innerHeight * 0.24) || seen[0] || content;
+    focus(spot);
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || Light.active || e.metaKey || e.ctrlKey || e.altKey || unfolding) return;
+    if (
+      mode === 'entry' &&
+      !header.classList.contains('open') &&
+      header.contains(e.target) &&
+      ['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)
+    ) {
+      // Leave repeated language switches to the header. A reading key
+      // hands the keyboard back to the current paragraph.
+      resumeText();
+    }
+    if (e.key === 'Escape' && (mode === 'entry' || (mode === 'sheet' && section === 'all'))) {
+      e.preventDefault();
+      leave();
+      return;
+    }
+    if (mode === 'entry' && activeEntry?.type !== 'sky' && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      if (e.target.closest('input,textarea,select,summary') || e.shiftKey) return;
+      e.preventDefault();
+      // Give each work a readable interval when an arrow is held down.
+      if (!e.repeat || performance.now() - lastFlip >= 245) flip(e.key === 'ArrowRight' ? 1 : -1, true);
+      return;
+    }
+    if (
+      mode === 'book' &&
+      section === 'top' &&
+      scrollY < innerHeight * 0.55 &&
+      ['ArrowLeft', 'ArrowRight'].includes(e.key)
+    ) {
+      if (e.target.closest('.roll-controls,.map-body,.observing,input,textarea,select,summary')) return;
+      e.preventDefault();
+      stage.turn(e.key === 'ArrowRight' ? 1 : -1);
+    }
+  });
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll, { passive: true });
+  addEventListener('popstate', () => {
+    if (Light.handleHistory() || window.Wall?.handleHistory?.()) {
+      previousUrl = location.href;
+      return;
+    }
+    render(readKey(), { pop: true });
+  });
+  addEventListener('hashchange', () => {
+    if (location.href !== previousUrl) render(readKey(), { pop: true });
+  });
+  addEventListener('beforetranslation', () => {
+    memo = { mark: marker(), y: scrollY };
+  });
+  addEventListener('translation', () => {
+    previousUrl = location.href;
+    if (!readerOnly) {
+      Chapters.render();
+      stage.refresh();
+    }
+    if (mode === 'entry') paintEntry(activeEntry);
+    if (mode === 'sheet') paintSheet();
+    document.title = titleFor(key);
+    restoreMark(memo?.mark, memo?.y);
+    const pos = memo;
+    requestAnimationFrame(() => {
+      if (pos) restoreMark(pos.mark, pos.y);
+      sync();
+    });
+    memo = null;
+  });
+  addEventListener('paperchange', () => {
+    previousUrl = location.href;
+    sync();
+  });
+  prefers.addEventListener('change', () => {
+    if (prefers.matches) currentCut?.skipTransition();
+    sync();
+  });
+
+  if (!readerOnly) {
+    stage = window.Reel;
+    addEventListener('chooseframe', (event) => {
+      event.preventDefault();
+      const trigger = document.querySelector('.frame-link');
+      trigger.dataset.rollKey = event.detail.key;
+      go('all', trigger);
+    });
+    Chapters.render();
+  }
+  if (history.state?.viewer || history.state?.foreword) {
+    const restored = { ...history.state };
+    delete restored.viewer;
+    delete restored.foreword;
+    history.replaceState(restored, '');
+  }
+  render(readKey(), { first: true });
+})();

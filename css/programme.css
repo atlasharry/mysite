@@ -1,0 +1,1111 @@
+/* Four programmes printed on the same table. Each background is just
+   light cast on a bare board; photographic files sit above that surface. */
+.programme {
+  --window-strength: 0.835;
+  --upper: clamp(39px, 5.9svh, 72px);
+  --folio-width: min(86.8vw, 1500px);
+  --gentle: clamp(16px, 1.58vw, 29px);
+  --book-space: clamp(44px, 5.1vw, 90px);
+  --caption-size: clamp(0.901rem, 1.093vw, 1.188rem);
+  position: relative;
+  isolation: isolate;
+  display: flow-root;
+  overflow: clip;
+  background: var(--leaf);
+  padding-block: calc(var(--bar) + var(--upper)) clamp(76px, 8.54vw, 166px);
+}
+.programme::before {
+  content: '';
+  position: absolute;
+  inset: -3% -4% auto;
+  z-index: -1;
+  height: min(107%, 119svh);
+  pointer-events: none;
+  background: var(--window) center/100% 100% no-repeat;
+  opacity: var(--window-strength);
+  mask-image: linear-gradient(black 76%, transparent);
+  transform: translate3d(var(--ray-x, 0px), var(--ray-y, 0px), 0);
+}
+.programme[data-film='birthday'] {
+  --leaf: #efe8df;
+  --window: url(../art/light/birthday.webp);
+}
+.programme[data-film='doubleblind'] {
+  --leaf: #0b111b;
+  --window: url(../art/light/doubleblind.webp);
+  --window-strength: 0.927;
+}
+.programme[data-film='guiqi'] {
+  --leaf: #e4e6d8;
+  --window: url(../art/light/guiqi.webp);
+  --window-strength: 0.803;
+}
+.programme[data-film='suisui'] {
+  --leaf: #142742;
+  --window: url(../art/light/suisui.webp);
+  --window-strength: 0.89;
+}
+:root[data-theme='dark'] .programme[data-film='birthday'] {
+  --leaf: #1c1a19;
+  --window: url(../art/light/birthday-dark.webp);
+  --printed: #ebbda4;
+}
+:root[data-theme='dark'] .programme[data-film='guiqi'] {
+  --leaf: #1c1b18;
+  --window: url(../art/light/guiqi-dark.webp);
+  --printed: #e9dbc2;
+}
+:root[data-theme='dark'] .programme[data-film='guiqi']::before {
+  filter: saturate(0.28) sepia(0.25);
+}
+body[data-mode='entry']:has(.programme) .masthead.reading:not(.solid, .open)::before {
+  opacity: 0;
+}
+.programme-start {
+  width: var(--folio-width);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr);
+  grid-template-areas: 'title poster' 'meta poster' 'awards poster' 'words poster';
+  column-gap: var(--book-space);
+  align-items: start;
+}
+.heading-pair {
+  grid-area: title;
+  margin: 0;
+  min-width: 0;
+  container-type: inline-size;
+}
+#reader .heading-pair h1 {
+  font-weight: 432;
+  letter-spacing: 0.041em;
+  font-size: clamp(3.1rem, 5.47vw, 6.95rem);
+  line-height: 1.135;
+}
+#reader .heading-pair h1:lang(en) {
+  font-size: clamp(2.6rem, 5.12vw, 6.45rem);
+  font-weight: 402;
+  line-height: 1.06;
+  letter-spacing: -0.039em;
+}
+.other-title {
+  font: italic 389 clamp(1.83rem, 2.82vw, 3.34rem) / 1.16 var(--serif);
+  color: var(--printed);
+  letter-spacing: -0.014em;
+  margin-top: 0.52em;
+  text-wrap: balance;
+}
+.other-title [lang^='zh'] {
+  font-size: 0.79em;
+  letter-spacing: 0.128em;
+  font-style: normal;
+}
+.film-meta {
+  grid-area: meta;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.37rem clamp(18px, 2.32vw, 45px);
+  margin-top: var(--gentle);
+  color: var(--muted);
+  font: 448 var(--caption-size) / 1.69 var(--sans);
+  letter-spacing: 0.01em;
+}
+.details,
+.roles-line {
+  text-wrap: balance;
+}
+.details {
+  display: flex;
+  align-items: baseline;
+  gap: 0.12em 0.92em;
+  flex-wrap: wrap;
+}
+.details span:last-child {
+  white-space: nowrap;
+}
+.details span:first-child {
+  white-space: normal;
+}
+
+.film-meta .link,
+.poster-mount .link {
+  font-size: var(--fine);
+  gap: 0.59em;
+  cursor: zoom-in;
+}
+.film-meta .mark,
+.poster-mount .mark {
+  height: 1.12em;
+  width: 1.12em;
+}
+.see-stills {
+  margin-left: auto;
+}
+.honours {
+  grid-area: awards;
+  color: var(--printed);
+  font-size: clamp(0.96rem, 1.18vw, 1.29rem);
+  font-weight: 510;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.honours li + li {
+  margin-top: 0.31em;
+}
+.synopsis {
+  grid-area: words;
+  margin-top: var(--gentle);
+  font: 435 var(--body-size) / 1.946 var(--serif);
+  text-wrap: pretty;
+  max-width: 38em;
+  letter-spacing: 0.011em;
+}
+.synopsis:lang(en) {
+  font-size: clamp(1.176rem, 1.53vw, 1.545rem);
+  font-weight: 400;
+  max-width: 34em;
+  line-height: 1.53;
+  letter-spacing: 0;
+}
+.poster-mount {
+  grid-area: poster;
+  align-self: center;
+  min-width: 0;
+  width: 100%;
+}
+#reader .poster-mount figcaption {
+  margin-top: clamp(13px, 1.5vw, 24px);
+}
+.film-shot {
+  grid-area: still;
+  align-self: start;
+  justify-self: start;
+  justify-content: start;
+}
+.film-shot .corner {
+  display: none;
+}
+
+/* Birthday Present. A wide print and a one-sheet share the first view. */
+.with-stills .programme-start {
+  grid-template-columns: minmax(0, 2.266fr) minmax(0, 1fr);
+  grid-template-areas: 'title poster' 'still poster' 'meta poster' 'awards poster' 'words poster';
+  grid-template-rows: auto auto auto auto 1fr;
+  align-content: start;
+}
+.with-stills .heading-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem min(2.12vw, 2.84rem);
+  align-items: baseline;
+}
+.with-stills .other-title {
+  margin: 0;
+}
+.with-stills .film-shot {
+  margin-top: clamp(29px, 2.38vw, 55px);
+  border: clamp(5px, 0.53vw, 9px) solid color-mix(in srgb, var(--leaf) 63%, #fff 37%);
+  box-shadow:
+    0 2px 4px #11090426,
+    0 16px 27px -22px #32120d53;
+}
+.with-stills .film-meta {
+  margin: clamp(12px, 1.15vw, 22px) 0 0.66rem;
+  align-items: center;
+}
+.with-stills .synopsis {
+  margin-top: clamp(12px, 1.13vw, 25px);
+}
+[data-theme='dark'] .with-stills .film-shot {
+  border-color: #403836;
+}
+.programme[data-film='birthday'] .synopsis:lang(zh) {
+  line-height: 1.866;
+  text-wrap: balance;
+  max-width: none;
+}
+.programme[data-film='birthday'] .poster-mount {
+  align-self: start;
+  margin-top: 1.96vw;
+}
+
+/* Double Blind opens in the dark, on the first of three frames. */
+.programme[data-film='doubleblind'] .programme-start {
+  grid-template-columns: minmax(0, 2.394fr) minmax(0, 1fr);
+  grid-template-areas: 'still poster' 'title poster' 'meta poster' 'awards poster';
+  grid-template-rows: auto auto auto 1fr;
+}
+.programme[data-film='doubleblind'] .film-shot {
+  border: none;
+  margin: 0;
+  box-shadow:
+    0 3px 6px #01070f7a,
+    0 13px 36px -11px #0c0504b0;
+}
+.programme[data-film='doubleblind'] .heading-pair {
+  margin-top: clamp(32px, 3.11vw, 63px);
+}
+.programme[data-film='doubleblind'] .poster-mount {
+  align-self: center;
+}
+.stills {
+  width: min(83vw, 1418px);
+  margin: clamp(90px, 11vw, 200px) auto 0;
+  display: grid;
+  gap: clamp(66px, 7.7vw, 142px);
+}
+.scene {
+  position: relative;
+  max-width: 100%;
+}
+.scene:first-child {
+  width: 88%;
+  justify-self: end;
+}
+.scene:nth-child(2) {
+  width: 78%;
+  justify-self: start;
+}
+#reader .scene figcaption {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  letter-spacing: 0.09em;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fine);
+  margin-top: 1.13rem;
+}
+.scene figcaption:before {
+  content: '';
+  background: currentColor;
+  height: 1px;
+  width: 1.87em;
+  opacity: 0.63;
+}
+.scene img {
+  box-shadow: 0 15px 36px -19px #0009;
+}
+
+/* Finding Home. The three short Chinese clauses can run vertically.
+   English keeps its horizontal measure. */
+.programme[data-film='guiqi'] {
+  --folio-width: min(74.7vw, 1322px);
+  --book-space: clamp(65px, 7.3vw, 136px);
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+}
+.programme[data-film='guiqi'] .programme-start {
+  grid-template-columns: 1.29fr 1fr;
+  grid-template-areas: '. poster' 'title poster' 'words poster' 'meta poster' 'awards poster' '. poster';
+  grid-template-rows: 1fr auto auto auto auto 1fr;
+}
+.programme[data-film='guiqi'] .poster-mount {
+  width: min(100%, 52svh);
+  justify-self: end;
+}
+.programme[data-film='guiqi'] .synopsis {
+  font-size: clamp(1.27rem, 1.67vw, 1.9rem);
+  max-width: 21em;
+  margin-block: clamp(33px, 3.84vw, 66px) clamp(37px, 4vw, 69px);
+}
+.programme[data-film='guiqi'] .film-meta {
+  margin: 0 0 clamp(11px, 1.13vw, 22px);
+}
+@media (min-width: 921px) {
+  .programme[data-film='guiqi']:lang(zh) .programme-start {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr) minmax(0, 1.8fr);
+    grid-template-areas: '. . poster' 'title words poster' 'meta meta poster' 'awards awards poster' '. . poster';
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: clamp(38px, 4.57vw, 89px);
+  }
+  #reader .programme[data-film='guiqi'] h1:lang(zh) {
+    writing-mode: vertical-rl;
+    line-height: 1.08;
+    letter-spacing: 0.124em;
+    white-space: nowrap;
+    margin-left: -0.066em;
+    font-size: clamp(4.86rem, 7.22vw, 8.31rem);
+    font-weight: 433;
+  }
+  .programme[data-film='guiqi'] .other-title:lang(zh) {
+    margin-top: clamp(21px, 2.1vw, 43px);
+    font-size: min(2.46vw, 2.83rem);
+    white-space: nowrap;
+  }
+  .programme[data-film='guiqi'] .synopsis:lang(zh) {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-self: end;
+    margin: 0;
+    font-size: clamp(1.01rem, 1.48vw, 1.66rem);
+    letter-spacing: 0.085em;
+    line-height: 2.12;
+    text-align: start;
+  }
+  .programme[data-film='guiqi'] .synopsis:lang(zh) span {
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+  }
+  .programme[data-film='guiqi'] .film-meta:lang(zh) {
+    margin-top: clamp(49px, 4.72vw, 100px);
+  }
+}
+
+/* A held one-sheet beside the story and the film's printed credits. */
+.programme[data-film='suisui'] {
+  --folio-width: min(83vw, 1472px);
+  --book-space: clamp(62px, 8.53vw, 146px);
+}
+.programme[data-film='suisui'] .programme-start {
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.13fr);
+  grid-template-areas: 'poster title' 'poster meta' 'poster words' 'poster awards' 'poster credits';
+}
+.programme[data-film='suisui'] .poster-mount {
+  align-self: start;
+  justify-self: center;
+  position: sticky;
+  top: calc(var(--bar) + var(--upper));
+  width: min(100%, 53.5svh);
+}
+#reader .programme[data-film='suisui'] h1:lang(en) {
+  font-size: min(4.78vw, 5.41rem);
+  text-wrap: balance;
+}
+.programme[data-film='suisui'] .honours {
+  border-top: 1px solid var(--delicate);
+  padding-top: var(--gentle);
+  margin-top: clamp(28px, 2.46vw, 52px);
+}
+.programme[data-film='suisui'] .synopsis:lang(zh) {
+  max-width: 33em;
+}
+.programme[data-film='suisui'] .synopsis span {
+  display: block;
+  text-wrap: pretty;
+}
+.programme[data-film='suisui'] .synopsis span + span {
+  margin-top: 0.92em;
+}
+@media (min-width: 1300px) {
+  .programme[data-film='birthday'] .synopsis:lang(zh) span {
+    display: block;
+  }
+}
+.production {
+  grid-area: credits;
+  margin-top: clamp(64px, 7vw, 102px);
+}
+.production h2 {
+  font: 425 clamp(1.75rem, 2.52vw, 3.05rem) / 1.16 var(--serif);
+  margin-bottom: 1.12em;
+  letter-spacing: 0.027em;
+}
+.production h2:lang(en) {
+  letter-spacing: -0.027em;
+}
+.credits-list {
+  font: 450 var(--fine) / 1.72 var(--sans);
+  color: var(--muted);
+}
+.credits-list > div {
+  display: grid;
+  grid-template-columns: minmax(6.25em, 27%) minmax(0, 1fr);
+  column-gap: 1.34vw;
+  padding-block: 0.94em;
+  border-top: 1px solid var(--delicate);
+}
+.credits-list dd {
+  color: var(--ink);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+/* From the film back to the road in the Neijiang notebook. */
+.film-memory {
+  width: min(81vw, 1420px);
+  margin: clamp(102px, 12vw, 198px) auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(59px, 8.42vw, 145px);
+  align-items: center;
+}
+.memory-prints {
+  position: relative;
+  padding-bottom: 11%;
+  display: block;
+}
+.memory-prints span {
+  display: block;
+  background: var(--page);
+  padding: clamp(6px, 0.54vw, 10px);
+  box-shadow:
+    0 4px 7px -3px #2b19182c,
+    0 21px 39px -18px #2118134d;
+  transition: transform 0.75s var(--curve);
+}
+.first-lane {
+  width: 66%;
+  transform: rotate(-4deg);
+}
+.second-lane {
+  position: absolute;
+  right: -3%;
+  bottom: -2%;
+  width: 51%;
+  transform: rotate(5.1deg);
+}
+.memory-prints img {
+  width: 100%;
+  height: auto;
+}
+@media (hover: hover) {
+  .memory-prints:hover .first-lane {
+    transform: rotate(-6.2deg) translateX(-3%);
+  }
+  .memory-prints:hover .second-lane {
+    transform: rotate(2.2deg) translate(3.2%, -4%);
+  }
+}
+.memory-date {
+  font-size: var(--fine);
+  color: var(--quiet);
+  margin-bottom: 1.88vw;
+}
+.memory-note {
+  font: 440 clamp(1.03rem, 1.43vw, 1.54rem) / 1.926 var(--serif);
+  max-width: 23em;
+  text-wrap: balance;
+}
+.memory-note:lang(en) {
+  font-size: clamp(1.26rem, 1.75vw, 1.87rem);
+  line-height: 1.59;
+}
+.memory-words blockquote {
+  margin-top: 0.82em;
+  font: 434 clamp(1.74rem, 2.68vw, 3.15rem) / 1.57 var(--serif);
+  letter-spacing: 0.021em;
+}
+.memory-words blockquote:lang(en) {
+  font-size: clamp(2rem, 3.29vw, 4.03rem);
+  font-weight: 394;
+  letter-spacing: -0.027em;
+  line-height: 1.2;
+}
+.origin {
+  margin-top: clamp(22px, 2.9vw, 59px);
+  color: var(--inkblue);
+  font-size: clamp(0.89rem, 1.09vw, 1.14rem);
+}
+
+@media (min-width: 921px) and (max-width: 1170px) {
+  .programme {
+    --book-space: 5.05vw;
+    --folio-width: 87.8vw;
+  }
+  .programme[data-film='guiqi'] {
+    --folio-width: 81.5vw;
+  }
+  .programme[data-film='suisui'] {
+    --book-space: 6vw;
+    --folio-width: 85vw;
+  }
+  .with-stills .programme-start {
+    grid-template-columns: minmax(0, 2.056fr) minmax(0, 1fr);
+  }
+  .with-stills .film-meta {
+    column-gap: 1.7vw;
+  }
+  .with-stills .film-meta:lang(en) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'info pictures' 'role pictures';
+    gap: 0.04rem 1rem;
+    margin-block: 1.32rem;
+  }
+  .with-stills .details:lang(en) {
+    grid-area: info;
+  }
+  .with-stills .roles-line:lang(en) {
+    grid-area: role;
+  }
+  .with-stills .see-stills:lang(en) {
+    grid-area: pictures;
+  }
+  #reader .heading-pair h1:lang(en) {
+    font-size: clamp(2.64rem, 4.85vw, 3.7rem);
+  }
+}
+@media (max-width: 920px) {
+  .programme {
+    --folio-width: var(--content);
+    --upper: clamp(30px, 4.41svh, 51px);
+    --book-space: 4.5vw;
+    --gentle: 1.24rem;
+    --caption-size: 0.89rem;
+  }
+  #reader .programme .heading-pair h1,
+  #reader .programme .heading-pair h1:lang(en) {
+    font-size: clamp(2.75rem, 6.08vw, 3.62rem);
+  }
+  .other-title {
+    font-size: clamp(1.5rem, 3.13vw, 2.03rem);
+  }
+  .with-stills .programme-start,
+  .programme[data-film='doubleblind'] .programme-start {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-areas: 'title poster' 'meta poster' 'still poster' 'awards poster' 'words words';
+    grid-template-rows: max-content max-content max-content 1fr auto;
+    align-content: start;
+  }
+  .with-stills .heading-pair {
+    gap: 0.2em 1.39rem;
+    align-items: baseline;
+  }
+  .with-stills .film-meta {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'info pictures' 'role pictures';
+    margin: 1.18rem 0;
+    gap: 0.11rem 0.62rem;
+  }
+  .with-stills .details {
+    grid-area: info;
+  }
+  .with-stills .roles-line {
+    grid-area: role;
+  }
+  .with-stills .see-stills {
+    grid-area: pictures;
+  }
+  .programme[data-film='doubleblind'] .heading-pair {
+    margin: 0;
+  }
+  .with-stills .honours {
+    margin-top: 1.3rem;
+  }
+  .with-stills .film-shot {
+    margin-top: 0.35rem;
+  }
+  .programme[data-film='birthday'] .poster-mount {
+    align-self: start;
+    margin: 1.26rem 0 0;
+  }
+  .programme[data-film='birthday'] .synopsis {
+    margin-top: 1.19rem;
+  }
+  .programme[data-film='birthday'] .synopsis:lang(en) {
+    max-width: 38em;
+  }
+  .programme .synopsis:lang(zh) {
+    text-wrap: pretty;
+  }
+  .programme[data-film='suisui'],
+  .programme[data-film='guiqi'] {
+    --folio-width: var(--column);
+    --book-space: 5.3vw;
+  }
+  .programme[data-film='guiqi'] {
+    min-height: min(100svh, 86vw);
+  }
+  .programme[data-film='guiqi'] .programme-start {
+    grid-template-columns: 1.26fr 1fr;
+  }
+  .programme[data-film='guiqi'] .synopsis {
+    font-size: 1.26rem;
+    line-height: 1.7;
+    margin-block: 2.14rem;
+  }
+  .programme[data-film='suisui'] .programme-start {
+    grid-template-columns: 0.8fr 1.25fr;
+  }
+  .programme:not(.with-stills) .film-meta {
+    column-gap: 1.2rem;
+    row-gap: 0.1rem;
+  }
+  .production {
+    margin-top: 3.67rem;
+  }
+  .production h2 {
+    font-size: 1.74rem;
+  }
+  .credits-list > div {
+    grid-template-columns: 6.52rem 1fr;
+  }
+  .film-memory {
+    width: var(--column);
+    gap: 6vw;
+    grid-template-columns: 0.84fr 1.13fr;
+  }
+  .memory-words blockquote {
+    font-size: clamp(1.3rem, 2.84vw, 1.83rem);
+  }
+  .memory-note:lang(en) {
+    font-size: 1.28rem;
+  }
+  .memory-words blockquote:lang(en) {
+    font-size: 1.96rem;
+  }
+}
+@media (max-width: 695px) {
+  .programme {
+    --upper: clamp(19px, 3.7svh, 34px);
+    --book-space: 1.09rem;
+    padding-bottom: clamp(53px, 14.3vw, 95px);
+    --caption-size: 0.845rem;
+  }
+  .programme::before {
+    inset: -1.6% -18% auto;
+    max-height: 107svh;
+    background-size: cover;
+  }
+  .with-stills .programme-start,
+  .programme[data-film='doubleblind'] .programme-start {
+    grid-template-columns: minmax(0, 1fr) minmax(88px, 33.33%);
+    grid-template-areas: 'title poster' 'meta poster' 'still still' 'awards awards' 'words words';
+    grid-template-rows: minmax(max-content, 1fr) auto auto auto auto;
+    align-items: start;
+  }
+  .with-stills .heading-pair {
+    display: block;
+    align-self: end;
+    min-width: 0;
+  }
+  #reader .programme .heading-pair h1 {
+    font-size: clamp(2rem, 9.03vw, 3.44rem);
+    letter-spacing: 0.018em;
+    line-height: 1.17;
+  }
+  #reader .programme .heading-pair h1:lang(en) {
+    font-size: clamp(2rem, 8.49vw, 3.36rem);
+    line-height: 1.045;
+  }
+  .other-title {
+    font-size: clamp(1.32rem, 5.12vw, 1.83rem);
+    margin-top: 0.51em;
+  }
+  .with-stills .other-title {
+    margin-top: 0.6em;
+  }
+  .with-stills .film-meta {
+    display: block;
+    line-height: 1.68;
+    align-self: start;
+    margin: clamp(17px, 4.78vw, 31px) 0 0;
+  }
+  .with-stills .see-stills {
+    display: none;
+  }
+  .film-meta .roles-line {
+    margin-top: 0.08rem;
+  }
+  .with-stills .poster-mount,
+  .programme[data-film='birthday'] .poster-mount {
+    align-self: center;
+    margin: 0 auto;
+    padding: 2px;
+  }
+  .with-stills .poster-mount figcaption {
+    display: none;
+  }
+  .with-stills .film-shot,
+  .programme[data-film='doubleblind'] .film-shot {
+    margin: clamp(32px, 7.69vw, 48px) 0 0;
+  }
+  .programme[data-film='birthday'] .film-shot {
+    border-width: 4px;
+  }
+  .with-stills .film-shot .corner {
+    display: grid;
+    opacity: 1;
+    background: linear-gradient(135deg, transparent 22%, #06111388);
+    width: 36px;
+    height: 36px;
+  }
+  .with-stills .film-shot .corner .mark {
+    width: 1.01rem;
+    height: 1.01rem;
+  }
+  .with-stills .honours {
+    margin-top: clamp(27px, 6.69vw, 43px);
+  }
+  .programme .synopsis {
+    margin-top: 1.18rem;
+    line-height: 1.97;
+    font-size: clamp(1.02rem, 4.24vw, 1.22rem);
+  }
+  .programme .synopsis:lang(en) {
+    font-size: clamp(1.184rem, 4.56vw, 1.39rem);
+    line-height: 1.61;
+  }
+  .programme[data-film='birthday'] .synopsis:lang(zh) {
+    text-wrap: pretty;
+    line-height: 1.983;
+  }
+  .programme .honours {
+    font-size: 0.947rem;
+    line-height: 1.682;
+  }
+  .stills {
+    margin-top: 3.69rem;
+    width: var(--column);
+    gap: 2.76rem;
+  }
+  .stills .scene {
+    width: 100%;
+  }
+  #reader .scene figcaption {
+    font-size: 0.81rem;
+    margin-top: 0.81rem;
+  }
+  .programme[data-film='suisui'] .programme-start,
+  .programme[data-film='guiqi'] .programme-start {
+    grid-template-areas: 'title' 'meta' 'poster' 'words' 'awards' 'credits';
+    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+    align-items: start;
+  }
+  .programme:not(.with-stills) .heading-pair {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.84rem 1.18rem;
+  }
+  .programme:not(.with-stills) .other-title {
+    margin: 0;
+  }
+  .programme[data-film='suisui'] .heading-pair {
+    display: block;
+  }
+  .programme[data-film='suisui'] .other-title {
+    margin-top: 0.6rem;
+  }
+  .programme[data-film='suisui'] .film-meta,
+  .programme[data-film='guiqi'] .film-meta {
+    display: flex;
+    align-items: start;
+    flex-wrap: wrap;
+    gap: 0.6em 1.31em;
+    margin: 1.18rem 0 2.5rem;
+  }
+  .programme[data-film='suisui'] .poster-mount,
+  .programme[data-film='guiqi'] .poster-mount {
+    position: static;
+    justify-self: center;
+    width: min(74%, 39svh, 326px);
+  }
+  .programme[data-film='suisui'] .synopsis {
+    margin-top: 1.32rem;
+  }
+  .programme[data-film='guiqi'] .synopsis {
+    font-size: 1.155rem;
+    margin: 1.51rem 0 1.91rem;
+    line-height: 1.815;
+    max-width: none;
+    text-wrap: balance;
+  }
+  .programme[data-film='guiqi'] .synopsis:lang(en) {
+    line-height: 1.573;
+    font-size: 1.31rem;
+  }
+  .programme .credits-list > div {
+    padding-block: 0.96em;
+    grid-template-columns: 5.83rem minmax(0, 1fr);
+    gap: 0.86rem;
+  }
+  .production h2 {
+    margin-bottom: 1rem;
+  }
+  .film-memory {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 4.62rem;
+    gap: 3.82rem;
+  }
+  .memory-prints {
+    width: min(89%, 26rem);
+    justify-self: center;
+  }
+  .memory-date {
+    margin-bottom: 1.47rem;
+  }
+  .memory-note {
+    max-width: 23em;
+    text-wrap: balance;
+    line-height: 1.92;
+  }
+  .memory-words blockquote {
+    font-size: clamp(1.37rem, 6.14vw, 2.14rem);
+  }
+  .memory-words blockquote:lang(en) {
+    font-size: clamp(1.76rem, 7.18vw, 2.21rem);
+  }
+  .memory-words .origin {
+    margin-top: 1.76rem;
+  }
+}
+@media (max-width: 369px) {
+  .programme {
+    --caption-size: 0.797rem;
+    --book-space: 0.93rem;
+  }
+  #reader .programme .heading-pair h1 {
+    font-size: clamp(1.781rem, 8.91vw, 2.11rem);
+  }
+  .programme .other-title {
+    font-size: 1.109rem;
+  }
+  #reader .programme .heading-pair h1:lang(en) {
+    font-size: 1.761rem;
+  }
+  .programme .honours {
+    font-size: 0.878rem;
+  }
+  .programme .credits-list > div {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 0.48rem;
+  }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  .programme {
+    --upper: 1.48rem;
+  }
+  .programme[data-film='suisui'] .poster-mount,
+  .programme[data-film='guiqi'] .poster-mount {
+    position: static;
+    width: min(85%, 260px);
+  }
+  .programme:not(.with-stills) .poster-mount {
+    width: min(48%, 219px);
+  }
+}
+
+/* The published file stays in the document, at its original ratio.
+   The 3D sheet is an enhancement above it; the viewer uses the file itself. */
+.poster-sheet {
+  display: block;
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+  transform: none;
+  transition: none;
+  touch-action: pan-y pinch-zoom;
+  box-shadow: none;
+}
+.poster-sheet img {
+  transform: rotate(var(--paper-angle, 2.25deg));
+  transform-origin: center;
+  box-shadow:
+    0 2px 4px #100b0b19,
+    -6px 16px 29px -16px #120d0d77;
+  pointer-events: none;
+}
+[data-film='doubleblind'] .poster-sheet {
+  --paper-angle: -2.16deg;
+}
+[data-film='suisui'] .poster-sheet {
+  --paper-angle: -2.26deg;
+}
+[data-film='guiqi'] .poster-sheet {
+  --paper-angle: 2.91deg;
+}
+.poster-sheet .print-surface {
+  position: absolute;
+  display: block;
+  height: 164%;
+  width: 179%;
+  left: -39.5%;
+  top: -32%;
+  max-width: none;
+  pointer-events: none;
+  opacity: 0;
+}
+.poster-sheet.modelled .print-surface {
+  opacity: 1;
+}
+.poster-sheet.modelled img {
+  opacity: 0;
+}
+.poster-sheet .under-gate {
+  transform: none;
+  box-shadow: none;
+}
+.poster-sheet:has(.under-gate) .print-surface {
+  visibility: hidden;
+}
+.poster-sheet.lifted {
+  cursor: grabbing;
+}
+.poster-mount figcaption {
+  text-align: right;
+}
+.poster-sheet .corner {
+  display: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .poster-sheet:not(.modelled) img {
+    transition: transform 0.53s var(--curve);
+  }
+  .poster-sheet:not(.modelled):hover img {
+    transform: perspective(960px) rotateX(1.9deg) rotateY(-3.2deg) rotate(var(--paper-angle, 2.25deg));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .programme::before {
+    transition: transform 0.8s var(--curve);
+  }
+}
+
+/* The public material and screening contact are visible before a
+   visitor begins looking for a playback control. */
+.screening-note {
+  width: var(--folio-width);
+  margin: calc(-0.76 * var(--upper)) auto clamp(1.356rem, 3.1svh, 2.72rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.28rem 0.96rem;
+  color: var(--muted);
+  font: 436 clamp(0.823rem, 1.001vw, 0.951rem) / 1.56 var(--sans);
+  letter-spacing: 0.024em;
+}
+.screening-note:lang(en) {
+  letter-spacing: 0.003em;
+}
+.screening-note .link {
+  color: var(--printed);
+  font-size: inherit;
+  letter-spacing: 0.008em;
+  gap: 0.45em;
+  min-height: 44px;
+  text-align: end;
+  text-wrap: balance;
+}
+.screening-note .mark {
+  width: 1.113em;
+  height: 1.113em;
+  flex-shrink: 0;
+}
+.screening-note a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+}
+.screening-note a:hover .mark {
+  transform: translate(0.12em, -0.12em);
+}
+.billed {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.74rem clamp(2.99rem, 7.28vw, 8.5rem);
+  margin-top: clamp(1.75rem, 3.56vw, 3.88rem);
+  padding-top: clamp(1.3rem, 2.15vw, 2.36rem);
+  border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  font: 427 clamp(0.86rem, 1.017vw, 1.066rem) / 1.61 var(--sans);
+}
+.billed > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.76em 1.54em;
+}
+.billed dt {
+  color: var(--muted);
+  white-space: nowrap;
+  font-size: 0.909em;
+}
+.billed dd {
+  margin: 0;
+  text-wrap: balance;
+}
+@media (max-width: 695px) {
+  .screening-note {
+    font-size: 0.79rem;
+    gap: 0.33rem 0.633rem;
+    margin-top: calc(-1 * var(--upper) + 0.36rem);
+    margin-bottom: 1.36rem;
+  }
+  .screening-note .link {
+    gap: 0.32em;
+    min-height: 43px;
+  }
+  .billed {
+    font-size: 0.856rem;
+    row-gap: 0.49rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1.41rem;
+  }
+  .billed > div {
+    display: contents;
+  }
+  .billed dt {
+    white-space: normal;
+    max-width: 6em;
+  }
+}
+@media (max-width: 367px) {
+  .screening-note {
+    font-size: 0.747rem;
+  }
+}
+@media (max-height: 487px) {
+  .screening-note {
+    margin-top: calc(-1 * var(--upper) + 0.08rem);
+    margin-bottom: 0.88rem;
+  }
+}
+
+/* On the back of a programme, the same paper carries the credits,
+   a remembered street and the invitation to the following work. */
+.programme::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: clamp(114px, 16.28vw, 18rem);
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    var(--page) 1%,
+    color-mix(in srgb, var(--page) 68%, transparent) 39%,
+    transparent 94%
+  );
+}
+.film-memory {
+  margin-top: clamp(82px, 8.27vw, 134px);
+}
+.memory-prints span {
+  background: #faf8f0;
+  box-shadow:
+    0 0.5px 1px #35200d80,
+    -1.7px 3px 5px -2px #391a0b33,
+    -7px 14px 26px -12px #140e0836;
+}
+[data-theme='dark'] .memory-prints span {
+  background: #e9e6df;
+  box-shadow:
+    0 1px 2px #000b,
+    -3px 12px 16px -6px #0009;
+}
+.memory-prints i {
+  display: block;
+  text-align: left;
+  color: #223149;
+  padding: clamp(0.37rem, 0.713vw, 0.723rem) 0 0.12rem 3.95%;
+  font:
+    400 clamp(1.04rem, 1.467vw, 1.72rem) / 1.17 Margins,
+    News,
+    serif;
+  white-space: nowrap;
+}
+@media (max-width: 695px) {
+  .film-memory {
+    margin-top: clamp(3.267rem, 13vw, 5.25rem);
+  }
+  .memory-prints i {
+    font-size: clamp(0.958rem, 4.72vw, 1.25rem);
+  }
+}

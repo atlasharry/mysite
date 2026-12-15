@@ -1,0 +1,12 @@
+{
+  "prompt": "Original transparent paper tape, made with tools/tape.cjs. Fibre paths, pulp density, creases and both torn edges are calculated on a blank canvas. No source images.",
+  "settings": {
+    "seed": 128395,
+    "warmth": 6,
+    "density": 0.774,
+    "corner": 91
+  },
+  "width": 480,
+  "height": 108,
+  "sha256": "327728d6ddf9c62c6ee2e025d1310ece691ae911e0e5f85757bbdc177e9971a6"
+}

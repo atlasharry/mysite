@@ -1,0 +1,1828 @@
+@font-face {
+  font-family: Margins;
+  src: url(../art/fonts/margins.woff2) format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+/* A travel letter, a photographic print and one of fifteen illustrations.
+   The lights are renders of a bare board. They never cover a photograph. */
+body[data-mode='entry']:has(.letter-pair) .masthead.reading:not(.solid, .open)::before {
+  opacity: 0;
+}
+.story {
+  --jacket-light: url(../art/light/veil.webp);
+  --writing-stock: color-mix(in srgb, var(--stock), var(--dye) 8%);
+  --lay: 1.98deg;
+  --press: 5.2deg;
+  --mat: clamp(10px, 1.1vw, 19px);
+  --fibre: url(../art/paper.svg);
+  --caption-ink: #364349;
+  --photopaper: #fffcf4;
+  --stationery: #fcfaf3;
+  --day: 0.41;
+  --shine: 0.135;
+  --letter-shadow:
+    -0.4px 1.3px 1.3px #31281946, -2.7px 7px 11px -3px #281a0b36, -16px 28px 33px -16px #3c312139;
+  --print-shadow:
+    0 0.8px 1.22px #24190789, -2px 4px 6px -2px #291c0a2e, -8px 19px 25px -13px #2b221655,
+    -27px 37px 72px -29px #3d33202b;
+}
+[data-theme='dark'] .story {
+  --stationery: color-mix(in srgb, var(--leaf), #454039 24%);
+  --writing-stock: color-mix(in srgb, #1b1917 95%, var(--stock));
+  --photopaper: #ded9cc;
+  --day: 0.68;
+  --shine: 0.21;
+  --print-shadow: 0 0.94px 2.6px #050605e6, -7px 14px 27px -7px #050709ad, -15px 31px 57px -11px #0c0c0bb3;
+  --letter-shadow: -1px 1.3px 1.3px #05060763, -1px 7px 12px -3px #0708085c, -13px 20px 38px -14px #0106055c;
+}
+[data-journey='neijiang'] {
+  --jacket-light: url(../art/light/garret.webp);
+  --lay: 1.85deg;
+  --press: 6.4deg;
+}
+[data-journey='suzhou'] {
+  --jacket-light: url(../art/light/cafe.webp);
+  --lay: 1.85deg;
+  --press: -6.8deg;
+}
+[data-journey='xinjiang'] {
+  --lay: -2.2deg;
+  --press: 3.51deg;
+}
+[data-journey='hangzhou'] {
+  --jacket-light: url(../art/light/bough.webp);
+  --lay: 2.1deg;
+  --press: 6.45deg;
+}
+[data-journey='chongqing'] {
+  --writing-stock: #19232c;
+  --jacket-light: url(../art/light/venetian.webp);
+  --lay: -1.82deg;
+  --press: -3.41deg;
+}
+[data-journey='southafrica'] {
+  --jacket-light: url(../art/light/bough.webp);
+  --lay: 1.88deg;
+  --press: 4.25deg;
+}
+[data-journey='qatar'] {
+  --jacket-light: url(../art/light/bay.webp);
+  --lay: -2.56deg;
+  --press: 5.5deg;
+}
+[data-journey='route66'] {
+  --lay: 2.41deg;
+  --press: -4.38deg;
+}
+[data-journey='newzealand'] {
+  --jacket-light: url(../art/light/garret.webp);
+  --lay: -1.59deg;
+  --press: 4.3deg;
+}
+[data-journey='goldcoast'] {
+  --jacket-light: url(../art/light/garret.webp);
+  --lay: 2.39deg;
+  --press: 4.56deg;
+}
+[data-journey='hongkong'] {
+  --jacket-light: url(../art/light/venetian.webp);
+  --lay: 1.76deg;
+  --press: -3.43deg;
+}
+[data-journey='middletown'] {
+  --jacket-light: url(../art/light/cafe.webp);
+  --lay: -2.41deg;
+  --press: 6.47deg;
+}
+[data-journey='norway'] {
+  --jacket-light: url(../art/light/bay.webp);
+  --lay: 2.33deg;
+  --press: -6.66deg;
+}
+[data-journey='busan'] {
+  --jacket-light: url(../art/light/bay.webp);
+  --lay: -2.58deg;
+  --press: 4.36deg;
+}
+[data-journey='iceland'] {
+  --jacket-light: url(../art/light/bay.webp);
+  --lay: 2.74deg;
+  --press: 6.2deg;
+}
+.jacket {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  isolation: isolate;
+  overflow: clip;
+  padding: calc(var(--bar) + clamp(2rem, 3.2vw, 4.25rem)) var(--edge-x) clamp(3.2rem, 7.6vw, 8.7rem);
+  min-height: min(100svh, 72vw);
+  background-color: var(--writing-stock);
+}
+.jacket::before,
+.jacket::after,
+.jacket-text::before,
+.jacket-text::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0;
+  mix-blend-mode: multiply;
+}
+.jacket::before,
+.jacket-text::after {
+  background: var(--jacket-light) center / 100% 100% no-repeat;
+}
+.jacket::before {
+  inset: -3.6%;
+  opacity: var(--day);
+  mask-image: linear-gradient(#000 80%, transparent 92%);
+}
+.jacket::after,
+.jacket-text::before {
+  background-image: var(--fibre);
+  opacity: 0.162;
+}
+[data-theme='dark'] .jacket::after,
+[data-theme='dark'] .jacket-text::before {
+  mix-blend-mode: overlay;
+}
+.jacket-text::after {
+  opacity: var(--shine);
+  background-size: 239% 163%;
+  background-position: 6.3% center;
+}
+.letter-pair {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+  align-items: center;
+  width: min(89vw, 1650px);
+  max-width: 100%;
+  isolation: isolate;
+}
+.letter-copy {
+  display: contents;
+}
+.jacket-text {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-areas:
+    'title title'
+    'date date'
+    'poem poem'
+    'action stamp';
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  container: letter / inline-size;
+  margin-right: max(-1.96vw, -2.27rem);
+  padding: clamp(1.6rem, 2.76vw, 3rem) clamp(2.42rem, 4.67vw, 5.08rem) clamp(1.99rem, 3.35vw, 3.84rem)
+    clamp(1.84rem, 3.41vw, 4.02rem);
+  background: var(--stationery);
+  box-shadow: var(--letter-shadow);
+  min-width: 0;
+}
+.post-date {
+  grid-area: date;
+  color: var(--muted);
+  font: 430 clamp(0.884rem, 3.43cqi, 1.193rem) / 1.62 var(--sans);
+  letter-spacing: 0.018em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  margin-top: clamp(0.54rem, 3.1cqi, 1.16rem);
+  max-width: 100%;
+  justify-self: start;
+}
+
+.letter-stamp {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  grid-area: stamp;
+  width: clamp(61px, 22.6cqi, 128px);
+  margin-top: clamp(0.89rem, 5.4cqi, 2.1rem);
+  cursor: zoom-in;
+}
+.engraving {
+  display: block;
+  transform: rotate(var(--press));
+  filter: drop-shadow(-0.28px 0.87px 0.54px #321c1656) drop-shadow(-1px 1.86px 1.02px #36261632);
+}
+.engraving img {
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.postmark {
+  width: 124%;
+  max-width: none;
+  position: absolute;
+  right: 51%;
+  top: 21.6%;
+  pointer-events: none;
+  stroke: var(--printed);
+  stroke-linecap: round;
+  stroke-width: 1.1;
+  fill: none;
+  opacity: 0.57;
+  transform: rotate(-6.8deg);
+}
+#reader .jacket h1 {
+  grid-area: title;
+  margin: 0;
+  font: 450 clamp(1.94rem, 12.52cqi, 4.62rem) / 1.29 var(--serif);
+  letter-spacing: 0.016em;
+}
+#reader [data-journey='xinjiang'] .jacket h1:lang(zh) {
+  font-size: clamp(1.8rem, 11.79cqi, 4.32rem);
+}
+#reader [data-journey='norway'] .jacket h1:lang(zh) {
+  font-size: clamp(1.61rem, 9.5cqi, 3.75rem);
+}
+#reader .jacket h1:lang(en) {
+  font: 418 clamp(2.23rem, 14.1cqi, 5.26rem) / 1.05 var(--serif);
+  letter-spacing: -0.032em;
+}
+.standfirst {
+  grid-area: poem;
+  margin-top: clamp(1.39rem, 8.5cqi, 3.1rem);
+  font: 431 clamp(1.006rem, 4.02cqi, 1.381rem) / 2.02 var(--serif);
+  letter-spacing: 0.012em;
+  line-break: strict;
+}
+.standfirst:lang(en) {
+  font: 400 clamp(1.18rem, 4.82cqi, 1.61rem) / 1.52 var(--serif);
+  letter-spacing: 0.002em;
+  text-wrap: pretty;
+}
+.read-story {
+  grid-area: action;
+  align-self: center;
+  justify-self: start;
+  font-size: clamp(0.906rem, 3.46cqi, 1.184rem);
+  margin-top: clamp(0.93rem, 5.8cqi, 2.01rem);
+  color: var(--printed);
+}
+.read-story {
+  gap: 0.68em;
+  letter-spacing: 0.046em;
+  position: relative;
+  padding-inline-end: 0.4em;
+}
+.read-story .mark {
+  height: 1.36em;
+  width: 1.36em;
+  stroke-width: 1.34;
+}
+.read-story:lang(en) {
+  letter-spacing: 0;
+}
+.read-story:hover .mark,
+.read-story:focus-visible .mark {
+  transform: translateY(0.18em);
+}
+.jacket-picture {
+  position: relative;
+  padding: var(--mat);
+  background: var(--photopaper);
+  box-shadow: var(--print-shadow);
+  transform: rotate(var(--lay));
+}
+#reader .jacket-picture figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin: clamp(0.7rem, 1.08vw, 1.27rem) 0.35rem 0;
+  font-size: clamp(0.842rem, 1.09vw, 1.17rem);
+  font-family: var(--serif);
+  letter-spacing: 0.03em;
+  line-height: 1.41;
+  color: var(--caption-ink);
+  text-align: right;
+}
+#reader .jacket-picture figcaption:lang(en) {
+  font: italic 419 clamp(1.014rem, 1.38vw, 1.62rem) / 1.42 var(--serif);
+  letter-spacing: 0;
+}
+.jacket-picture .browse-pictures {
+  color: var(--caption-ink);
+  position: relative;
+  min-height: 1.54rem;
+  min-width: max-content;
+  justify-self: start;
+  gap: 0.56em;
+  letter-spacing: 0.005em;
+  font: 459 clamp(0.82rem, 1.046vw, 1.046rem) / 1.32 var(--sans);
+}
+.jacket-picture .browse-pictures::after {
+  content: '';
+  position: absolute;
+  inset: -0.57rem -0.4rem;
+}
+.jacket-picture .browse-pictures .mark {
+  width: 1.106em;
+  height: 1.106em;
+}
+.jacket-picture .browse-pictures:is(:focus-visible, :hover) {
+  color: #173d7c;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+.jacket-picture .browse-pictures:focus-visible {
+  outline-color: #173d7c;
+}
+.print-note {
+  text-wrap: balance;
+  word-break: normal;
+}
+.jacket-picture .corner {
+  right: -0.2rem;
+  bottom: -0.2rem;
+  color: var(--light);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .letter-stamp .engraving,
+  .letter-stamp .postmark {
+    transition:
+      transform 0.57s var(--curve),
+      filter 0.61s var(--curve),
+      opacity 0.51s;
+  }
+  .letter-stamp:is(:hover, :focus-visible) .engraving {
+    transform: translate(-3.5%, -6.3%) rotate(-1.3deg) scale(1.126);
+    filter: drop-shadow(-0.4px 2px 0.94px #2d18101c) drop-shadow(-3px 9px 5px #25140936);
+  }
+  .letter-stamp:is(:hover, :focus-visible) .postmark {
+    transform: translate(-9%, 5%) rotate(-5deg);
+    opacity: 0.1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .jacket::before {
+      animation: moving-sun linear both;
+      animation-timeline: view(block);
+      animation-range: exit 0% exit 90%;
+    }
+    @keyframes moving-sun {
+      from {
+        transform: translate3d(0.1%, 0, 0);
+      }
+      to {
+        transform: translate3d(-2.7%, 3%, 0);
+      }
+    }
+  }
+}
+@media (min-width: 861px) {
+  [data-journey='iceland'] .jacket-text,
+  [data-journey='route66'] .jacket-text {
+    margin-top: clamp(1rem, 2.65vw, 3.24rem);
+  }
+  [data-journey='iceland'] .jacket-picture,
+  [data-journey='route66'] .jacket-picture {
+    margin-bottom: clamp(1rem, 2.2vw, 2.98rem);
+  }
+}
+@media (min-width: 861px) and (max-width: 1050px), (max-height: 580px) and (min-width: 675px) {
+  .jacket {
+    padding-top: calc(var(--bar) + 1.36rem);
+    padding-bottom: 2.95rem;
+  }
+  .letter-pair {
+    width: 100%;
+  }
+  .jacket-text {
+    padding: 1.42rem 3.96vw 1.46rem 2.7vw;
+  }
+  .post-date {
+    font-size: 0.822rem;
+  }
+  .standfirst {
+    font-size: 1rem;
+    line-height: 1.88;
+  }
+  .standfirst:lang(en) {
+    font-size: 1.131rem;
+    line-height: 1.44;
+  }
+  .read-story {
+    margin-top: 0.73rem;
+  }
+}
+@media (max-width: 860px) and (min-height: 581px), (max-width: 674px) {
+  .story {
+    --mat: clamp(8px, 2.33vw, 15px);
+    --day: 0.34;
+  }
+  .jacket {
+    padding: calc(var(--bar) + 2svh) var(--edge-x) max(5.1svh, 2.14rem);
+    min-height: min(100svh, 69rem);
+  }
+  .jacket::before {
+    background-size: cover;
+    background-position: 28% 50%;
+  }
+  .letter-pair {
+    width: min(97.6%, 554px);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .jacket-text {
+    margin: 0 0.46vw;
+    padding: clamp(2.26rem, 9.83vw, 3.82rem) clamp(1.17rem, 5.98vw, 2.19rem) clamp(1.29rem, 5.38vw, 1.92rem);
+  }
+  .jacket-text::after {
+    background-size: 121% 187%;
+    background-position: 27% 71%;
+  }
+  .post-date {
+    font-size: clamp(0.802rem, 3.41vw, 0.94rem);
+  }
+  #reader .jacket h1 {
+    font-size: clamp(1.92rem, 11.8cqi, 3.72rem);
+  }
+  #reader .jacket h1:lang(en) {
+    font-size: clamp(2.15rem, 12.54cqi, 4.48rem);
+  }
+  .standfirst:lang(zh) {
+    font-size: clamp(0.985rem, 4.046cqi, 1.21rem);
+    line-height: 1.856;
+    letter-spacing: 0.006em;
+  }
+  .standfirst:lang(en) {
+    font-size: clamp(1.13rem, 5.42cqi, 1.37rem);
+    line-height: 1.449;
+  }
+  .standfirst {
+    margin-top: clamp(1.26rem, 6.93cqi, 1.91rem);
+  }
+  .read-story {
+    font-size: clamp(0.87rem, 4.3cqi, 1.04rem);
+    margin-top: clamp(0.59rem, 3.4cqi, 1.45rem);
+  }
+  .jacket-picture {
+    order: -1;
+    z-index: 1;
+    margin: 0 max(-2.1vw, -0.94rem) max(-4.27vw, -1.78rem);
+  }
+  #reader .jacket-picture figcaption {
+    margin: 0.42rem 0.28rem 0;
+    font-size: 0.81rem;
+  }
+  #reader .jacket-picture figcaption:lang(en) {
+    font-size: 1.02rem;
+  }
+  #reader .jacket-picture figcaption {
+    gap: 0.53rem;
+    align-items: center;
+  }
+  .jacket-picture .browse-pictures {
+    font-size: clamp(0.764rem, 3.124vw, 0.927rem);
+    gap: 0.466em;
+  }
+  .jacket-picture .print-note:lang(en) {
+    text-wrap: pretty;
+  }
+}
+@media (max-width: 366px) {
+  .jacket {
+    padding-inline: max(15px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  .letter-pair {
+    width: 96%;
+  }
+  .post-date {
+    font-size: 0.805rem;
+  }
+  .letter-stamp {
+    width: 64px;
+  }
+  .postmark {
+    right: 41%;
+    width: 117%;
+  }
+}
+
+/* The shorter prologue lines fit directly. Longer lines break first at
+   the original punctuation or one of a few recorded phrase boundaries. */
+.standfirst .verse {
+  display: block;
+  text-wrap: pretty;
+}
+.standfirst .phrase {
+  display: inline-block;
+  max-width: 100%;
+  text-wrap: balance;
+  vertical-align: top;
+}
+@container letter (max-width:17em) {
+  .post-date .date-point {
+    display: none;
+  }
+  .post-date .locality {
+    display: block;
+  }
+}
+@container letter (max-width:19.5em) {
+  .postmark {
+    width: 88%;
+    right: 35%;
+  }
+}
+@container letter (min-width:22em) {
+  .standfirst:lang(zh) .phrase {
+    display: inline;
+  }
+}
+@media (max-width: 860px) and (min-height: 581px), (max-width: 674px) {
+  .jacket {
+    padding-top: calc(var(--bar) + max(1.68rem, 2.9svh));
+  }
+}
+@media (min-aspect-ratio: 2/1) and (min-width: 1051px) and (max-height: 880px) {
+  .jacket {
+    padding-top: calc(var(--bar) + 1.72rem);
+    padding-bottom: 3.714rem;
+  }
+  .letter-pair {
+    width: min(89vw, max(69.75rem, 174svh), 1650px);
+  }
+  .jacket-text {
+    padding: 1.82rem clamp(3.66rem, 4.32vw, 5.04rem) 1.9rem 2.34rem;
+  }
+}
+@media (max-width: 860px) and (max-height: 580px) and (min-width: 675px) {
+  .letter-pair {
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  }
+  #reader .jacket h1 {
+    font-size: clamp(1.74rem, 10.7cqi, 2.18rem);
+  }
+  #reader .jacket h1:lang(en) {
+    font-size: clamp(1.88rem, 10.8cqi, 2.39rem);
+  }
+  .letter-stamp {
+    width: 59px;
+  }
+  .jacket-text {
+    padding: 1.16rem 4vw 0.85rem 2.98vw;
+  }
+  .standfirst {
+    font-size: 0.946rem;
+    line-height: 1.69;
+    margin-top: 0.92rem;
+  }
+  .standfirst:lang(en) {
+    font-size: 1.07rem;
+    line-height: 1.334;
+  }
+  .read-story {
+    font-size: 0.851rem;
+    margin-top: 0.34rem;
+  }
+}
+
+/* For the garden letter, let each column stand on its own. Keeping the
+   grid horizontal avoids different orthogonal sizing in WebKit. */
+@media (min-width: 1157px), (min-width: 365px) and (max-width: 520px) and (min-height: 610px) {
+  [data-journey='suzhou'] .jacket-text:lang(zh) {
+    grid-template-areas: 'stamp writing' 'action date';
+    grid-template-columns: minmax(0, 32fr) minmax(0, 68fr);
+    align-items: start;
+    row-gap: clamp(1.36rem, 2.58vw, 2.82rem);
+  }
+  [data-journey='suzhou'] .jacket-text:lang(zh) .letter-copy {
+    grid-area: writing;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-direction: row-reverse;
+    min-width: 0;
+    gap: 1rem;
+  }
+  #reader [data-journey='suzhou'] .jacket h1:lang(zh) {
+    margin: 0;
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    font-size: clamp(2.61rem, min(12.48cqw, 5.12vw), 4.33rem);
+    letter-spacing: 0.145em;
+    line-height: 1.12;
+    flex: 0 0 1.12em;
+    height: 6.2em;
+  }
+  [data-journey='suzhou'] .jacket-text:lang(zh) .standfirst {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex: 0 0 6.43em;
+    margin: 0;
+    font-size: clamp(0.965rem, 4.14cqi, 1.39rem);
+    white-space: nowrap;
+    height: 18.1em;
+    letter-spacing: 0.052em;
+  }
+  [data-journey='suzhou'] .standfirst:lang(zh) .verse {
+    writing-mode: vertical-rl;
+    width: 1.37em;
+    height: 100%;
+    line-height: 1.37;
+    white-space: nowrap;
+    text-wrap: nowrap;
+  }
+  [data-journey='suzhou'] .standfirst:lang(zh) .phrase {
+    display: inline;
+  }
+  [data-journey='suzhou'] .jacket-text:lang(zh) .post-date {
+    justify-self: end;
+    align-self: center;
+    grid-column: 1/-1;
+    margin: 0;
+    text-align: right;
+    max-width: none;
+  }
+  [data-journey='suzhou'] .jacket-text:lang(zh) .letter-stamp {
+    margin: 0;
+  }
+  [data-journey='suzhou'] .jacket-text:lang(zh) .date-point {
+    display: none;
+  }
+  [data-journey='suzhou'] .jacket-text:lang(zh) .locality {
+    display: block;
+  }
+  [data-journey='suzhou'] .jacket-text:lang(zh) .read-story {
+    margin: 0;
+    grid-column: 1/-1;
+    white-space: nowrap;
+  }
+  [data-journey='suzhou'] .jacket-text:lang(zh) .postmark {
+    display: none;
+  }
+}
+@media (min-width: 1157px) {
+  [data-journey='suzhou'] .jacket-text:lang(zh) {
+    padding-block: clamp(2.6rem, 3.4vw, 4.5rem);
+    padding-inline-end: clamp(2.9rem, 5.1vw, 6.56rem);
+  }
+}
+
+/* The photo count stays on the photograph. In portrait the reading
+   link travels with the date, so it appears before the letter is over. */
+@media (max-width: 860px) and (min-height: 581px), (max-width: 674px) {
+  .jacket {
+    padding-top: calc(var(--bar) + max(1.35rem, 2.74svh));
+  }
+  .jacket .letter-pair {
+    width: min(97.6%, max(339px, 54.52svh), 554px);
+  }
+  .jacket .read-story {
+    font: 459 clamp(0.809rem, 3.21vw, 1.017rem) / 1.37 var(--sans);
+    min-height: 39px;
+    white-space: nowrap;
+    gap: 0.46em;
+  }
+  .jacket-text {
+    padding-bottom: clamp(1.152rem, 4.72vw, 1.82rem);
+  }
+}
+@media (max-width: 366px) {
+  .jacket-text {
+    padding: 2rem 5.1vw 1.19rem;
+  }
+  .jacket .standfirst:lang(zh) {
+    font-size: 0.94rem;
+    line-height: 1.835;
+  }
+  .jacket .standfirst:lang(en) {
+    font-size: 1.09rem;
+    line-height: 1.44;
+  }
+  .jacket .letter-stamp {
+    width: 56px;
+  }
+}
+@media (min-width: 365px) and (max-width: 520px) and (min-height: 610px) {
+  [data-journey='suzhou'] .jacket .jacket-text:lang(zh) .read-story {
+    grid-area: stamp;
+    justify-self: start;
+    align-self: start;
+    margin: calc(clamp(61px, 22.6cqi, 128px) * 1.26 + 0.96rem) 0 0;
+    padding-right: 0;
+  }
+}
+@media (max-height: 580px) and (min-width: 675px) {
+  .letter-pair {
+    width: min(100%, max(613px, 188svh));
+  }
+  .jacket {
+    padding-top: calc(var(--bar) + 1.1rem);
+  }
+  .jacket-text {
+    padding-block: 0.94rem 0.78rem;
+  }
+  .jacket-picture {
+    margin: 0;
+  }
+  .jacket-picture .browse-pictures {
+    font-size: 0.738rem;
+  }
+  .jacket .read-story {
+    margin-top: 0.33rem;
+  }
+  #reader .jacket-picture figcaption {
+    align-items: center;
+  }
+}
+
+@media (max-width: 860px) and (min-height: 581px), (max-width: 674px) {
+  .jacket-text {
+    grid-template-areas: 'title title' 'date action' 'poem poem' '. stamp';
+    column-gap: 0.47rem;
+  }
+  .jacket-text .post-date {
+    align-self: center;
+    margin-top: 0.56rem;
+  }
+  .read-story {
+    margin-top: 0.56rem;
+    padding-right: 0;
+    justify-self: end;
+  }
+  .jacket-text .letter-stamp {
+    justify-self: end;
+    margin-top: 0.623rem;
+  }
+  .jacket-text .standfirst {
+    margin-top: 0.7rem;
+  }
+}
+@media (min-width: 365px) and (max-width: 520px) and (min-height: 610px) {
+  [data-journey='suzhou'] .jacket .jacket-text:lang(zh) .letter-stamp {
+    justify-self: start;
+  }
+}
+
+/* On a phone held on its side the print and the start of the letter
+   share a spread. The remainder of a letter still has its natural length. */
+@media (min-width: 478px) and (max-height: 580px) and (min-aspect-ratio: 6/5) {
+  .jacket {
+    align-items: start;
+    padding-top: calc(var(--bar) + clamp(0.956rem, 4.24svh, 1.57rem));
+    padding-bottom: 2.19rem;
+  }
+  .jacket .letter-pair {
+    width: min(100%, max(430px, 185svh));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    min-width: 0;
+  }
+  .jacket-picture {
+    --mat: clamp(0.35rem, 1.03vw, 0.65rem);
+    grid-area: 1/2;
+    order: 0;
+    z-index: 1;
+    width: 100%;
+    align-self: start;
+    margin: 0;
+  }
+  #reader .jacket-picture figcaption {
+    margin: 0.46em 0.23em 0;
+    align-items: center;
+    font-size: 0.735rem;
+    line-height: 1.25;
+    gap: 0.42rem;
+  }
+  #reader .jacket-picture figcaption:lang(en) {
+    font-size: 0.813rem;
+  }
+  #reader .jacket-picture figcaption[lang='en'] {
+    font-size: 0.995rem;
+  }
+  .jacket-picture .browse-pictures {
+    font-size: 0.73rem;
+  }
+  .jacket .letter-pair .jacket-text {
+    margin: clamp(0.772rem, 3.47svh, 1.69rem) -2.156vw 0 0;
+    padding: 1.09rem clamp(1.558rem, 4.37vw, 2.86rem) 1.14rem clamp(0.881rem, 2.57vw, 2.12rem);
+    grid-template-areas: 'title title' 'date action' 'poem poem' '. stamp';
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-self: start;
+    column-gap: 0.51rem;
+  }
+  #reader .jacket h1:lang(zh),
+  #reader .jacket h1:lang(ko) {
+    font-size: clamp(1.214rem, 9.1cqi, 2.125rem);
+    letter-spacing: 0.014em;
+  }
+  #reader .jacket h1:lang(en) {
+    font-size: clamp(1.39rem, 11.55cqi, 2.32rem);
+    line-height: 1.105;
+  }
+  .jacket-text .post-date,
+  .jacket .read-story {
+    margin-top: 0.56rem;
+    font-size: clamp(0.707rem, 3.31cqi, 0.86rem);
+    line-height: 1.37;
+    align-self: center;
+  }
+  .jacket .read-story {
+    justify-self: end;
+    padding: 0;
+    gap: 0.36em;
+    min-height: 37px;
+    white-space: nowrap;
+  }
+  .jacket-text .letter-stamp {
+    margin-top: 0.41rem;
+    justify-self: end;
+    width: clamp(48px, 21cqi, 71px);
+  }
+  .jacket .standfirst {
+    margin-top: 0.72rem;
+  }
+  .jacket .standfirst:lang(zh) {
+    font-size: clamp(0.889rem, 4.45cqi, 1.021rem);
+    letter-spacing: 0;
+    line-height: 1.8;
+  }
+  .jacket .standfirst:lang(en) {
+    font-size: clamp(1rem, 5.57cqi, 1.17rem);
+    line-height: 1.44;
+  }
+  .jacket .standfirst:lang(zh) .phrase {
+    display: inline;
+  }
+}
+@media (max-height: 371px) and (min-width: 478px) {
+  .jacket .letter-pair {
+    width: min(100%, max(423px, 177svh));
+  }
+}
+
+/* A photographic essay is assembled in spreads. Measured in em for prose,
+   in relation to the paper for printed images. The number and order of the
+   prints on each spread are recorded with the journal in sequence.js. */
+.manuscript {
+  --day-stock: var(--page);
+  --sea-stock: color-mix(in srgb, var(--leaf) 63%, var(--paper));
+  --sun-stock: color-mix(in srgb, var(--leaf) 69%, var(--paper));
+  --night-stock: color-mix(in srgb, var(--dye) 11%, #0a131b);
+  --page-inset: max(6.7vw, var(--edge-x));
+  --opening: clamp(5.7rem, 9.71vw, 11.5rem);
+  --between: clamp(5.5rem, 9.16vw, 10.5rem);
+  --under: clamp(3.52rem, 5.62vw, 6.32rem);
+  --reading: 31em;
+  --frame: clamp(8px, 0.923vw, 17px);
+  --matter-ink: var(--ink);
+  --matte-ink: var(--muted);
+  --small-print: clamp(0.84rem, 1.04vw, 1.11rem);
+  --matte: #fffdfa;
+  --low-shadow: -1px 1.4px 1.5px #27160722, -3px 8px 10px -5px #39220722, -9px 16px 26px -18px #27201638;
+  font: 427 clamp(1.158rem, 1.46vw, 1.43rem) / 2.076 var(--serif);
+  letter-spacing: 0.029em;
+}
+.manuscript:lang(en) {
+  font: 394 clamp(1.263rem, 1.695vw, 1.62rem) / 1.73 var(--serif);
+  letter-spacing: 0.002em;
+  --reading: 29em;
+}
+[data-theme='dark'] .manuscript {
+  --matte: #cecac2;
+  --low-shadow: -1px 2px 3px #070a0c76, -4px 9px 13px -4px #070c0e5c, -14px 22px 36px -18px #040608cc;
+}
+.paper-section {
+  position: relative;
+  background-color: var(--page);
+  color: var(--matter-ink);
+  padding-block: var(--opening);
+}
+/* Softly change from the illuminated table to the first sheet. */
+.paper-section[data-time='day'] + .paper-section {
+  --previous-stock: var(--day-stock);
+}
+.paper-section[data-time='sea'] + .paper-section {
+  --previous-stock: var(--sea-stock);
+}
+.paper-section[data-time='sun'] + .paper-section {
+  --previous-stock: var(--sun-stock);
+}
+.paper-section[data-time='night'] + .paper-section {
+  --previous-stock: var(--night-stock);
+}
+.manuscript:not(.lights-down) .paper-section + .paper-section::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--opening) * -0.844) 0 auto;
+  height: calc(var(--opening) * 1.688);
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    var(--previous-stock),
+    color-mix(in srgb, var(--page) 12%, var(--previous-stock)) 19%,
+    color-mix(in srgb, var(--page) 90%, var(--previous-stock)) 82%,
+    var(--page)
+  );
+}
+[data-journey='suzhou'] .manuscript {
+  --night-stock: #1a1616;
+}
+.manuscript .paper-section:first-child::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: calc(var(--opening) * 0.91);
+  pointer-events: none;
+  background: linear-gradient(var(--writing-stock), transparent);
+}
+.manuscript:focus {
+  outline: none;
+}
+.paper-section:last-child {
+  padding-bottom: 0;
+}
+.letter-end {
+  display: flow-root;
+  --ink: var(--copy-ink, var(--matter-ink));
+  --muted: var(--matte-ink);
+  --inkblue: var(--printed);
+  --delicate: color-mix(in srgb, currentColor 19%, transparent);
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--sans);
+  letter-spacing: 0;
+}
+.letter-end .afterword {
+  color: inherit;
+}
+.letter-end .story-return a {
+  color: var(--ink);
+}
+.letter-end a:focus-visible {
+  outline-color: currentColor;
+}
+.paper-section[data-time='night'] {
+  --page: var(--night-stock);
+  --matter-ink: #f6f4ee;
+  --matte-ink: #c3ccd1;
+  --printed: #ecd1ac;
+  --delicate: #e7e9ed40;
+  --matte: #dfddd6;
+  --low-shadow: 0 5px 12px #07090c61;
+}
+.paper-section[data-time='sun'] {
+  --page: var(--sun-stock);
+}
+.paper-section[data-time='sea'] {
+  --page: var(--sea-stock);
+}
+[data-journey='busan'] .manuscript .pause {
+  color: var(--printed);
+}
+[data-journey='chongqing'] .manuscript {
+  --night-stock: #10171b;
+}
+[data-journey='middletown'] .manuscript {
+  --night-stock: #0b1420;
+}
+[data-journey='xinjiang'] .manuscript {
+  --night-stock: #0f1824;
+}
+[data-journey='newzealand'] .manuscript {
+  --night-stock: #14182a;
+}
+[data-journey='goldcoast'] .manuscript {
+  --night-stock: #0b1316;
+}
+[data-journey='qatar'] .manuscript {
+  --night-stock: #13232d;
+}
+.passage {
+  position: relative;
+  width: 100%;
+}
+.passage + .passage {
+  margin-top: var(--between);
+}
+.passage:has(.prose):not(:has(.spread)) + .passage {
+  margin-top: var(--under);
+}
+.passage:not(:has(.prose)) {
+  margin-top: clamp(3.9rem, 6.11vw, 6.91rem);
+}
+.prose {
+  width: min(var(--reading), calc(100% - var(--edge-x) * 2));
+  margin-inline: auto;
+  overflow-wrap: break-word;
+  line-break: strict;
+}
+.prose p {
+  text-wrap: pretty;
+}
+.prose p + p {
+  margin-top: 1.21em;
+}
+.prose .pause {
+  color: var(--printed);
+  font: 453 clamp(1.775rem, 2.93vw, 3.62rem) / 1.67 var(--serif);
+  letter-spacing: 0.045em;
+  text-wrap: balance;
+  text-align: center;
+}
+.prose .pause:lang(en) {
+  font-style: italic;
+  letter-spacing: -0.014em;
+  font-weight: 410;
+  line-height: 1.259;
+}
+.prose .pause + p:not(.pause) {
+  margin-top: clamp(2.1rem, 4.39vw, 5.16rem);
+}
+.prose p:not(.pause) + .pause {
+  margin-top: clamp(3rem, 5.45vw, 6.09rem);
+}
+.prose .pause + .pause {
+  margin-top: 0.044em;
+}
+.prose .pause:first-child:last-child {
+  margin-block: 0;
+}
+.passage:not(:has(.spread)) .pause:first-child:last-child {
+  font-size: clamp(2.25rem, 3.85vw, 4.73rem);
+}
+.prose + .spread {
+  margin-top: var(--under);
+}
+.spread {
+  --cut-gap: clamp(16px, 2.28vw, 40px);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cut-gap);
+  width: min(calc(100% - var(--page-inset) * 2), 1410px);
+  margin-inline: auto;
+}
+.spread figure {
+  position: relative;
+  flex: var(--ratio) 1 0;
+}
+.spread.solo {
+  width: min(76vw, 1064px);
+}
+.spread.solo.mixed {
+  width: min(52vw, 597px);
+}
+#reader .spread figcaption {
+  margin: 0.7rem 0.14rem 0;
+  color: var(--matte-ink);
+  font-family: var(--sans);
+  font-size: var(--small-print);
+  font-weight: 426;
+  line-height: 1.53;
+  letter-spacing: 0.014em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+#reader .spread figcaption:lang(en) {
+  letter-spacing: 0;
+}
+#reader .spread .annotated figcaption {
+  font: italic 425 clamp(1.09rem, 1.48vw, 1.57rem) / 1.35 var(--serif);
+}
+#reader .spread figure:last-of-type:not(:only-of-type) figcaption {
+  text-align: right;
+}
+#reader .spread.trio figure:nth-child(2) figcaption {
+  text-align: center;
+}
+.spread .print {
+  box-shadow: 0 0 0 1px var(--delicate);
+}
+.spread .print:focus-visible {
+  outline-color: var(--printed);
+}
+/* An intimate picture and a passage of writing can face one another. */
+.facing {
+  width: min(calc(100% - var(--page-inset) * 2), 1440px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  gap: clamp(2.85rem, 6vw, 118px);
+  align-items: center;
+}
+.facing.photo-left {
+  grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
+}
+.facing.photo-left .spread {
+  order: -1;
+}
+.facing .spread,
+.facing .prose {
+  width: 100%;
+  margin: 0;
+}
+.facing .spread.solo.mixed {
+  width: min(100%, 28.5vw, 471px);
+  justify-self: center;
+}
+.facing:has(.spread.solo.mixed):not(.photo-left) {
+  grid-template-columns: minmax(0, 53fr) minmax(0, 47fr);
+}
+.facing.photo-left:has(.spread.solo.mixed) {
+  grid-template-columns: minmax(0, 47fr) minmax(0, 53fr);
+}
+.facing .prose {
+  max-width: var(--reading);
+  justify-self: center;
+}
+.facing:lang(zh) .prose p:only-child:not(.pause) {
+  font-size: 1.07em;
+}
+.facing.photo-left .spread.pair {
+  align-items: center;
+  gap: 1.41vw;
+}
+/* Large landscapes can cross the inner margin. */
+.big .spread {
+  width: min(82vw, 1220px);
+}
+.landscape-wide .spread,
+.spread-wide .spread {
+  width: min(91vw, 1670px);
+  --cut-gap: clamp(10px, 1.43vw, 28px);
+}
+.landscape-wide :is(.print, .print img) {
+  width: 100%;
+}
+#reader :is(.big, .landscape-wide) figcaption {
+  text-align: right;
+}
+/* Two prints placed at different heights, without a cropped edge. */
+.offset .spread {
+  align-items: center;
+  width: min(84%, 1390px);
+  gap: min(5.15vw, 94px);
+}
+.offset .spread figure {
+  flex: 40 1 0;
+}
+.offset:not(.main-right) .spread figure:first-child,
+.offset.main-right .spread figure:last-of-type {
+  flex: 60 1 0;
+}
+.offset .spread figure.upright {
+  flex: 31 1 0;
+}
+.offset .spread.mixed .landscape {
+  flex: 63 1 0;
+}
+.offset:not(.main-right) .spread figure:last-of-type,
+.offset.main-right .spread figure:first-child {
+  margin-top: clamp(2.7rem, 8.62vw, 9rem);
+}
+.offset .print {
+  padding: calc(var(--frame) * 0.71);
+  background: var(--matte);
+  box-shadow: var(--low-shadow);
+}
+.offset .corner {
+  bottom: calc(var(--frame) * 0.71);
+  right: calc(var(--frame) * 0.71);
+}
+/* The extra caption space, the irregular ends of the tape and the
+   weight of the paper are all outside the photographic image. */
+.loose .spread {
+  width: min(77vw, 1227px);
+  --cut-gap: clamp(24px, 3.6vw, 78px);
+  align-items: center;
+}
+.loose.facing .spread {
+  width: 100%;
+}
+.loose .spread figure {
+  --rotate: -1.87deg;
+  background: var(--photopaper);
+  color: var(--caption-ink);
+  padding: var(--frame);
+  transform: rotate(var(--rotate));
+  box-shadow: var(--print-shadow);
+  isolation: isolate;
+}
+.loose .spread figure:nth-child(2),
+.loose.photo-left .spread figure:first-child {
+  --rotate: 1.78deg;
+}
+.loose.photo-left .spread figure:nth-child(2) {
+  --rotate: -1.59deg;
+}
+.loose .spread .print {
+  box-shadow: none;
+}
+.loose .spread .print:focus-visible {
+  outline-color: #295384;
+}
+.loose .spread figure.annotated::after {
+  content: '';
+  position: absolute;
+  width: clamp(68px, 32%, 161px);
+  height: calc(var(--frame) * 2.23);
+  top: calc(var(--frame) * -1.33);
+  left: 50%;
+  background: url(../art/light/tape-letter.webp) center / 100% 100% no-repeat;
+  transform: translateX(-50%) rotate(-2.14deg);
+  pointer-events: none;
+}
+#reader .loose figcaption,
+#reader .fold figcaption {
+  color: var(--caption-ink);
+}
+/* One gatefold in each journal. The two inner edges meet at their hinge,
+   using proportional panel widths even for a wide and a tall photograph. */
+.fold .spread {
+  width: min(84vw, 1440px);
+  gap: 0;
+  align-items: stretch;
+  position: relative;
+  isolation: isolate;
+  --mid: calc(var(--frame) * 0.73);
+}
+.fold figure {
+  padding: var(--frame);
+  background: var(--photopaper);
+  box-shadow: var(--low-shadow);
+  transform-style: flat;
+}
+.fold figure:first-child {
+  transform-origin: right center;
+  padding-right: var(--mid);
+}
+.fold figure:last-of-type {
+  transform-origin: left center;
+  padding-left: var(--mid);
+}
+.fold figure:nth-child(2):not(:last-of-type) {
+  padding-inline: var(--mid);
+}
+.fold figure::before,
+.fold figure::after {
+  position: absolute;
+  content: '';
+  width: 1.04em;
+  bottom: 0;
+  top: 0;
+  pointer-events: none;
+}
+.fold figure:not(:last-of-type)::after {
+  right: 0;
+  background: linear-gradient(90deg, transparent, #866f531e 64%, #34261545 97%, #36261228);
+}
+.fold figure:not(:first-child)::before {
+  left: 0;
+  background: linear-gradient(90deg, #27190947 1%, #8860351d 24%, transparent);
+  z-index: 1;
+}
+.fold .print {
+  box-shadow: none;
+}
+.fold .print:focus-visible {
+  outline-color: #295384;
+}
+.fold .spread.mixed {
+  max-width: 1210px;
+}
+.fold .spread.trio {
+  width: min(91vw, 1620px);
+}
+#reader .fold .spread figcaption {
+  font-size: clamp(0.84rem, 1.04vw, 1.13rem);
+  font-family: var(--serif);
+}
+/* Three prints in the order of the roll. Exposure labels show the roll frame and the position within this journal. */
+.proof .spread {
+  --rail: clamp(25px, 2.97vw, 53px);
+  --pitch: clamp(19px, 2.39vw, 46px);
+  position: relative;
+  gap: clamp(7px, 1vw, 20px);
+  padding: var(--rail) max(var(--edge-x), calc((100% - 1632px) / 2)) var(--rail);
+  background: linear-gradient(105deg, #121a1d 6%, #202527 52%, #0f1619 88%);
+  box-shadow: 0 12px 14px -9px #161b1c30;
+  width: 100%;
+  align-items: start;
+}
+.proof .spread::before,
+.proof .spread::after {
+  content: '';
+  position: absolute;
+  height: calc(var(--rail) * 0.248);
+  left: 0.07rem;
+  right: 0.07rem;
+  background: color-mix(in srgb, var(--page) 86%, #758481);
+  mask: url(../art/punch.svg) center / var(--pitch) 100% repeat-x;
+}
+.proof .spread::before {
+  top: calc(var(--rail) * 0.29);
+}
+.proof .spread::after {
+  bottom: calc(var(--rail) * 0.32);
+}
+.proof .print {
+  box-shadow: none;
+}
+#reader .proof .spread figcaption {
+  margin: 0.81rem 0 0.4rem;
+  color: #e6e4da;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.74rem;
+  font-family: var(--sans);
+  font-weight: 450;
+  font-size: clamp(0.822rem, 0.96vw, 1.16rem);
+  letter-spacing: 0.023em;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .spread .print {
+    transition: box-shadow 0.65s var(--curve);
+  }
+  .spread:not(.loose *) .print:hover {
+    box-shadow:
+      0 0 0 1px var(--delicate),
+      0 9px 18px -7px #18191038;
+  }
+  .loose figure {
+    transition: transform 0.62s var(--curve);
+  }
+  .loose figure:has(.print:is(:focus-visible, :hover)) {
+    transform: translateY(-0.36rem) rotate(0.03deg);
+  }
+}
+@media (max-width: 1100px) {
+  .manuscript {
+    --page-inset: var(--edge-x);
+  }
+  .facing {
+    gap: 4.82vw;
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  }
+  .facing.photo-left {
+    grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
+  }
+  .facing .spread.solo.mixed {
+    width: min(100%, 34vw);
+  }
+  .loose.facing .spread.pair {
+    width: 100%;
+  }
+  .offset .spread,
+  .fold .spread {
+    width: min(87%, 1300px);
+  }
+}
+@media (max-width: 780px) {
+  .manuscript {
+    --opening: clamp(4.58rem, 11.8vw, 6.36rem);
+    --between: clamp(4.67rem, 11vw, 6.04rem);
+    --under: clamp(2.6rem, 8.6vw, 4.22rem);
+    --small-print: 0.816rem;
+    --frame: clamp(7px, 1.8vw, 12px);
+    font-size: clamp(1.076rem, 4.49vw, 1.26rem);
+    letter-spacing: 0.013em;
+    line-height: 1.985;
+  }
+  .manuscript:lang(en) {
+    font-size: clamp(1.187rem, 4.83vw, 1.33rem);
+    line-height: 1.669;
+  }
+  .facing,
+  .facing.photo-left {
+    display: block;
+    width: 100%;
+  }
+  .facing .prose,
+  .prose {
+    width: min(var(--reading), calc(100% - var(--edge-x) * 2));
+    margin-inline: auto;
+  }
+  .facing:lang(zh) .prose p:only-child {
+    font-size: 1em;
+  }
+  .prose .pause {
+    font-size: clamp(1.54rem, 6.14vw, 2.09rem);
+    line-height: 1.72;
+  }
+  .prose .pause:lang(en) {
+    line-height: 1.31;
+  }
+  .passage:not(:has(.spread)) .pause:first-child:last-child {
+    font-size: clamp(1.82rem, 7.6vw, 2.62rem);
+  }
+  .spread,
+  .loose .spread,
+  .loose.facing .spread,
+  .offset .spread,
+  .facing .spread,
+  .big .spread,
+  .fold .spread,
+  .facing .spread.solo,
+  .spread.solo,
+  .spread-wide .spread {
+    width: calc(100% - 2 * var(--edge-x));
+    margin-inline: auto;
+  }
+  .spread.solo.mixed,
+  .facing .spread.solo.mixed {
+    width: min(72vw, 340px);
+  }
+  .landscape-wide .spread {
+    width: 100%;
+  }
+  .prose + .spread,
+  .facing .prose + .spread {
+    margin-top: var(--under);
+  }
+  #reader .spread figcaption {
+    margin: 0.56rem 0 0;
+  }
+  #reader .spread .annotated figcaption {
+    font-size: 1rem;
+    line-height: 1.34;
+  }
+  #reader .fold .spread figcaption {
+    font-size: 0.79rem;
+  }
+  #reader .proof .spread figcaption {
+    margin: 0.51rem 0 0.32rem;
+    line-height: 1.43;
+    font-size: 0.79rem;
+    letter-spacing: 0.002em;
+  }
+  .offset .spread {
+    gap: 3.6vw;
+  }
+  .offset:not(.main-right) .spread figure:last-of-type,
+  .offset.main-right .spread figure:first-child {
+    margin-top: 3vw;
+  }
+  .proof .spread {
+    --rail: clamp(20px, 4.3vw, 26px);
+    gap: 8px;
+    padding-inline: 3vw;
+  }
+  .landscape-wide figcaption {
+    padding-inline: var(--outer);
+  }
+  .loose .spread {
+    --cut-gap: clamp(12px, 3.4vw, 22px);
+  }
+}
+@media (max-width: 585px) {
+  .spread.pair.mixed:not(.fold *),
+  .offset .spread,
+  .loose .spread.pair {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: clamp(2rem, 6vw, 3rem);
+  }
+  .facing.photo-left .spread.pair {
+    gap: 2.1rem;
+  }
+  .loose .spread.pair figure,
+  .offset .spread figure,
+  .offset:not(.main-right) .spread figure:first-child,
+  .offset.main-right .spread figure:last-of-type {
+    flex: auto;
+    width: 100%;
+    margin-top: 0;
+  }
+  .loose .spread.pair figure.upright,
+  .offset .spread figure.upright {
+    flex: auto;
+    width: 76%;
+  }
+  .offset:not(.main-right) .spread figure:last-of-type:not(.upright),
+  .offset.main-right .spread figure:first-child:not(.upright) {
+    width: 84%;
+  }
+  #reader .loose figure figcaption,
+  #reader .loose figure:last-of-type:not(:only-of-type) figcaption {
+    text-align: left;
+  }
+  .fold .spread.mixed {
+    width: 95%;
+  }
+  .fold .spread.trio {
+    width: 96%;
+  }
+  .fold .spread.trio figure {
+    padding: 4px;
+  }
+  #reader .fold .spread.trio figcaption {
+    font-size: 0.755rem;
+  }
+}
+
+/* Keep the negative area at a readable size on a small screen. Its
+   transport changes axis so that a swipe down still reads the roll. */
+#reader .proof .spread figcaption::after {
+  content: attr(data-exposure);
+  white-space: nowrap;
+  font:
+    500 max(10.8px, 0.8em) / 1 Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.035em;
+  color: #e4b676;
+}
+@media (min-width: 586px) and (max-width: 780px) {
+  .loose.facing .spread.pair {
+    width: 89%;
+    gap: 2.3rem;
+  }
+}
+@media (max-width: 640px) {
+  .proof .spread {
+    max-width: 20.75rem;
+    width: 79vw;
+    margin-inline: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.34rem;
+    padding: 1.22rem clamp(23px, 6.6vw, 30px) 1.02rem;
+    box-shadow:
+      -1px 1px 2px #1c141443,
+      -6px 15px 32px -12px #0d142b45;
+  }
+  .proof .spread::before,
+  .proof .spread::after {
+    mask: url(../art/punch-down.svg) center / 100% var(--pitch) repeat-y;
+    width: 6px;
+    left: auto;
+    right: auto;
+    top: 1px;
+    bottom: 1px;
+    height: auto;
+  }
+  .proof .spread::before {
+    left: calc(var(--rail) * 0.36);
+  }
+  .proof .spread::after {
+    right: calc(var(--rail) * 0.36);
+  }
+  .proof .spread figure {
+    flex: auto;
+    width: 100%;
+  }
+  #reader .proof .spread figcaption {
+    margin: 0.59rem 0 0.18rem;
+    font-size: 0.84rem;
+    letter-spacing: 0.006em;
+  }
+  .fold .spread.trio,
+  .fold .spread.mixed {
+    width: min(82vw, 369px);
+    max-width: 100%;
+    flex-direction: column;
+  }
+  .fold .spread.trio figure,
+  .fold .spread.mixed figure {
+    padding: var(--frame);
+    flex: auto;
+    width: 100%;
+  }
+  .fold .spread.mixed {
+    width: min(69vw, 345px);
+  }
+  .fold :is(.trio, .mixed) figure:is(:nth-child(2), :last-of-type) {
+    transform-origin: center top;
+  }
+  .fold :is(.trio, .mixed) figure:is(:first-child, :nth-child(2)) {
+    padding-bottom: var(--mid);
+  }
+  .fold :is(.trio, .mixed) figure::before,
+  .fold :is(.trio, .mixed) figure::after {
+    left: 0;
+    right: 0;
+    height: 0.71rem;
+    width: 100%;
+  }
+  .fold :is(.trio, .mixed) figure:not(:last-of-type)::after {
+    bottom: 0;
+    top: auto;
+    background: linear-gradient(0deg, #47342b3b 1%, #8e67311a 61%, transparent);
+  }
+  .fold :is(.trio, .mixed) figure:not(:first-child)::before {
+    top: 0;
+    bottom: auto;
+    background: linear-gradient(#31231a44, #52351619 36%, transparent);
+  }
+  #reader .fold :is(.trio, .mixed) figure figcaption {
+    text-align: right;
+    font-size: 0.847rem;
+    line-height: 1.48;
+    margin: 0.51rem 0.25rem 0.28rem;
+  }
+  #reader .fold :is(.trio, .mixed) figure.annotated figcaption {
+    font-size: 0.99rem;
+  }
+}
+
+/* A common vanishing point keeps the hinged edges joined at every angle. */
+.fold .spread.unfolding {
+  perspective: var(--lens-distance);
+  perspective-origin: 50% var(--fold-center);
+}
+
+.fold .cast,
+.fold .leaf-light {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+.fold .cast {
+  z-index: -1;
+  background: #231a18;
+  filter: blur(clamp(8px, 1.4vw, 30px));
+}
+[data-theme='dark'] .fold .cast,
+.night.fold .cast {
+  background: #02050a;
+}
+.fold .leaf-light {
+  z-index: 4;
+  inset: 0;
+  background: linear-gradient(97deg, #1b1214da, #1d2336aa);
+}
+.fold .unfolding figure,
+.fold .unfolding .cast {
+  will-change: transform;
+}
+.fold .unfolding .leaf-light {
+  will-change: opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fold .cast,
+  .fold .leaf-light {
+    display: none;
+  }
+  .fold .spread figure {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lights-down .paper-section {
+    background-color: var(--active-light);
+    color: var(--copy-ink);
+    --page: var(--active-light);
+    --printed: var(--large-ink);
+    --matte-ink: var(--print-ink);
+  }
+  .lights-down .prose .pause {
+    color: var(--large-ink);
+  }
+  body[data-mode='entry'] .masthead.reading-light {
+    color: var(--reading-ink);
+    --inkblue: var(--reading-ink);
+    transition: none;
+  }
+  body[data-mode='entry'] .masthead.reading.reading-light:not(.open)::before {
+    background-color: var(--reading-light);
+    transition: none;
+  }
+}
+[data-journey='goldcoast'] .night .prose .pause,
+[data-journey='qatar'] .sunset .prose .pause {
+  font-size: clamp(2rem, 3.955vw, 4.81rem);
+  letter-spacing: 0.051em;
+}
+[data-journey='goldcoast'] .night .prose .pause:lang(en),
+[data-journey='qatar'] .sunset .prose .pause:lang(en) {
+  letter-spacing: -0.017em;
+}
+
+/* The next journal is identified by its little print. */
+.story .colophon {
+  margin-top: clamp(3.57rem, 6vw, 7rem);
+  margin-inline: var(--edge-x);
+}
+.after-picture.next-stamp {
+  overflow: visible;
+  flex: 0 0 clamp(72px, 8.61vw, 146px);
+  aspect-ratio: 4/5;
+  margin-inline: 1.41%;
+  transform: rotate(-5deg);
+  filter: drop-shadow(-0.4px 1.1px 0.76px #221a0c66) drop-shadow(-1px 5px 4px #251a111f);
+}
+.after-picture.next-stamp img {
+  object-fit: contain;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .afterword:hover .next-stamp:not(.full-poster) img {
+    transform: rotate(7deg) scale(1.044);
+  }
+}
+
+/* The journal's two original English annotations in the author's
+   text have their own pen cut. Typeset captions keep the book face. */
+#reader .jacket-picture figcaption[lang='en'],
+#reader .manuscript .spread:not(.trio) .annotated figcaption {
+  font:
+    400 clamp(1.29rem, 1.82vw, 2.07rem) / 1.18 Margins,
+    News,
+    serif;
+  letter-spacing: 0.006em;
+  text-wrap: balance;
+}
+#reader .manuscript .big .spread .annotated figcaption {
+  color: var(--matte-ink);
+}
+@media (max-width: 780px) {
+  #reader .jacket-picture figcaption[lang='en'],
+  #reader .manuscript .spread:not(.trio) .annotated figcaption {
+    font-size: clamp(1.18rem, 5.12vw, 1.51rem);
+  }
+  #reader .fold .spread.pair:not(.mixed) .annotated figcaption {
+    font-size: clamp(1.066rem, 4.61vw, 1.23rem);
+  }
+}
+
+/* Twenty-five luminance profiles are sampled from this particular
+   Kennedy Town photograph and stay with its page in the Hong Kong journal. */
+.site-engraving {
+  color: var(--inkblue);
+  overflow: hidden;
+}
+.site-engraving .profiles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.site-engraving.borrowed .profiles {
+  visibility: hidden;
+}
+
+/* End of the New Zealand letter. This is the same negative as the
+   print that opens the journal, now an invitation to the lakeshore. */
+.to-tekapo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.42rem, 2.18vw, 2.14rem);
+  color: var(--printed);
+  padding: 0.48rem;
+}
+.to-tekapo .link {
+  font-size: clamp(0.925rem, 1.24vw, 1.163rem);
+  color: inherit;
+}
+.lake-negative {
+  display: block;
+  width: clamp(8.5rem, 13.44vw, 13.1rem);
+  padding: clamp(4px, 0.47vw, 8px);
+  background: #fffdf6;
+  transform: rotate(-3.1deg);
+  box-shadow:
+    0 0.6px 1.12px #23180663,
+    -0.12rem 0.231rem 0.3rem #2c210c21,
+    -0.38rem 0.752rem 1.066rem -0.64rem #251a1a49;
+}
+.lake-negative img {
+  width: 100%;
+  height: auto;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lake-negative,
+  .to-tekapo .mark {
+    transition: transform 0.54s var(--curve);
+  }
+  .to-tekapo:hover .lake-negative {
+    transform: translateY(-2%) rotate(0.12deg) scale(1.048);
+  }
+  .to-tekapo:hover .mark {
+    transform: translateX(0.31em);
+  }
+}
+@media (max-width: 592px) {
+  .to-tekapo {
+    gap: 1.12rem;
+    padding: 0.19rem;
+  }
+  .to-tekapo .link {
+    font-size: clamp(0.826rem, 3.75vw, 0.95rem);
+    gap: 0.631em;
+  }
+  .lake-negative {
+    width: clamp(6.1rem, 30vw, 9rem);
+    flex-shrink: 0;
+  }
+}

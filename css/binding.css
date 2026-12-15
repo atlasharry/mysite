@@ -1,0 +1,302 @@
+/* Page transitions follow the same scrollbar as the chapters. The
+   stationary reading order and ordinary hash links remain independent. */
+.album.has-programme,
+.atlas.after-gallery {
+  --view-height: max(216px, 100svh - var(--bar));
+  --passage: clamp(689px, 145svh, 1960px);
+}
+.album.has-programme::after {
+  content: '';
+  display: block;
+  height: var(--passage);
+}
+.album.has-programme .daybook {
+  position: sticky;
+  top: calc(var(--bar) - var(--spill, 0px));
+  min-height: var(--view-height);
+}
+.album.departing .museum,
+.album.departing .to-desk {
+  pointer-events: none;
+}
+.album.departing .museum-caption {
+  opacity: 0;
+}
+.album.has-programme .to-desk {
+  opacity: var(--exit-link, 1);
+  transform: translateY(var(--peek, 0));
+}
+.album.has-programme .museum {
+  transform: scale(var(--near, 1));
+  transform-origin: 51% 84%;
+  filter: blur(var(--focus, 0px)) brightness(var(--falloff, 1));
+}
+#travel.after-gallery {
+  z-index: 2;
+  margin-block-start: calc(-1 * var(--view-height));
+  background: transparent;
+}
+.atlas.after-gallery .travel-table {
+  transform: translate3d(0, var(--lift, 0px), 0);
+  opacity: var(--table, 1);
+}
+.atlas.carried,
+.atlas.carried * {
+  pointer-events: none !important;
+}
+.after-gallery:not(:has(.unfolded)) .map-body {
+  opacity: var(--sphere, 1);
+}
+.after-gallery :is(.table-title, .lead-trip, .map-tools, .atlas-credit) {
+  opacity: var(--notes, 1);
+  transition: opacity 0.347s ease;
+}
+.after-gallery .collection {
+  opacity: var(--prints, 1);
+  transform: translate3d(0, var(--carry, 0px), 0);
+}
+.after-gallery.carried .collection {
+  transition: none;
+}
+.travelling-paper {
+  position: fixed;
+  inset: var(--bar) 0 auto;
+  height: max(216px, 100svh - var(--bar));
+  z-index: 9;
+  pointer-events: none;
+  isolation: isolate;
+  overflow: clip;
+}
+.fold-scene {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(1px 2px 1.1px rgb(9 6 3 / calc(0.36 * var(--shadow))))
+    drop-shadow(-11px 33px 36px rgb(9 6 3 / calc(0.44 * var(--shadow))));
+}
+.fold-route {
+  position: absolute;
+  left: var(--at-x);
+  top: var(--at-y);
+  width: var(--across);
+  height: var(--deep);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.masthead.crossing:not(.open) {
+  --theme-paper: color-mix(in srgb, var(--page) calc(100% * var(--crossing)), #090d11);
+  --theme-ink: #f6f3ef;
+  transition: none;
+}
+@media (max-width: 755px) {
+  .album.has-programme {
+    --passage: clamp(689px, 126svh, 1540px);
+  }
+}
+
+.masthead.crossing.paper-lit:not(.open) {
+  --theme-ink: var(--ink);
+}
+
+/* Light falling on the programme recedes as the same floor
+   becomes the dark ceiling of the exhibition. */
+.cinema.projection-light {
+  --ink: var(--film-ink);
+  --inkblue: var(--film-accent);
+  --muted: var(--film-low);
+  --quiet: var(--film-low);
+  --delicate: color-mix(in srgb, currentColor 23%, transparent);
+  color: var(--ink);
+  background: var(--film-ground);
+}
+.cinema.projection-light .film-line {
+  transition-property: none;
+}
+.daybook.projection-light::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: 8;
+  inset: 0 0 auto;
+  height: var(--film-rise);
+  opacity: var(--film-haze);
+  background: linear-gradient(
+    var(--seam),
+    color-mix(in srgb, var(--seam) 55%, transparent) 27%,
+    transparent 100%
+  );
+}
+.masthead.projection-light:not(.open):not(.reading) {
+  --theme-ink: var(--film-ink);
+  --theme-paper: var(--film-ground);
+  --inkblue: var(--film-accent);
+  transition: none;
+}
+.masthead.projection-light:not(.open):not(.reading)::before {
+  transition: none;
+}
+
+.cinema.projection-light {
+  position: relative;
+  isolation: isolate;
+}
+.cinema.projection-light::after {
+  content: '';
+  z-index: -1;
+  position: absolute;
+  inset: auto 0 -1px;
+  height: var(--edge-light);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--seam) 14%, transparent) 24%,
+    color-mix(in srgb, var(--seam) 78%, transparent) 76%,
+    var(--seam)
+  );
+  pointer-events: none;
+}
+.daybook.projection-light .room-art {
+  filter: brightness(var(--matte-shade));
+}
+.cinema.projection-light::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url('../art/light/venetian.webp') center/cover;
+  opacity: var(--light-bars);
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(transparent 0, black 27%, black 68%, transparent 99%);
+  pointer-events: none;
+}
+
+/* The lake on the table and the one in the viewfinder are the same
+   photograph. There is no added scroll length between them. */
+@media (prefers-reduced-motion: no-preference) {
+  .travel-table {
+    min-height: max(226px, 100svh - var(--bar));
+    display: grid;
+    grid-template-columns: 100%;
+    align-content: center;
+  }
+  #travel.twilight {
+    z-index: 2;
+    background: transparent;
+  }
+  #travel.twilight .travel-table {
+    --muted: var(--paper-low);
+    --ink: var(--paper-ink);
+    --marker: var(--earth-ink);
+    --inkblue: var(--paper-blue);
+    color: var(--ink);
+    background-color: var(--last-page);
+    overflow: clip;
+  }
+  #travel.twilight::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0 0 calc(-1 * var(--rim));
+    background: linear-gradient(var(--last-page) calc(100% - var(--rim) + 2px), var(--last-light));
+    mask-image: linear-gradient(
+      black calc(100% - var(--rim) * 1.092),
+      rgb(0 0 0 / 0.98) calc(100% - var(--rim) * 0.852),
+      rgb(0 0 0 / 0.38) calc(100% - var(--rim) * 0.38),
+      rgb(0 0 0 / 0.08) calc(100% - var(--rim) * 0.19),
+      transparent
+    );
+  }
+  #travel.twilight .travel-table::before,
+  #travel.twilight .travel-table::after {
+    mask-image: linear-gradient(black calc(89% - var(--rim) * 0.27), transparent calc(91% + var(--reach)));
+  }
+  #travel.twilight .travel-table::before {
+    opacity: calc(var(--light-in-room) * var(--paper-shadow));
+  }
+  #travel.twilight .travel-table::after {
+    opacity: calc(0.19 * var(--paper-shadow));
+  }
+  #travel.twilight .table-print:not(.in-hand) .paper-mount,
+  #travel.twilight .desk-stamp:not(:hover) img {
+    filter: brightness(var(--paper-chrome));
+  }
+  #astro.twilight .lake-stage {
+    transform: translateY(var(--slide));
+  }
+  #astro.twilight:not(.ashore) .shore-note {
+    opacity: 0;
+    pointer-events: none;
+  }
+  #astro.twilight:not(.approachable) .high-country {
+    cursor: s-resize;
+  }
+  #astro.twilight.ashore .shore-note {
+    pointer-events: auto;
+  }
+  #astro.twilight .high-country::before {
+    opacity: var(--dark);
+  }
+  #astro.twilight:not(.on-air.walking) .shore-view::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--late-print) center / cover;
+    opacity: var(--print-veil);
+  }
+  .masthead.twilight:not(.open):not(.reading) {
+    --theme-paper: var(--twilight);
+    --theme-ink: var(--sundown);
+    --inkblue: var(--sundown);
+    transition: none;
+  }
+  .masthead.twilight:not(.open):not(.reading)::before {
+    transition: none;
+  }
+}
+
+/* The deliberate walk from the closing line of the Tekapo letter. */
+.letter-projection {
+  position: fixed;
+  inset: 0;
+  z-index: 28;
+  pointer-events: none;
+  overflow: clip;
+}
+.letter-projection .projection-window {
+  position: absolute;
+  inset: var(--bar) 0 auto;
+  height: max(226px, 100dvh - var(--bar));
+  overflow: clip;
+}
+.letter-projection img {
+  max-width: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: center;
+  outline: var(--edge) solid #fffdf6;
+  pointer-events: none;
+}
+.entering-tek .high-country::before {
+  opacity: var(--reflection);
+}
+.entering-tek:not(.in-position) .shore-note {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+body:has(#astro.entering-tek) .masthead:not(.open),
+body:has(#astro.entering-tek) .masthead:not(.open)::before {
+  transition: none;
+}
+.entering-tek:not(.on-air.walking) .shore-view::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--late-print) center / cover;
+  opacity: var(--print-veil);
+}

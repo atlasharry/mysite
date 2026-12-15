@@ -1,0 +1,6 @@
+{
+  "prompt": "Light falling on an empty board through bough geometry. Lighting for bough. Rendered procedurally by tools/window-light.py, with no photographic input.",
+  "createdAt": "2026-12-13T14:16:29.900921+00:00",
+  "engine": "Blender Cycles 5.3.1",
+  "samples": 192
+}

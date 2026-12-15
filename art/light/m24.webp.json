@@ -1,0 +1,45 @@
+{
+  "prompt": "Numerical synthesis of the radiance near the Small Sagittarius Star Cloud from measured Gaia positions and magnitudes. A telescope simulation, separate from the photographs. Regenerate with tools/tekapo-field.cjs.",
+  "createdAt": "2026-12-14T06:29:57.677Z",
+  "sha256": "3279df19662d8a55c93dca96db1e1148231261a6612548e01b82e55c590ee6b1",
+  "width": 2592,
+  "height": 2592,
+  "icrsCenter": [
+    274.25,
+    -18.48
+  ],
+  "gnomonicHalfAngle": 1.028,
+  "points": 122871,
+  "credit": "Data from ESA/Gaia/DPAC, Gaia Data Release 3. Optical simulation for the Lake Tekapo chapter.",
+  "references": [
+    "https://gea.esac.esa.int/archive/",
+    "https://doi.org/10.1051/0004-6361/202243940"
+  ],
+  "service": "https://gea.esac.esa.int/tap-server/tap/sync",
+  "sources": [
+    {
+      "query": "SELECT ra,dec,phot_g_mean_mag,bp_rp FROM gaiadr3.gaia_source WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',274.25,-18.48,1.085)) AND phot_g_mean_mag < 14",
+      "accepted": 11704
+    },
+    {
+      "query": "SELECT ra,dec,phot_g_mean_mag,bp_rp FROM gaiadr3.gaia_source WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',274.25,-18.48,1.085)) AND phot_g_mean_mag >= 14 AND phot_g_mean_mag < 15.28",
+      "accepted": 22787
+    },
+    {
+      "query": "SELECT ra,dec,phot_g_mean_mag,bp_rp FROM gaiadr3.gaia_source WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',274.25,-18.48,1.085)) AND phot_g_mean_mag >= 15.28 AND phot_g_mean_mag < 15.89",
+      "accepted": 21920
+    },
+    {
+      "query": "SELECT ra,dec,phot_g_mean_mag,bp_rp FROM gaiadr3.gaia_source WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',274.25,-18.48,1.085)) AND phot_g_mean_mag >= 15.89 AND phot_g_mean_mag < 16.32",
+      "accepted": 22101
+    },
+    {
+      "query": "SELECT ra,dec,phot_g_mean_mag,bp_rp FROM gaiadr3.gaia_source WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',274.25,-18.48,1.085)) AND phot_g_mean_mag >= 16.32 AND phot_g_mean_mag < 16.64",
+      "accepted": 21951
+    },
+    {
+      "query": "SELECT ra,dec,phot_g_mean_mag,bp_rp FROM gaiadr3.gaia_source WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',274.25,-18.48,1.085)) AND phot_g_mean_mag >= 16.64 AND phot_g_mean_mag < 16.91",
+      "accepted": 22408
+    }
+  ]
+}

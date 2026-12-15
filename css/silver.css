@@ -1,0 +1,656 @@
+/* A single work. Keep the aperture at the photograph's true ratio,
+   including portraits on shallow windows and landscape pairs on phones. */
+#reader.print-page {
+  --page: #0c0e11;
+  --ink: #f6f1e7;
+  --muted: #d5d0c6;
+  --inkblue: #f1d7a5;
+  --delicate: #c4baac42;
+  background: var(--page);
+}
+.photograph {
+  --rim: clamp(1.31rem, min(2.65vw, 4.13svh), 3.65rem);
+  --label: clamp(17.6rem, 24.42vw, 27.7rem);
+  --wall: min(89vw, 1732px);
+  --gutter: clamp(3rem, 5.64vw, 7.6rem);
+  --loose: clamp(230px, 100svh - var(--bar) - 12.2svh - 2 * var(--rim), 1170px);
+  --limit: calc(var(--wall) - var(--label) - var(--gutter) - 2 * var(--rim));
+  --paper-shade: #eee9e0;
+  background: var(--page);
+  color: var(--ink);
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  padding: calc(var(--bar) + 4.8svh) 0 7.4svh;
+}
+.photograph[data-format='tall'] {
+  --gutter: clamp(5.4rem, 10.7vw, 14.5rem);
+}
+.photograph::before,
+.photograph::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  z-index: -1;
+}
+.photograph::before {
+  background:
+    radial-gradient(ellipse 42vw 110% at 65% 12%, #756d5cbf, transparent 69%),
+    radial-gradient(ellipse 32vw 93% at 24% 6%, #45413b, transparent 64%),
+    linear-gradient(137deg, #0e1116, #151518 64%, #0c0e11);
+}
+.photograph::after {
+  background: url(../art/paper.svg);
+  opacity: 0.5;
+  mix-blend-mode: soft-light;
+}
+.inspection {
+  position: relative;
+  display: flex;
+  flex-flow: row-reverse nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: calc(var(--gutter) + var(--rim));
+  width: var(--wall);
+  box-sizing: border-box;
+  padding-right: var(--rim);
+  margin: auto;
+}
+.picture-first {
+  position: relative;
+  margin: 0;
+  flex: none;
+  width: min(var(--limit), var(--loose) * var(--aspect));
+}
+.picture-first::before,
+.picture-first::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--rim));
+  pointer-events: none;
+  z-index: -1;
+}
+.picture-first::before {
+  background:
+    radial-gradient(ellipse 69% 111% at 40% -18%, #fffffff0, transparent 86%),
+    linear-gradient(49deg, #b9ae9f, var(--paper-shade) 62%, #e5dece 88%, #d4cbbd);
+  box-shadow:
+    inset 0 4px 6px -3px #190d0b63,
+    inset 0 1px 2px #2116072b,
+    0 0 0 1px #494137,
+    0 0 0 2px #beb6a5,
+    0 0 0 7px #292622,
+    0 -1px 0 7px #897969,
+    0 1px 0 8px #080705,
+    -1px 5px 5px 8px #0009,
+    -3px 16px 18px 4px #0007,
+    -4px 38px 34px 0 #0005;
+}
+.picture-first::after {
+  background: url(../art/paper.svg);
+  mix-blend-mode: multiply;
+  opacity: 0.33;
+}
+.picture-first .print {
+  position: relative;
+  display: block;
+  width: 100%;
+  background: #211f1d;
+  line-height: 0;
+  outline: 1px solid #aca09078;
+  box-shadow:
+    0 1px #fff8,
+    0 -1px 0.8px #1b1916ad;
+}
+.picture-first .print::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 2px 3px #100d0e4f;
+  pointer-events: none;
+}
+.picture-first .print img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+.picture-first .print:focus-visible {
+  outline: 2px solid #252626;
+  outline-offset: 6px;
+}
+html[data-join] .picture-first:has([data-transfer]) .print {
+  background: transparent;
+  box-shadow: none;
+  outline: 0;
+}
+html[data-join] .picture-first:has([data-transfer]) .print::after {
+  opacity: 0;
+}
+.photograph .label {
+  width: var(--label);
+  box-sizing: border-box;
+  flex: none;
+  padding: clamp(1.66rem, 2.39vw, 2.92rem) clamp(1.42rem, 2.09vw, 2.54rem);
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse 64% 73% at 51% -9%, #49443f, transparent 100%),
+    linear-gradient(123deg, #1a1918, #101113 74%);
+  border: 1px solid #b7a68932;
+  box-shadow:
+    0 1px 0 #dac39a3d inset,
+    0 0 0 1px #0b0908c2,
+    0 2px 6px #0009,
+    0 1.06vw 1.78vw -0.56vw #0007;
+}
+.edition-number {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  font: 438 clamp(0.881rem, 1.042vw, 1.22rem) / 1.56 var(--serif);
+  color: #ddcfb4;
+  letter-spacing: 0.046em;
+  margin-bottom: clamp(1.5rem, 2.64vw, 3.38rem);
+}
+.edition-number a {
+  padding-block: 0.67rem;
+  margin-block: -0.67rem;
+}
+.edition-number a:lang(en) {
+  font: italic 380 clamp(1.08rem, 1.36vw, 1.64rem) / 1.29 var(--serif);
+  letter-spacing: 0;
+}
+.edition-number i {
+  font: 400 1.126em/1 var(--serif);
+  letter-spacing: 0;
+}
+.edition-number a:hover,
+.edition-number a:focus-visible {
+  color: var(--ink);
+}
+#reader .photograph h1 {
+  font: 428 clamp(1.975rem, 3.117vw, 3.7rem) / 1.33 var(--serif);
+  letter-spacing: 0.027em;
+  text-wrap: balance;
+}
+#reader .photograph h1:lang(en) {
+  font: 405 clamp(2.12rem, 3.11vw, 3.79rem) / 1.046 var(--serif);
+  letter-spacing: -0.021em;
+}
+#reader .photograph[data-print='5'] h1:lang(zh) {
+  font-size: clamp(1.75rem, 2.65vw, 3.15rem);
+}
+.plate-alt {
+  font: italic 378 clamp(1.192rem, 1.48vw, 1.81rem) / 1.289 var(--serif);
+  margin-top: 0.84rem;
+  color: #e5dcca;
+  text-wrap: balance;
+}
+.plate-alt:lang(en) {
+  font: 400 clamp(1.03rem, 1.29vw, 1.6rem) / 1.5 var(--serif);
+  letter-spacing: 0.086em;
+}
+.caption-when {
+  display: grid;
+  justify-items: start;
+  gap: 0.38em;
+  color: var(--muted);
+  font: 422 clamp(1.01rem, 1.27vw, 1.41rem) / 1.58 var(--serif);
+  margin-block: clamp(1.88rem, 3.041vw, 3.74rem);
+}
+.caption-when:lang(en) {
+  font-size: clamp(1.14rem, 1.44vw, 1.68rem);
+  line-height: 1.334;
+}
+.caption-when time {
+  font: 417 clamp(0.82rem, 1.033vw, 1.22rem) / 1.4 var(--sans);
+  letter-spacing: 0.069em;
+  font-variant-numeric: tabular-nums;
+}
+.full-print {
+  color: var(--muted);
+  gap: 0.8em;
+}
+.full-print:where(:hover, :focus-visible) {
+  color: var(--ink);
+}
+.full-print .mark {
+  width: 1.19em;
+  height: 1.19em;
+}
+.print-page .print-end {
+  border-top: 1px solid var(--delicate);
+  color: var(--ink);
+  background: transparent;
+  padding-block: clamp(2.4rem, 4vw, 5rem);
+  width: var(--content);
+}
+@media (max-width: 1120px) {
+  .photograph {
+    --wall: 88.4vw;
+    --gutter: 4.8vw;
+    --label: clamp(259px, 26.24vw, 292px);
+  }
+  .photograph[data-format='tall'] {
+    --gutter: 6.75vw;
+  }
+  .caption-when {
+    margin-block: 1.67rem;
+  }
+}
+@media (min-width: 841px) and (max-height: 680px) {
+  .photograph {
+    --loose: clamp(290px, 100svh - var(--bar) - 9svh - 2 * var(--rim), 526px);
+    --rim: 1.14rem;
+    padding-block: calc(var(--bar) + 2rem) 2.5rem;
+  }
+  .photograph .label {
+    padding: 1.3rem 1.44rem;
+  }
+  .edition-number {
+    margin-bottom: 1.18rem;
+  }
+  #reader .photograph h1,
+  #reader .photograph h1:lang(en) {
+    font-size: 2.03rem;
+  }
+  .plate-alt {
+    margin-top: 0.6rem;
+    font-size: 1.18rem;
+  }
+  .caption-when {
+    margin-block: 1.18rem;
+  }
+}
+@media (max-width: 840px) {
+  .photograph {
+    --wall: min(86vw, 596px);
+    --rim: min(3.6vw, 24px);
+    padding: calc(var(--bar) + clamp(2.5rem, 6.31vw, 3.68rem)) 0 clamp(3rem, 8vw, 4.67rem);
+    min-height: min(100svh, 215vw);
+  }
+  .photograph::before {
+    background:
+      radial-gradient(ellipse 95vw 70% at 42% 9%, #615951, transparent 77%),
+      linear-gradient(30deg, #0c0e11, #1b1917);
+  }
+  .photograph[data-format='long'] {
+    min-height: min(93svh, 187vw);
+  }
+  .photograph[data-format='long'] .inspection {
+    gap: clamp(3.1rem, 9.87vw, 5.61rem);
+  }
+  .inspection,
+  .photograph[data-format='tall'] .inspection {
+    padding-right: 0;
+    flex-flow: column nowrap;
+    align-items: center;
+    gap: clamp(2.7rem, 8.9vw, 4.87rem);
+  }
+  .picture-first {
+    width: min(calc(var(--wall) - 1rem), 80vw);
+  }
+  [data-format='tall'] .picture-first {
+    width: min(68vw, max(214px, calc((100svh - var(--bar) - 21rem) * var(--aspect))), 391px);
+  }
+  .photograph .label {
+    width: 100%;
+    border: none;
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(5rem, auto);
+    gap: 1.26rem;
+  }
+  .edition-number {
+    display: none;
+  }
+  #reader .photograph .label h1,
+  #reader .photograph .label h1:lang(en) {
+    font-size: clamp(1.87rem, 6.78vw, 3.3rem);
+    line-height: 1.26;
+  }
+  #reader .photograph .label h1:lang(en) {
+    line-height: 1.079;
+    letter-spacing: -0.01em;
+  }
+  #reader .photograph[data-print='5'] h1:lang(zh) {
+    font-size: clamp(1.47rem, 5.74vw, 2.92rem);
+  }
+  .plate-alt,
+  .plate-alt:lang(en) {
+    font-size: clamp(1.1rem, 3.87vw, 1.44rem);
+    margin-top: 0.64rem;
+  }
+  .caption-when,
+  .caption-when:lang(en) {
+    margin: 0;
+    gap: 0.41em;
+    justify-items: end;
+    text-align: right;
+    font-size: clamp(0.92rem, 3.6vw, 1.18rem);
+    padding-top: 0.21rem;
+    max-width: 34vw;
+  }
+  .caption-when time {
+    font-size: clamp(0.776rem, 2.36vw, 0.95rem);
+  }
+  .full-print {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+  .picture-first::before {
+    box-shadow:
+      inset 0 2px 2px #19151438,
+      0 0 0 1px #695f4d,
+      0 0 0 3px #24201d,
+      0 -1.5px 0 3px #baaf9b,
+      0 1px 0 4px #030405,
+      0 4px 6px 5px #0007,
+      0 14px 26px 1px #0005;
+  }
+}
+@media (max-width: 374px) {
+  .photograph .label {
+    gap: 1.02rem 0.65rem;
+  }
+  #reader .photograph .label h1:lang(zh) {
+    font-size: 1.56rem;
+  }
+  #reader .photograph .label h1:lang(en) {
+    font-size: 1.68rem;
+  }
+  #reader .photograph[data-print='5'] h1:lang(en) {
+    font-size: 1.51rem;
+  }
+  .plate-alt,
+  .plate-alt:lang(en) {
+    font-size: 1.065rem;
+  }
+}
+@media (max-width: 840px) and (max-height: 520px) and (min-aspect-ratio: 7/5) {
+  .photograph {
+    padding-top: calc(var(--bar) + 2rem);
+  }
+  .picture-first,
+  [data-format='tall'] .picture-first {
+    width: min(77vw, max(200px, calc((100svh - var(--bar) - 4.4rem) * var(--aspect))));
+  }
+}
+/* During the walk towards a print, the room and mount share the same
+   optical centre. The emulsion is a separate surface at full resolution. */
+:root[data-wall] {
+  --move: 0.735s cubic-bezier(0.34, 0.04, 0.17, 0.99) both;
+}
+:root[data-wall] #masthead {
+  view-transition-name: heading-on-wall;
+}
+:root[data-wall] .picture-first:has([data-transfer]) {
+  view-transition-name: print-surround;
+}
+:root[data-wall]::view-transition {
+  background: #0a0c0e;
+  animation: none;
+}
+:root[data-wall]::view-transition-group(heading-on-wall) {
+  z-index: 6;
+}
+:root[data-wall]::view-transition-group(exhibition-print) {
+  animation-duration: 0.735s;
+  animation-timing-function: cubic-bezier(0.34, 0.04, 0.17, 0.99);
+}
+:root[data-wall]::view-transition-group(print-surround) {
+  transform-origin: 0 0;
+  animation: align-mount var(--move);
+  z-index: 2;
+}
+:root[data-wall]::view-transition-new(print-surround) {
+  animation: see-print 0.26s 0.108s ease-in-out both;
+}
+:root[data-wall]::view-transition-old(print-surround) {
+  animation: hide-print 0.266s 0.255s ease-in-out both;
+}
+:root[data-wall='in']::view-transition-old(root) {
+  transform-origin: 0 0;
+  animation:
+    move-gallery var(--move),
+    hide-print 0.27s 0.059s ease-in-out both;
+}
+:root[data-wall='out']::view-transition-new(root) {
+  transform-origin: 0 0;
+  animation:
+    move-gallery var(--move),
+    see-print 0.34s 0.258s ease-in-out both;
+}
+:root[data-wall='in']::view-transition-new(root) {
+  animation: open-type 0.44s 0.25s var(--curve) both;
+}
+:root[data-wall='out']::view-transition-old(root) {
+  animation: close-type 0.23s ease-out both;
+}
+@keyframes see-print {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hide-print {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes move-gallery {
+  from {
+    transform: var(--room-first);
+  }
+  to {
+    transform: var(--room-last);
+  }
+}
+@keyframes align-mount {
+  from {
+    transform: var(--mat-first);
+  }
+  to {
+    transform: var(--mat-last);
+  }
+}
+
+/* The plaque must make sense even if this photograph is the visitor's
+   first view of the site. The credit travels with it into the viewer. */
+.print-byline {
+  display: inline-flex;
+  align-items: baseline;
+  justify-self: start;
+  gap: 0.59em;
+  color: var(--muted);
+  font: 418 clamp(0.825rem, 1.016vw, 1.01rem) / 1.48 var(--sans);
+  letter-spacing: 0.018em;
+  padding-block: 0.6rem;
+  margin-block: clamp(0.44rem, 1.211vw, 1.22rem) 0;
+}
+.print-byline:lang(en) {
+  letter-spacing: 0;
+  gap: 0.32em;
+}
+.print-byline strong {
+  font-weight: 455;
+  color: var(--ink);
+}
+.print-byline .mark {
+  width: 1em;
+  height: 1em;
+  align-self: center;
+  margin-left: 0.22em;
+}
+.print-byline:hover :is(strong, .mark) {
+  color: var(--inkblue);
+}
+.night-letter .print-byline + p {
+  margin-top: clamp(0.87rem, 1.63vw, 1.72rem);
+}
+@media (min-width: 841px) {
+  .label .caption-when {
+    margin-block: clamp(1.02rem, 1.807vw, 2.53rem) clamp(1.32rem, 2.36vw, 3.33rem);
+  }
+  .photograph .edition-number {
+    margin-bottom: clamp(1.3rem, 2.197vw, 2.88rem);
+  }
+}
+@media (min-width: 841px) and (max-height: 680px) {
+  .label .caption-when {
+    margin-block: 0.734rem 0.853rem;
+  }
+  .label .print-byline {
+    margin-top: 0.49rem;
+  }
+  .photograph .edition-number {
+    margin-bottom: 1.02rem;
+  }
+}
+@media (max-width: 840px) {
+  .photograph .label {
+    grid-template-areas: 'title time' 'name see';
+    row-gap: 0.741rem;
+  }
+  .photograph .caption-lead {
+    grid-area: title;
+  }
+  .photograph .caption-when {
+    grid-area: time;
+  }
+  .photograph .print-byline {
+    grid-area: name;
+    margin: 0;
+    align-self: center;
+  }
+  .photograph .full-print {
+    grid-area: see;
+    justify-self: end;
+    align-self: center;
+  }
+  .photograph .print-byline:lang(en) > span {
+    display: none;
+  }
+  .photograph .full-print,
+  .photograph .print-byline {
+    font-size: clamp(0.852rem, 3.319vw, 1.056rem);
+  }
+  .photograph .full-print {
+    gap: 0.56em;
+    white-space: nowrap;
+  }
+}
+
+/* A short phone still needs both the author and the whole image.
+   In landscape the text returns to the side of the hanging print. */
+@media (max-width: 840px) and (max-height: 736px) and (max-aspect-ratio: 1) {
+  .photograph[data-format='tall'] {
+    padding-block: calc(var(--bar) + 2rem) 1.95rem;
+    min-height: calc(100svh - 1.5rem);
+  }
+  .photograph[data-format='tall'] .picture-first {
+    width: min(68vw, max(142px, calc((100svh - var(--bar) - 13.8rem) * var(--aspect))));
+  }
+  .photograph[data-format='tall'] .inspection {
+    gap: 2rem;
+  }
+  .photograph .label {
+    row-gap: 0.465rem;
+    column-gap: 0.56rem;
+  }
+  .photograph .caption-when {
+    max-width: 30.5vw;
+  }
+  #reader .photograph .label h1:lang(en) {
+    font-size: clamp(1.45rem, 6.73vw, 1.85rem);
+  }
+  .photograph .plate-alt {
+    margin-top: 0.31rem;
+  }
+}
+@media (min-aspect-ratio: 23/20) and (min-width: 507px) and (max-height: 558px) {
+  .photograph,
+  .photograph[data-format='tall'],
+  .photograph[data-format='long'] {
+    --wall: min(calc(100vw - 2 * var(--edge-x)), 1100px);
+    --rim: clamp(10px, 1.988svw, 19px);
+    --mobile-gap: min(4.46vw, 4.2rem);
+    --label: clamp(11.4rem, 32vw, 19rem);
+    min-height: 100svh;
+    padding-block: calc(var(--bar) + 4.4svh) 5.4svh;
+  }
+  .photograph[data-format] .inspection {
+    flex-flow: row-reverse;
+    align-items: center;
+    padding-right: var(--rim);
+    gap: calc(var(--mobile-gap) + var(--rim));
+  }
+  .photograph[data-format] .picture-first {
+    width: min(
+      calc(var(--wall) - var(--label) - var(--mobile-gap) - 2 * var(--rim)),
+      calc((90svh - var(--bar) - 2 * var(--rim)) * var(--aspect))
+    );
+  }
+  .photograph .label {
+    display: block;
+    width: var(--label);
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .photograph .edition-number {
+    display: none;
+  }
+  #reader .photograph .label h1,
+  #reader .photograph .label h1:lang(en) {
+    font-size: clamp(1.49rem, min(3.776vw, 6.95svh), 2.29rem);
+    letter-spacing: 0;
+    line-height: 1.09;
+  }
+  .photograph .plate-alt,
+  .photograph .plate-alt:lang(en) {
+    font-size: clamp(0.952rem, 2.22vw, 1.09rem);
+    margin-top: clamp(0.36rem, 1.623svh, 0.91rem);
+  }
+  .photograph .caption-when {
+    color: var(--muted);
+    text-align: left;
+    justify-items: start;
+    gap: 0.18rem;
+    margin-block: clamp(0.142rem, 0.85svh, 0.67rem) 0;
+    padding: 0;
+  }
+  .photograph .caption-when,
+  .photograph .caption-when:lang(en) {
+    font-size: clamp(0.875rem, 1.916vw, 1.17rem);
+  }
+  .photograph .caption-when time {
+    font-size: 0.731rem;
+  }
+  .label .print-byline {
+    margin-top: 0.212rem;
+    padding-block: 0.394rem;
+    min-height: 32px;
+  }
+  .label .full-print {
+    min-height: 37px;
+    margin-top: 0.24rem;
+  }
+  .label .print-byline,
+  .label .full-print {
+    font-size: 0.835rem;
+  }
+}

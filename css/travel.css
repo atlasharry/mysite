@@ -1,0 +1,1487 @@
+/* Photographs gathered around one globe. Neither layout crops the
+   prints to fit its mounts. A short screen may scroll past a paper edge. */
+section.chapter.atlas,
+.travel-table {
+  scroll-margin-top: var(--bar);
+}
+section.chapter.atlas {
+  overflow-anchor: none;
+  padding: 0;
+  background: #e8e3d6;
+}
+html[data-theme='dark'] .atlas {
+  background: #24221f;
+}
+.travel-table {
+  --surface: #ece8dc;
+  --paper-edge: #fffdf6;
+  --label: #233047;
+  --marker: #70412c;
+  --table-light: url(../art/light/bough.webp);
+  --pulp: url(../art/paper.svg);
+  --shade:
+    0 0.7px 1px #24190793, -1.4px 3px 4px -2px #291c0a3d, -4px 9px 15px -8px #2b22164d,
+    -12px 19px 38px -23px #3d33202b;
+  --raised: 0 0.93px 2px #2419076b, -3px 6px 12px -2px #22110247, -10px 29px 33px -9px #251a0b49;
+  --light-in-room: 0.26;
+  position: relative;
+  --bead: #a13c22;
+  background: var(--surface);
+
+  margin: 0 auto;
+  overflow: clip;
+  isolation: isolate;
+}
+html[data-theme='dark'] .travel-table {
+  --surface: #24221f;
+  --paper-edge: #f1eee5;
+  --light-in-room: 0.526;
+  --marker: #e5ceab;
+  --shade: 0 1px 2px #090807bd, -3px 9px 13px -3px #070c118a, -12px 28px 28px -16px #11161965;
+  --raised: 0 2px 3px #080a0cd1, -4px 9px 21px -3px #020d16a8, -12px 32px 39px 1px #090e119e;
+}
+.travel-table:before,
+.travel-table:after {
+  position: absolute;
+  content: '';
+  z-index: -1;
+  inset: -6%;
+  pointer-events: none;
+}
+.travel-table:before {
+  background: var(--table-light) center center/cover no-repeat;
+  opacity: var(--light-in-room);
+  mix-blend-mode: multiply;
+}
+.travel-table:after {
+  background: var(--pulp);
+  opacity: 0.23;
+  mix-blend-mode: multiply;
+}
+.atlas-pair {
+  --screen: max(240px, 100svh - var(--bar));
+  --sheet: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+  --width: min(var(--sheet) * 0.982, var(--screen) * 1.706, 1980px);
+  width: var(--width);
+  height: clamp(var(--width) * 0.574, var(--screen), var(--width) * 0.697);
+  margin-inline: auto;
+  position: relative;
+  container: desk / size;
+  isolation: isolate;
+}
+.atlas-dock {
+  position: sticky;
+  top: var(--bar);
+  height: min(100%, var(--screen));
+  width: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.atlas-dock:has(.map-pick),
+.unfolded .atlas-dock {
+  z-index: 16;
+}
+.collection {
+  --edge: min(0.595cqw, 1.07cqh);
+  --hand: max(0.76rem, min(1.66cqw, 2.96cqh));
+  --margin: max(0.924rem, min(2.15cqw, 4.04cqh));
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.table-print,
+.desk-stamp {
+  pointer-events: auto;
+  scroll-margin-block: calc(var(--bar) + 15px) 17px;
+}
+.table-print {
+  --x: var(--x0);
+  --y: var(--y0);
+  --width: var(--w0);
+  --tilt: var(--r0);
+  --layer: var(--p0);
+  position: absolute;
+  display: block;
+  left: var(--x);
+  top: var(--y);
+  width: calc(var(--width) * min(1cqw, 1.744cqh));
+  z-index: var(--layer);
+  transform: translate(-50%, -50%);
+  transition: z-index 0s 0.27s;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.paper-mount {
+  display: block;
+  position: relative;
+  background: var(--paper-edge);
+  box-shadow: var(--shade);
+  padding: var(--edge) var(--edge) 0.24cqw;
+  transform: translate3d(0, 0, 0) rotate(var(--tilt)) scale(1);
+  transition:
+    transform 0.58s var(--curve),
+    box-shadow 0.51s var(--curve);
+}
+.paper-mount img,
+.desk-stamp img {
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+.scribble {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--margin);
+  color: var(--label);
+  font:
+    400 var(--hand) / 1 Margins,
+    News,
+    serif;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+.table-print.held .paper-mount::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--edge) * -1.68);
+  left: 50%;
+  width: 34%;
+  height: calc(var(--edge) * 2.48);
+  background: url(../art/light/tape-table.webp) center / 100% 100% no-repeat;
+  transform: translate(-50%) rotate(var(--tape));
+  pointer-events: none;
+}
+.table-print.in-hand {
+  z-index: 11;
+  transition-delay: 0s;
+}
+.table-print.in-hand .paper-mount {
+  box-shadow: var(--raised);
+  transform: translate3d(var(--move-x, 0), var(--move-y, 0), 0) rotate(calc(var(--tilt) * 0.16))
+    scale(var(--zoom-print, 1.105));
+}
+.table-print:focus-visible {
+  outline: none;
+}
+.table-print:focus-visible .paper-mount {
+  outline: 3px solid var(--inkblue);
+  outline-offset: 3px;
+}
+.desk-stamp {
+  display: block;
+  position: absolute;
+  left: var(--sx);
+  top: var(--sy);
+  width: max(31px, var(--sw));
+  transform: translate(-50%, -50%) rotate(var(--sr));
+  z-index: 10;
+  filter: drop-shadow(-0.4px 1.12px 1px #2812035e) drop-shadow(-2px 4px 3px #22201333);
+  cursor: zoom-in;
+  transition:
+    transform 0.57s var(--curve),
+    filter 0.57s var(--curve);
+}
+
+.scribble > span {
+  position: relative;
+}
+.scribble > span::after {
+  pointer-events: none;
+  content: '';
+  position: absolute;
+  inset: auto -0.03em 0.014em -0.018em;
+  height: max(1px, 0.055em);
+  transform: scaleX(0) rotate(-1.35deg);
+  transform-origin: left;
+  background: #ac492e;
+  border-radius: 61% 27% 32% 38%;
+  transition: transform 0.36s var(--curve);
+}
+.table-print.chosen .scribble > span::after {
+  transform: scaleX(1) rotate(-1.35deg);
+}
+.table-print.chosen.in-hand {
+  z-index: 11;
+}
+.table-print.chosen:not(.in-hand) .paper-mount {
+  transform: translate3d(0, -1.36%, 0) rotate(calc(var(--tilt) * 0.63)) scale(1.027);
+  box-shadow: var(--raised);
+}
+.desk-stamp[data-stamp='middletown'] {
+  --sx: 18.09%;
+  --sy: 80.16%;
+  --sw: 5.34cqw;
+  --sr: -11deg;
+}
+.desk-stamp[data-stamp='busan'] {
+  --sx: 14.48%;
+  --sy: 29.04%;
+  --sw: 5.15cqw;
+  --sr: -7deg;
+}
+.desk-stamp[data-stamp='newzealand'] {
+  --sx: 72.9%;
+  --sy: 83.47%;
+  --sw: 6.44cqw;
+  --sr: 13deg;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .desk-stamp:hover {
+    z-index: 13;
+    transform: translate(-50%, -55%) rotate(-0.65deg) scale(1.192);
+    filter: drop-shadow(-2px 2px 2.1px #28120359) drop-shadow(-4px 12px 7px #2717074d);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .travel-table::before {
+      animation: stir-leaves linear both;
+      animation-timeline: view(block);
+      animation-range: entry 5% exit 95%;
+    }
+    @keyframes stir-leaves {
+      from {
+        transform: translate3d(3%, -3.5%, 0);
+      }
+      to {
+        transform: translate3d(-4%, 4.2%, 0);
+      }
+    }
+  }
+}
+
+.travel-centre {
+  --opened: min(75cqw, 146cqh);
+  --lip: 2rem;
+  position: absolute;
+  inset: max(3.06cqh, 12px) auto max(1.51cqh, 10px) 50%;
+  transform: translateX(-50%);
+  width: 34.2%;
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+.table-title {
+  width: 98%;
+  margin: 0 auto;
+  padding-top: clamp(0.68rem, 2.35cqh, 2.67rem);
+}
+.chapter .table-title h2 {
+  font: 429 clamp(2rem, min(3.72cqw, 6.8cqh), 3.46rem) / 1.246 var(--serif);
+  letter-spacing: 0.033em;
+}
+.chapter .table-title h2:lang(en) {
+  font-weight: 393;
+  letter-spacing: -0.026em;
+}
+.table-title p {
+  font: 418 clamp(0.81rem, 0.98cqw, 0.96rem) / 1.45 var(--sans);
+  letter-spacing: 0.056em;
+  margin-top: clamp(0.62rem, 1.4cqh, 1rem);
+  color: var(--marker);
+}
+.table-title p:lang(en) {
+  letter-spacing: 0;
+}
+.map-plate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  align-self: stretch;
+  pointer-events: auto;
+}
+.map-body {
+  position: relative;
+  justify-self: center;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.map-body.zoomed {
+  cursor: grab;
+  touch-action: none;
+}
+.map-body.zoomed:active {
+  cursor: grabbing;
+}
+.map-body svg,
+.map-body .pins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.map-body .chart {
+  overflow: hidden;
+  pointer-events: none;
+}
+.chart .continent {
+  fill: #ccd6d8;
+  stroke: #9fadb3;
+  stroke-width: 0.4px;
+  stroke-linejoin: round;
+  fill-rule: evenodd;
+}
+[data-theme='dark'] .chart .continent {
+  fill: #37474d;
+  stroke: #526770;
+}
+.pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 100%;
+}
+.pin span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--page);
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--page);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  transition:
+    transform 0.3s,
+    background 0.3s;
+}
+.pin.cluster span {
+  width: 23px;
+  height: 23px;
+}
+.pin.current span {
+  background: var(--inkblue);
+  transform: scale(1.22);
+}
+
+.map-body.spherical {
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+.map-body.rotating {
+  cursor: grabbing;
+}
+.earth,
+.world-pins {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  inset: 0;
+}
+.map-plate .earth {
+  pointer-events: none;
+}
+.map-plate[data-projection] .chart {
+  opacity: 0;
+}
+.pins,
+.world-pins {
+  z-index: 1;
+}
+
+.map-body:not(.spherical) .chart {
+  padding: 0;
+}
+.lead-trip {
+  display: flex;
+  position: relative;
+  min-height: 78px;
+  width: fit-content;
+  max-width: 94%;
+  padding: 0.13rem 0.36rem;
+  margin: 0 auto;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y pinch-zoom;
+}
+.location-label p {
+  font: 426 clamp(0.796rem, 1.055cqw, 1.013rem) / 1.58 var(--sans);
+  color: var(--marker);
+  letter-spacing: 0.03em;
+  margin-bottom: 0.42em;
+  font-variant-numeric: tabular-nums;
+}
+.location-label h3 {
+  font: 437 clamp(1.154rem, min(1.91cqw, 3.24cqh), 1.845rem) / 1.42 var(--serif);
+  text-wrap: balance;
+}
+.location-label h3:lang(en) {
+  letter-spacing: -0.01em;
+  line-height: 1.17;
+}
+.location-label .mark {
+  width: 0.79em;
+  height: 0.79em;
+  display: inline-block;
+  vertical-align: baseline;
+  margin-inline-start: 0.16em;
+  transition: transform 0.34s var(--curve);
+}
+.map-tools,
+.map-scale,
+.projection-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.map-tools {
+  margin: clamp(0.26rem, 1.52cqh, 1.05rem) auto 0;
+  min-height: 46px;
+  gap: clamp(0.55rem, 1.173cqw, 1.391rem);
+  flex-wrap: wrap;
+}
+/* One pivot for either projection. The paper can open to both sides
+   without shifting the control the visitor is touching. */
+.map-plate[data-projection] .map-tools {
+  --dial: 46px;
+  --tool-gap: clamp(9px, 1.34cqw, 18px);
+  display: grid;
+  justify-self: center;
+  width: max-content;
+  margin-inline: 0;
+  grid-template-columns: max-content max-content var(--dial);
+  grid-template-rows: auto;
+  gap: var(--tool-gap);
+}
+.map-plate[data-projection] .projection-switch {
+  display: contents;
+}
+.map-plate[data-projection] .map-tools .stamp-index {
+  display: inline-flex;
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+}
+.map-plate[data-projection] .projection-switch .link {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+}
+.map-plate[data-projection] .map-scale,
+.map-plate[data-projection] .projection-switch .icon-key {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: start;
+}
+.map-tools button.icon-key {
+  height: 44px;
+}
+@container desk (max-aspect-ratio:23/20) {
+  .map-plate[data-projection] .map-tools {
+    --dial: 40px;
+    --tool-gap: clamp(9px, 3.13cqw, 14px);
+  }
+}
+@container desk (width < 370px) {
+  .map-plate[data-projection] .map-tools {
+    --dial: 36px;
+    --tool-gap: 9px;
+  }
+  .map-tools button.icon-key {
+    height: 40px;
+  }
+}
+@container desk (max-height:520px) and (min-aspect-ratio:23/20) {
+  .map-tools button.icon-key {
+    height: 38px;
+  }
+}
+@container desk (max-height:314px) and (min-aspect-ratio:23/20) {
+  .map-tools button.icon-key {
+    height: 34px;
+  }
+}
+@container desk (width < 18rem) {
+  .map-plate[data-projection] .map-tools {
+    --dial: 32px;
+    --tool-gap: 7px;
+  }
+}
+
+.map-tools .link {
+  align-items: center;
+  gap: 0.58em;
+  padding: 0 0.39rem;
+  font: 439 clamp(0.813rem, 1.006cqw, 0.982rem) / 1.4 var(--sans);
+  color: var(--muted);
+}
+.map-tools button:disabled {
+  opacity: 0.42;
+}
+.projection-switch button > * {
+  pointer-events: none;
+}
+.map-tools .mark {
+  height: 1.276em;
+  width: 1.276em;
+}
+.map-tools .icon-key {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.atlas-credit {
+  display: block;
+  margin-inline: auto;
+  text-align: center;
+  pointer-events: auto;
+  color: var(--muted);
+  font: 415 clamp(0.706rem, 0.795cqw, 0.865rem) / 1.56 var(--sans);
+}
+.atlas-credit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 25px;
+  vertical-align: middle;
+  padding-block: 0.27em;
+}
+.atlas-credit a:is(:focus-visible, :hover) {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.map-pick {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 0.16rem;
+  width: max-content;
+  max-width: 94%;
+  max-height: min(100%, var(--screen) * 0.78);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--page);
+  box-shadow: 0 12px 37px -13px #0004;
+  padding: 0.28rem 0.94rem;
+  font-size: 0.94rem;
+}
+.map-pick a,
+.map-pick button {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.map-pick .mark {
+  width: 1.12em;
+  height: 1.12em;
+}
+@media (pointer: coarse) {
+  .pin {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (hover: hover) {
+  .pin:hover span {
+    background: var(--inkblue);
+    transform: scale(1.34);
+  }
+  .map-tools button:not(:disabled):hover,
+  .map-pick a:hover {
+    color: var(--inkblue);
+  }
+  .lead-trip:hover .mark {
+    transform: translateX(0.18em);
+  }
+}
+
+.map-plate .map-pick {
+  z-index: 3;
+  max-height: calc(100% - 72px);
+  overflow: auto;
+}
+.world-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  outline-offset: -3px;
+}
+.world-pin span,
+.map-plate[data-projection='sheet'] .pin span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+  color: #eff6f6;
+  background: radial-gradient(circle at 33% 30%, var(--pin-light, #658295) 2%, #274a5c 39%, #0a2435 77%);
+  box-shadow:
+    0 0 0 1.7px #fff8de,
+    0 1.61px 3px 1px #10171f80;
+  font: 550 0.784rem/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.34s var(--curve);
+}
+.world-pin.many span,
+.map-plate[data-projection='sheet'] .pin.cluster span {
+  /* A numeral needs a darker face, even at the brightest point. */
+  --pin-light: #426579;
+  --selected-light: #ad442a;
+  --selected-ink: var(--bead);
+  width: 23px;
+  height: 23px;
+  background-color: #173141;
+}
+.world-pin.current span,
+.map-plate[data-projection='sheet'] .pin.current span {
+  transform: scale(1.31);
+  background: radial-gradient(
+    circle at 32% 31%,
+    var(--selected-light, #ffa986) 1%,
+    var(--selected-ink, #c54c2b) 35%,
+    #7f1f1a 75%
+  );
+  box-shadow:
+    0 0 0 1.43px #ffedae,
+    0 0 0 4.7px #a0342e31,
+    0 2px 6px 1px #27181366;
+}
+.world-pin:focus-visible,
+.pin:focus-visible {
+  outline: 2px solid #d96639;
+}
+@media (hover: hover) {
+  .world-pin:hover span,
+  .map-plate[data-projection='sheet'] .pin:hover span {
+    transform: scale(1.34);
+    background: #a33322;
+  }
+}
+@media (pointer: coarse), (max-width: 660px) {
+  .world-pin {
+    width: 43px;
+    height: 43px;
+  }
+}
+
+@media (max-aspect-ratio: 1), (max-width: 674px) and (min-height: 527px) and (max-aspect-ratio: 11/10) {
+  .atlas-pair {
+    --width: min(var(--sheet) * 0.976, max(437px, var(--screen) * 0.804), 990px);
+    --min: max(548px, 27.21rem, var(--width) * 1.249, min(var(--width) * 1.741, var(--screen) * 1.022));
+    height: clamp(var(--min), var(--screen), min(1238px, var(--width) * 2.19));
+  }
+  .atlas-dock {
+    height: 100%;
+    position: relative;
+    top: 0;
+  }
+}
+@media (max-height: 515px) and (min-aspect-ratio: 11/10) {
+  .atlas-pair {
+    --width: min(var(--sheet) * 0.978, max(464px, 26.3rem, var(--screen) * 1.708));
+    --height: max(275px, min(var(--width) * 0.614, var(--screen) * 1.012), min(0.8 * var(--width), 12.51rem));
+    height: var(--height);
+  }
+  .atlas-dock {
+    min-height: min(var(--height), 12.51rem);
+  }
+}
+@container desk (min-aspect-ratio: 23/20) {
+  .desk-stamp[data-stamp='busan'] {
+    --sx: 14%;
+    --sy: 31.72%;
+    --sw: 5.19cqw;
+  }
+  .desk-stamp[data-stamp='middletown'] {
+    --sx: 17.9%;
+    --sy: 78.25%;
+    --sw: 5.6cqw;
+  }
+  .desk-stamp[data-stamp='newzealand'] {
+    --sx: 71.53%;
+    --sy: 82.9%;
+    --sw: 6.62cqw;
+  }
+}
+
+@container desk (max-aspect-ratio: 23/20) {
+  .collection {
+    --edge: min(1.14cqw, 0.83cqh);
+    --hand: clamp(0.76rem, min(4.11cqw, 2.39cqh), 1.58rem);
+    --margin: clamp(0.94rem, min(4.57cqw, 3.12cqh), 2rem);
+  }
+  .paper-mount {
+    padding-bottom: 0.6cqw;
+  }
+  .table-print {
+    --x: var(--x1);
+    --y: var(--y1);
+    --width: var(--w1);
+    --tilt: var(--r1);
+    --layer: var(--p1);
+    width: calc(var(--width) * min(1cqw, 0.751cqh));
+  }
+  .travel-centre {
+    --opened: 96cqw;
+    --lip: 0.82rem;
+    width: 53.9%;
+    inset-block: max(16.55cqh, 30.23cqw) 20.55cqh;
+  }
+  .chapter .table-title h2 {
+    font-size: clamp(1.66rem, min(7.58cqw, 5.04cqh), 2.95rem);
+    letter-spacing: 0.01em;
+  }
+  .table-title {
+    padding-top: 0.41rem;
+  }
+  .table-title p {
+    font-size: clamp(0.735rem, 3.08cqw, 0.9375rem);
+    margin-top: 0.27rem;
+  }
+  .lead-trip {
+    min-height: clamp(3.86rem, 17.65cqw, 5.94rem);
+    padding: 0;
+    width: 100%;
+    max-width: 84%;
+  }
+  .location-label .mark {
+    width: 0.77em;
+    height: 0.77em;
+  }
+  .location-label p {
+    font-size: clamp(0.767rem, 2.91cqw, 0.945rem);
+    margin-bottom: 0.19rem;
+  }
+  .location-label h3 {
+    font-size: clamp(1.014rem, min(4.217cqw, 2.93cqh), 1.56rem);
+  }
+  .map-tools {
+    min-height: 44px;
+    margin-top: 0.22rem;
+    gap: 0.39rem;
+    flex-wrap: nowrap;
+  }
+  .map-tools .link {
+    font-size: clamp(0.765rem, 2.85cqw, 0.915rem);
+    white-space: nowrap;
+    gap: 0.38em;
+    padding: 0 0.23rem;
+  }
+  .map-tools .icon-key {
+    width: 42px;
+  }
+  .atlas-credit {
+    font-size: clamp(0.66rem, 2.51cqw, 0.78rem);
+  }
+  .desk-stamp[data-stamp='middletown'] {
+    --sx: 28.8%;
+    --sy: 85.75%;
+    --sw: 11.27cqw;
+  }
+  .desk-stamp[data-stamp='busan'] {
+    --sx: 22.25%;
+    --sy: 17.69%;
+    --sw: 9.54cqw;
+  }
+  .desk-stamp[data-stamp='newzealand'] {
+    --sx: 89.81%;
+    --sy: 82.2%;
+    --sw: 11.5cqw;
+  }
+}
+
+@container desk (max-aspect-ratio: 23/20) {
+  .table-print[data-view='qatar'] .scribble > span,
+  .table-print[data-view='neijiang'] .scribble > span {
+    left: 5%;
+  }
+  .table-print[data-view='hangzhou'] .scribble > span,
+  .table-print[data-view='xinjiang'] .scribble > span {
+    left: -5%;
+  }
+  .map-plate:not([data-projection]) .stamp-index {
+    display: none;
+  }
+}
+@container desk (min-aspect-ratio: 57/100) and (max-aspect-ratio: 23/20) {
+  .table-print:is([data-view='norway'], [data-view='chongqing']) {
+    --y: max(9.25%, min(14.32cqw, 10.03cqh));
+  }
+  .table-print:is([data-view='hongkong'], [data-view='goldcoast']) {
+    --y: max(9.79%, min(14.49cqw, 10.57cqh));
+  }
+  .table-print:is([data-view='busan'], [data-view='iceland']) {
+    --y: 24.91%;
+  }
+  .table-print[data-view='busan'] {
+    --x: 12.1%;
+    --width: 21.92;
+  }
+  .table-print[data-view='iceland'] {
+    --x: 87.8%;
+  }
+  .table-print[data-view='neijiang'] {
+    --y: 39.28%;
+    --width: 17;
+  }
+  .table-print[data-view='hangzhou'] {
+    --y: 38.82%;
+  }
+  .table-print[data-view='southafrica'] {
+    --y: 87.96%;
+  }
+  .table-print[data-view='newzealand'] {
+    --y: 87.57%;
+    --width: 33.64;
+  }
+  .table-print {
+    width: calc(var(--width) * min(1cqw, 0.695cqh));
+  }
+  .travel-centre {
+    inset-block: clamp(19.55cqh, 29.94cqw, 20.41cqh) 22.39cqh;
+  }
+  .location-label p {
+    font-size: clamp(0.722rem, 2.73cqw, 1.04rem);
+  }
+  .collection {
+    --hand: max(0.78rem, 2.315cqh);
+    --margin: max(0.96rem, 2.96cqh);
+    --edge: min(1cqw, 0.805cqh);
+  }
+  .desk-stamp[data-stamp='busan'] {
+    --sx: 20.58%;
+    --sy: 20.75%;
+    --sw: min(6.15cqh, 8.41cqw);
+  }
+  .desk-stamp[data-stamp='middletown'] {
+    --sx: 29.1%;
+    --sy: 85.7%;
+    --sw: min(8.47cqh, 11.2cqw);
+  }
+  .desk-stamp[data-stamp='newzealand'] {
+    --sx: 87.1%;
+    --sy: 81.55%;
+    --sw: min(9.1cqh, 11.62cqw);
+  }
+}
+@container desk (max-aspect-ratio: 23/20) and (max-height: 632px) {
+  .chapter .table-title h2 {
+    font-size: clamp(1.48rem, 6.7cqw, 1.72rem);
+  }
+  .table-title p {
+    margin-top: 0.22rem;
+  }
+  .lead-trip {
+    min-height: 3.99rem;
+  }
+  .map-tools {
+    margin-top: 0;
+    gap: 0.25rem;
+  }
+  .location-label p {
+    margin-bottom: 0.09rem;
+  }
+  .table-title {
+    padding-top: 0.235rem;
+  }
+  .travel-centre {
+    inset-block: clamp(18.08cqh, 30.5cqw, 20.31cqh) 21.57cqh;
+  }
+}
+@container desk (max-height: 520px) and (min-aspect-ratio: 23/20) {
+  .desk-stamp[data-stamp='busan'] {
+    --sy: 34.22%;
+    --sx: 14.45%;
+    --sw: 5.14cqw;
+  }
+  .table-print[data-view='route66'] {
+    --x: 90.16%;
+    --y: 62.98%;
+    --width: 16.9;
+  }
+  .table-print[data-view='xinjiang'] {
+    --x: 74.12%;
+    --y: 59.81%;
+    --width: 17.4;
+  }
+  .table-print[data-view='hangzhou'] {
+    --y: 38.69%;
+    --width: 11.45;
+  }
+  .atlas-credit .credit-type {
+    display: none;
+  }
+  .map-tools .link .mark {
+    display: none;
+  }
+  .travel-centre {
+    inset-block: 2.7cqh 1.53cqh;
+    width: 37%;
+  }
+  .collection {
+    --edge: 0.929cqh;
+    --hand: max(10.2px, 3.41cqh);
+    --margin: max(12px, 4.38cqh);
+  }
+  .table-title {
+    padding-top: 0;
+  }
+  .chapter .table-title h2 {
+    font-size: clamp(1.17rem, 6.4cqh, 1.58rem);
+    letter-spacing: 0.018em;
+  }
+  .table-title p {
+    display: none;
+  }
+  .lead-trip {
+    min-height: 39px;
+    padding: 0;
+  }
+  .location-label p {
+    font-size: 0.71rem;
+    line-height: 1.31;
+    margin-bottom: 0.087rem;
+  }
+  .location-label h3 {
+    font-size: 0.891rem;
+  }
+  .map-tools {
+    min-height: 38px;
+    margin-top: 0;
+    gap: 0;
+  }
+  .map-tools .icon-key {
+    width: 39px;
+    height: 38px;
+  }
+  .map-tools .link {
+    font-size: 0.75rem;
+    gap: 0.26rem;
+    padding: 0 0.26rem;
+    min-height: 38px;
+  }
+  .map-plate:not([data-projection]) .stamp-index {
+    display: none;
+  }
+  .atlas-credit {
+    font-size: 0.657rem;
+  }
+  .atlas-credit a {
+    padding: 0;
+  }
+}
+
+/* The eye follows the red pin. When several locations coincide keep the
+   precise pin visible; the button still names and opens all of them. */
+.map-plate[data-projection='sphere'] .world-pin.current:not(:focus-visible, :hover) span {
+  width: 12px;
+  height: 12px;
+  font-size: 0;
+}
+@media (pointer: coarse) {
+  .world-pin.many span {
+    width: 19px;
+    height: 19px;
+    font-size: 0.723rem;
+  }
+  .map-plate[data-projection='sphere'] .world-pin.current:not(:focus-visible) span {
+    width: 10px;
+    height: 10px;
+    font-size: 0;
+  }
+}
+@container desk (max-aspect-ratio: 23/20) {
+  .location-label .mark {
+    margin-inline-start: 0;
+  }
+  .travel-centre .location-label h3:lang(en) {
+    font-size: clamp(0.96rem, min(4.06cqw, 2.96cqh), 1.64rem);
+    line-height: 1.12;
+  }
+  .location-label h3:lang(zh) {
+    font-size: clamp(0.884rem, min(4.17cqw, 2.78cqh), 1.5rem);
+  }
+  .map-plate .map-tools .link {
+    padding: 0;
+  }
+  .map-tools .icon-key {
+    width: 40px;
+    min-width: 40px;
+  }
+  .atlas-credit a {
+    padding-block: 0.045em;
+  }
+  .atlas-credit {
+    font-size: clamp(0.665rem, 2.66cqw, 0.77rem);
+  }
+}
+@container desk (min-aspect-ratio: 23/20) and (max-width: 950px) {
+  .map-plate .map-tools .link {
+    padding-inline: 0.26rem;
+    font-size: 0.771rem;
+  }
+  .map-tools {
+    gap: 0.27rem;
+  }
+}
+@container desk (max-width: 366px) and (max-height: 642px) {
+  .table-title p {
+    margin-top: 0.11rem;
+  }
+  .table-title {
+    padding-top: 0.24rem;
+  }
+  .map-tools {
+    height: 39px;
+    min-height: 39px;
+  }
+  .lead-trip {
+    min-height: 3.98rem;
+  }
+  .map-tools .icon-key {
+    width: 36px;
+    min-width: 36px;
+    height: 40px;
+  }
+  .map-tools .link {
+    min-height: 40px;
+    font-size: 0.731rem;
+  }
+}
+
+/* The same brass globe opens onto the chart. The board stays beneath
+   the sheet so the final fold always leads back to the same photograph. */
+.travel-centre::before {
+  position: absolute;
+  content: '';
+  inset: -0.18rem auto -0.18rem 50%;
+  transform: translateX(-50%);
+  width: calc(100% + var(--lip));
+  background:
+    linear-gradient(94deg, transparent 48%, #2a1d0c10 49.87%, #ffffff19 50.19%, transparent 53%),
+    linear-gradient(
+      color-mix(in srgb, var(--surface) 87%, transparent),
+      color-mix(in srgb, var(--surface) 87%, transparent)
+    ),
+    var(--pulp), var(--surface);
+  z-index: -1;
+  opacity: 0;
+  box-shadow:
+    -3px 22px 54px -21px #16120e8c,
+    0 2px 8px #47382448;
+}
+.unfolded .travel-centre {
+  z-index: 15;
+  pointer-events: auto;
+}
+.unfolded .travel-centre::before {
+  width: calc(var(--opened) + var(--lip));
+  opacity: 1;
+}
+.unfolded .map-body {
+  width: var(--opened);
+}
+.unfolded .table-title,
+.unfolded .travel-centre .lead-trip {
+  width: calc(0.93 * var(--opened));
+  max-width: none;
+  margin-inline: 0;
+  justify-self: center;
+}
+.unfolded .map-pick {
+  max-width: min(var(--opened) - 1rem, 33rem);
+}
+.unfolded .location-label {
+  pointer-events: none;
+}
+.unfolded .collection {
+  opacity: 0.76;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .travel-centre .map-body {
+    transition: width 0.77s cubic-bezier(0.43, 0.03, 0.12, 1);
+  }
+  .travel-centre::before {
+    transition:
+      width 0.77s cubic-bezier(0.43, 0.03, 0.12, 1),
+      opacity 0.39s ease;
+  }
+  .unfolded .map-body,
+  .unfolded .travel-centre::before {
+    transition-delay: 0.16s;
+  }
+  .collection {
+    transition: opacity 0.58s var(--curve);
+  }
+}
+@container desk (max-aspect-ratio: 23/20) {
+  .unfolded .travel-centre::before {
+    inset-block: -2.71cqh;
+  }
+}
+
+@container desk (max-width: 491px) {
+  .map-tools .link .mark {
+    display: none;
+  }
+  .map-plate[data-projection] .projection-switch .link {
+    position: relative;
+  }
+  .map-plate[data-projection] .projection-switch .link::before {
+    content: '';
+    position: absolute;
+    left: calc(-0.5px - var(--tool-gap) * 0.5);
+    width: 1px;
+    height: 0.87em;
+    background: currentColor;
+    opacity: 0.4;
+  }
+  .atlas-credit .credit-type {
+    display: none;
+  }
+  .atlas-credit {
+    white-space: nowrap;
+    letter-spacing: 0;
+  }
+  .table-title p:lang(en) {
+    text-wrap: balance;
+  }
+  .map-tools:lang(en) .link {
+    padding-inline: 0;
+  }
+  .map-tools:lang(en) .link {
+    letter-spacing: 0;
+  }
+}
+@container desk (max-width: 363px) {
+  .map-open {
+    text-transform: capitalize;
+  }
+  .map-open > span {
+    display: none;
+  }
+  .map-tools .link {
+    min-width: 42px;
+  }
+  .map-tools {
+    gap: 0.22rem;
+  }
+}
+
+/* Short landscape viewports need a little room at the paper seams.
+   Keep the title between the two stacks, including when it wraps. */
+@container desk (max-height: 309px) and (min-aspect-ratio: 23/20) {
+  .map-open {
+    text-transform: capitalize;
+  }
+  .map-open > span {
+    display: none;
+  }
+  .travel-centre {
+    width: 32%;
+    inset-block: 2.7cqh 1.5cqh;
+  }
+  .location-label h3 {
+    font-size: 0.824rem;
+    line-height: 1.21;
+  }
+  .location-label .mark {
+    margin-inline-start: 0;
+  }
+  .location-label p {
+    font-size: 0.681rem;
+    line-height: 1.16;
+  }
+  .lead-trip {
+    min-height: 35px;
+    max-width: 96%;
+  }
+  .map-tools .icon-key {
+    min-width: 32px;
+    width: 32px;
+    height: 34px;
+  }
+  .map-tools .link {
+    font-size: 0.71rem;
+    min-height: 34px;
+    padding-inline: 0.11rem;
+  }
+  .map-tools {
+    min-height: 34px;
+    margin-inline: auto;
+  }
+  .atlas-credit {
+    font-size: 0.646rem;
+    word-spacing: -0.15em;
+  }
+  .atlas-credit .credit-type {
+    display: none;
+  }
+  .map-scale .icon-key {
+    min-width: 30px;
+    width: 30px;
+  }
+  .table-print:is([data-view='busan'], [data-view='qatar']) {
+    left: calc(var(--x) - 1.4%);
+  }
+  .table-print[data-view='middletown'] {
+    --x: 24.16%;
+    --width: 16.48;
+  }
+  .table-print[data-view='southafrica'] {
+    --x: 9.86%;
+    --width: 16.84;
+  }
+  .table-print[data-view='southafrica'] .scribble > span {
+    left: -6%;
+  }
+  .table-print[data-view='iceland'] {
+    left: calc(var(--x) + 1.3%);
+  }
+  .desk-stamp[data-stamp='newzealand'] {
+    --sx: 73.4%;
+    --sy: 82.56%;
+  }
+}
+@media (max-height: 525px) and (max-aspect-ratio: 1) {
+  .atlas-pair {
+    --width: min(94vw, max(319px, var(--screen) * 0.82));
+    --min: max(474px, 26rem, var(--width) * 1.304);
+  }
+}
+@container desk (max-height:529px) and (max-aspect-ratio:23/20) {
+  .travel-centre {
+    inset-block: 20.56cqh 22cqh;
+  }
+  .table-title {
+    padding: 0;
+  }
+  .chapter .table-title h2 {
+    font-size: 1.35rem;
+  }
+  .table-title p {
+    font-size: 0.707rem;
+    line-height: 1.27;
+  }
+  .lead-trip {
+    min-height: 40px;
+  }
+  .location-label h3,
+  .travel-centre .location-label h3:lang(en) {
+    font-size: 0.856rem;
+  }
+  .location-label p {
+    font-size: 0.704rem;
+    line-height: 1.21;
+  }
+  .map-tools {
+    height: 35px;
+    min-height: 35px;
+    gap: 0;
+  }
+  .map-tools .link {
+    min-height: 35px;
+    font-size: 0.72rem;
+    padding: 0;
+  }
+  .map-tools .icon-key {
+    min-width: 33px;
+    width: 33px;
+    height: 35px;
+  }
+  .table-print:is([data-view='hongkong'], [data-view='goldcoast']) {
+    --y: 9.91%;
+  }
+  .desk-stamp[data-stamp='busan'] {
+    --sy: 21.53%;
+    --sx: 20%;
+  }
+  .desk-stamp[data-stamp='middletown'] {
+    --sy: 84.45%;
+  }
+  .table-print[data-view='busan'] {
+    --y: 24.98%;
+  }
+}
+@container desk (max-width:308px) {
+  .map-tools .link {
+    font-size: 0.689rem;
+    min-width: 0;
+  }
+  .map-tools .icon-key {
+    min-width: 31px;
+    width: 31px;
+  }
+  .map-tools {
+    gap: 0.04rem;
+  }
+  .atlas-credit {
+    font-size: 0.621rem;
+    letter-spacing: -0.018em;
+  }
+}
+
+/* The handwriting belongs to the paper. Typeset place names and
+   actions nearby continue to scale with the reader's text size. */
+@container desk (width < 18rem) and (max-aspect-ratio:23/20) {
+  .collection {
+    --hand: max(12px, 4.07cqw);
+    --margin: max(15px, 4.72cqw);
+  }
+  .map-tools .link .mark {
+    display: none;
+  }
+  .map-open {
+    text-transform: capitalize;
+  }
+  .map-open > span {
+    display: none;
+  }
+  .map-tools .link {
+    min-width: 0;
+  }
+  .map-tools .icon-key {
+    min-width: 32px;
+    width: 32px;
+  }
+  .map-tools {
+    gap: 0;
+  }
+  .atlas-credit {
+    word-spacing: -0.2em;
+  }
+  .travel-centre .table-title p {
+    line-height: 1.32;
+  }
+  .chapter .table-title h2 {
+    font-size: min(1.46rem, 9cqw);
+  }
+  .location-label p {
+    line-height: 1.36;
+    text-wrap: balance;
+  }
+  .atlas-credit .credit-year,
+  .location-label p .date {
+    display: none;
+  }
+  .atlas-credit {
+    white-space: nowrap;
+  }
+}
+@container desk (width < 29rem) and (min-aspect-ratio:23/20) {
+  .map-open {
+    text-transform: capitalize;
+  }
+  .map-open > span {
+    display: none;
+  }
+  .map-plate .map-tools .link {
+    padding-inline: 0;
+  }
+  .map-tools {
+    flex-wrap: nowrap;
+    gap: 0.21rem;
+  }
+  .map-tools .link {
+    padding: 0;
+  }
+  .map-tools .icon-key {
+    min-width: 34px;
+    width: 34px;
+  }
+  .atlas-credit {
+    display: flex;
+    gap: 0.37em;
+    align-items: center;
+    white-space: nowrap;
+    font-size: 0.635rem;
+  }
+  .atlas-credit .credit-year {
+    display: none;
+  }
+  .travel-table:not(.unfolded) .lead-trip {
+    max-width: 91%;
+  }
+  .table-print[data-view='middletown'] {
+    --x: 23.74%;
+    --width: 16.41;
+  }
+  .desk-stamp[data-stamp='newzealand'] {
+    --sx: 73.29%;
+  }
+}
+
+@container desk (max-aspect-ratio:23/20) {
+  .travel-centre .lead-trip:lang(en) {
+    min-height: clamp(3.61rem, 14.87cqw, 5.59rem);
+  }
+}
+@container desk (max-aspect-ratio:23/20) and (width < 24.5rem) {
+  .table-title p:lang(en) {
+    min-height: 2lh;
+  }
+}
+@container desk (max-aspect-ratio:23/20) and (width < 18rem) {
+  .table-title p {
+    text-wrap: balance;
+  }
+  .lead-trip {
+    min-height: 4.24rem;
+  }
+  .travel-centre .lead-trip:lang(en) {
+    min-height: 4.63rem;
+  }
+}
+@container desk (max-aspect-ratio:23/20) and (width < 15rem) {
+  .table-title p:lang(zh) {
+    min-height: 2lh;
+  }
+}
+@container desk (min-aspect-ratio:23/20) and (width < 58rem) {
+  .map-plate[data-projection] .map-tools {
+    --dial: 40px;
+    --tool-gap: 8px;
+  }
+  .map-tools .link .mark {
+    display: none;
+  }
+}
+/* On a narrow landscape table the long English map label can push
+   the first letter of Stamps under the edge of the Middletown print. */
+@container desk (min-aspect-ratio:23/20) and (width < 40rem) {
+  .map-open:lang(en) {
+    text-transform: capitalize;
+  }
+  .map-open:lang(en) > span {
+    display: none;
+  }
+}
+@container desk (min-aspect-ratio:23/20) and (width < 29rem) {
+  .map-plate[data-projection] .map-tools {
+    --dial: 34px;
+    --tool-gap: 5px;
+  }
+  .lead-trip {
+    min-height: 2.95rem;
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "prompt": "Glider, Table Mountain and the sign pointing to Beijing, 12933 km away. Original linework and relief printing for Harry Yu’s journals, drawn procedurally by tools/printmarks.cjs. No photographic input.",
+  "createdAt": "2026-12-13T14:20:10.733Z",
+  "id": "southafrica",
+  "number": "11",
+  "top": "CAPE TOWN",
+  "bottom": "TABLE MOUNTAIN",
+  "scale": 2.4,
+  "quality": 0.842,
+  "grain": 0.98,
+  "coarseness": 1,
+  "seed": 8530
+}

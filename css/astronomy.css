@@ -1,0 +1,1260 @@
+/* One unobstructed telescope field. All headings, credits and actions
+   sit outside the clear aperture. With motion off the two plates stack. */
+.observatory[id] {
+  --screen-height: max(226px, 100svh - var(--bar));
+  --walk-length: clamp(1700px, 266svh, 3440px);
+  --print-step: clamp(260px, 46svh, 582px);
+  --side: clamp(32px, 4.66vw, 98px);
+  --inset: clamp(24px, 6.2svh, 97px);
+  --inkblue: #e7ceb1;
+  --light-ink: #f3f1ee;
+  --night-page: #020305;
+  scroll-margin-top: var(--bar);
+  position: relative;
+  isolation: isolate;
+  overflow-anchor: none;
+  background: var(--night-page);
+  color: var(--light-ink);
+}
+.observatory.walking {
+  --screen-height: max(226px, 100dvh - var(--bar));
+  height: calc(var(--screen-height) + var(--walk-length) + 12 * var(--print-step));
+}
+.lake-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--night-page);
+}
+.walking .lake-stage {
+  /* Choose the type layout once, against the space that will still
+     be clear above the address. The glass can then move continuously
+     without the last photograph causing a change of columns. */
+  container: field / size;
+  padding-bottom: var(--foot-height);
+  position: sticky;
+  top: var(--bar);
+  height: var(--screen-height);
+  --before: 1;
+  --field: 0;
+}
+.high-country {
+  position: relative;
+  height: var(--screen-height);
+  isolation: isolate;
+  background: #0b151f;
+  user-select: none;
+}
+.walking:not(.looking) .high-country {
+  cursor: zoom-in;
+}
+.near-glass .lake-stage,
+.near-glass .high-country,
+.eye-motion {
+  touch-action: pan-y pinch-zoom;
+}
+.walking.near-glass .high-country {
+  cursor: auto;
+}
+.shore-view,
+.optical-view,
+.high-country::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+html[data-arrival='lake'] body:not([data-mode])::before {
+  content: '';
+  position: fixed;
+  inset: var(--bar) 0 0;
+}
+.shore-view {
+  z-index: -4;
+}
+.shore-view,
+html[data-arrival='lake'] body:not([data-mode])::before {
+  background: #090d11 url(../art/light/lake.webp) center 48% / cover no-repeat;
+}
+@media (max-aspect-ratio: 7/8) {
+  .shore-view,
+  html[data-arrival='lake'] body:not([data-mode])::before {
+    background-image: url(../art/light/lake-upright.webp);
+  }
+}
+.optical-view {
+  z-index: -3;
+  opacity: 0;
+}
+.on-air.walking .optical-view {
+  opacity: 1;
+}
+.on-air.walking .shore-view {
+  visibility: hidden;
+}
+.high-country::before {
+  content: '';
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 49% 42% at 4% 79%, #05070b76, transparent 97%),
+    linear-gradient(0deg, #00061043, transparent 34%);
+  opacity: var(--before, 1);
+}
+.shore-note {
+  position: absolute;
+  left: max(8vw, (100vw - 1550px) / 2);
+  bottom: max(7.8%, 36px);
+  opacity: 1;
+  transition: opacity 0.26s ease;
+  color: #fffdf8;
+  cursor: auto;
+}
+.shore-note[inert] {
+  opacity: 0;
+}
+.shore-note[inert],
+.under-the-dome[inert] {
+  pointer-events: none;
+}
+.chapter .shore-note h2 {
+  font-size: clamp(2.76rem, 4.3vw, 4.75rem);
+  line-height: 1.12;
+  letter-spacing: 0.052em;
+  font-weight: 404;
+}
+.chapter .shore-note h2:lang(en) {
+  font-size: clamp(2.94rem, 4.59vw, 5.14rem);
+  letter-spacing: -0.03em;
+  font-weight: 365;
+}
+.shore-note p {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25em 1.15em;
+  font-size: clamp(0.859rem, 1.02vw, 1rem);
+  letter-spacing: 0.054em;
+  line-height: 1.56;
+  color: #d7dfe8;
+  margin-top: clamp(0.76rem, 1.51vw, 1.6rem);
+}
+.shore-note p:lang(en) {
+  letter-spacing: 0;
+}
+.shore-note time {
+  font-variant-numeric: tabular-nums;
+}
+.night-ways {
+  margin-top: clamp(0.78rem, 2.26vw, 2.58rem);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.12rem clamp(1.53rem, 2.63vw, 3.08rem);
+}
+.night-ways .link,
+.all-night,
+.back-to-water {
+  font: 443 clamp(0.845rem, 1.018vw, 1rem) / 1.4 var(--sans);
+  letter-spacing: 0.018em;
+  min-height: 46px;
+}
+.night-ways .link {
+  color: #fff9f1;
+  gap: 0.89em;
+}
+.night-ways .link:hover,
+.night-ways .link:focus-visible,
+.all-night:hover,
+.at-the-eyepiece:hover .link,
+.back-to-water:hover {
+  color: var(--inkblue);
+}
+.night-ways .mark,
+.all-night .mark,
+.back-to-water .mark {
+  width: 1.23em;
+  height: 1.23em;
+  transition: transform 0.45s var(--curve);
+}
+.towards:hover .mark-down {
+  transform: translateY(0.2em);
+}
+.back-to-water:hover .mark-up {
+  transform: translateY(-0.2em);
+}
+.sky-album:hover .mark,
+.all-night:hover .mark,
+.at-the-eyepiece:hover .mark {
+  transform: translate(0.135em, -0.135em);
+}
+
+.shore-note .at-the-eyepiece {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42em;
+  color: inherit;
+  min-height: 37px;
+}
+.shore-note .at-the-eyepiece .mark {
+  width: 1em;
+  height: 1em;
+  transition: transform 0.38s var(--curve);
+}
+.shore-note .at-the-eyepiece:hover,
+.shore-note .at-the-eyepiece:focus-visible {
+  color: var(--inkblue);
+}
+.via-key {
+  position: absolute;
+  top: 1rem;
+  left: var(--side);
+  color: white;
+  background: var(--night-page);
+  opacity: 0;
+  padding: 0.8rem 1em;
+  pointer-events: none;
+}
+.via-key:focus-visible {
+  opacity: 1;
+}
+
+.walk-measure {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  top: 0;
+  left: 0;
+  height: var(--walk-length);
+  width: 0;
+  overflow: clip;
+}
+.walk-measure span {
+  display: block;
+  height: var(--print-step);
+}
+.observatory:not(.walking) .walk-measure {
+  display: none;
+}
+.high-country::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #050608d1 0%, #050608bd 24%, #05060861 38%, transparent 53%),
+    radial-gradient(ellipse at 67% 49%, transparent 32%, #0002 77%);
+  opacity: var(--field, 0);
+  transition: opacity 0.54s;
+}
+.under-the-dome {
+  position: relative;
+  height: var(--screen-height);
+  width: 100%;
+  padding: clamp(17px, 3.46svh, 59px) max(6.54vw, (100vw - 1690px)/2) clamp(12px, 1.83svh, 33px)
+    max(8.47vw, (100vw - 1600px)/2);
+  display: grid;
+  grid-template-columns: minmax(0, 0.574fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) 46px;
+  gap: clamp(10px, 1.8svh, 22px) 5.66vw;
+  align-items: center;
+  pointer-events: none;
+  isolation: isolate;
+  --ink: var(--light-ink);
+  --note: #c8c8c9;
+  --field-note: #aeb3be;
+  --type-small: clamp(0.805rem, 0.962vw, 1.038rem);
+  --type-tiny: clamp(0.733rem, 0.834vw, 0.963rem);
+  color: var(--light-ink);
+}
+.walking .under-the-dome {
+  position: absolute;
+  inset: 0;
+}
+.under-the-dome :is(button, a) {
+  pointer-events: auto;
+}
+.under-the-dome[inert] * {
+  pointer-events: none !important;
+}
+.observing,
+.eye-hint,
+.sky-exits {
+  opacity: var(--field, 1);
+  transition:
+    opacity 0.35s ease,
+    filter 0.4s;
+}
+.leaning :is(.observing, .eye-hint, .sky-exits):not(:focus-within) {
+  filter: brightness(0.54);
+}
+.observing {
+  align-self: center;
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  max-width: 31rem;
+}
+.night-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.85em;
+  margin: 0;
+}
+.night-title h3 {
+  margin: 0;
+  white-space: nowrap;
+  font: 403 clamp(2.5rem, 3.84vw, 4.19rem) / 1.16 var(--serif);
+  letter-spacing: 0.035em;
+}
+.night-title h3:lang(en) {
+  font-weight: 370;
+  font-size: clamp(2.2rem, 3.57vw, 4.15rem);
+  letter-spacing: -0.032em;
+}
+.under-the-dome .link {
+  gap: 0.64em;
+  font: 417 var(--type-small) / 1.4 var(--sans);
+  letter-spacing: 0.023em;
+  color: var(--note);
+}
+.under-the-dome a:hover,
+.under-the-dome button:hover,
+.sky-quote:hover .link {
+  color: var(--inkblue);
+}
+.under-the-dome :is(a, button):focus-visible {
+  outline: 1px solid var(--inkblue);
+}
+.all-night {
+  white-space: nowrap;
+}
+.sky-quote {
+  display: block;
+  margin-top: clamp(1.55rem, 5.4svh, 4.69rem);
+  color: #e3e2df;
+}
+.sky-quote blockquote {
+  font: 394 clamp(0.975rem, 1.17vw, 1.3rem) / 1.997 var(--serif);
+  letter-spacing: 0.022em;
+  text-wrap: pretty;
+  margin: 0;
+}
+.sky-quote blockquote span {
+  display: block;
+}
+.sky-quote blockquote:lang(en) {
+  font-size: clamp(1.06rem, 1.375vw, 1.525rem);
+  letter-spacing: 0.002em;
+  line-height: 1.56;
+  max-width: 26em;
+}
+.sky-quote blockquote:lang(en) span {
+  display: inline;
+}
+.sky-quote .link {
+  font-size: var(--type-tiny);
+  color: var(--field-note);
+  margin-top: 0.51em;
+}
+.sky-quote:hover .mark {
+  transform: translate(0.12em, -0.12em);
+}
+.star-register {
+  margin-top: clamp(2rem, 7.49svh, 6.06rem);
+  border-top: 1px solid #ede9df35;
+  padding-top: clamp(1.3rem, 3.76svh, 3.5rem);
+}
+.observation-label,
+.negative-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+.finder-name {
+  display: flex;
+  gap: 0.74em;
+  align-items: baseline;
+  font: 424 clamp(1.19rem, 1.56vw, 1.79rem) / 1.44 var(--serif);
+  letter-spacing: 0.038em;
+  color: #f4f1eb;
+}
+.finder-name:lang(en) {
+  font-size: clamp(1.19rem, 1.76vw, 2.014rem);
+  letter-spacing: -0.017em;
+  line-height: 1.28;
+}
+.finder-name i {
+  flex-shrink: 0;
+  font:
+    italic 376 1.083em/1.22 News,
+    Georgia,
+    serif;
+  letter-spacing: 0.012em;
+  color: #d4c5b1;
+}
+.star-register p,
+.star-register .read-print {
+  margin: 0.22em 0 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  color: var(--field-note);
+  font: 416 var(--type-tiny) / 1.32 var(--sans);
+}
+.star-register p span {
+  margin-inline: 0.78em;
+}
+.star-register p a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+}
+.night-choices {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  height: clamp(46px, 5.3svh, 65px);
+  margin-top: clamp(0.65rem, 2.1svh, 1.69rem);
+}
+.under-the-dome .brief-cue {
+  display: none;
+}
+.night-choices .open-exposures {
+  align-self: center;
+  justify-self: start;
+  color: var(--light-ink);
+}
+.open-exposures:hover .mark-down {
+  transform: translateY(0.23em);
+}
+.star-dial {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: -0.58rem;
+  width: min(100% + 1.16rem, 17rem);
+}
+.star-dial button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: #e2dfd7;
+}
+.star-dial .mark {
+  width: 25px;
+  height: 25px;
+  stroke-width: 1.2;
+  transition: transform 0.32s var(--curve);
+}
+.star-dial [data-prev]:hover .mark {
+  transform: translateX(-0.16em);
+}
+.star-dial [data-next]:hover .mark {
+  transform: translateX(0.16em);
+}
+.exposure-count {
+  display: flex;
+  gap: 0.78em;
+  align-items: baseline;
+  color: #b8b6b1;
+  font:
+    375 1.125rem/1 News,
+    Georgia,
+    serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.exposure-count b {
+  font-weight: 495;
+  color: #f2eee4;
+}
+.exposure-count span {
+  font-size: 0.92em;
+  opacity: 0.66;
+}
+.sky-exits {
+  display: flex;
+  grid-row: 2;
+  grid-column: 1;
+  align-items: center;
+  gap: clamp(0.67rem, 1.68vw, 1.7rem);
+}
+.sky-exits .link {
+  font-size: var(--type-tiny);
+  color: var(--field-note);
+  min-height: 44px;
+}
+.eye-hint {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: center;
+  color: var(--field-note);
+  text-align: center;
+  font: 401 var(--type-tiny) / 1.52 var(--sans);
+  letter-spacing: 0.01em;
+}
+.in-album .eye-hint,
+.observatory:not(.walking) .eye-hint {
+  opacity: 0;
+  visibility: hidden;
+}
+.touch-hint {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .touch-hint {
+    display: inline;
+  }
+  .fine-hint {
+    display: none;
+  }
+}
+.eyepiece {
+  grid-row: 1;
+  grid-column: 2;
+  position: relative;
+  border-radius: 50%;
+  height: 100%;
+  min-height: 0;
+  width: auto;
+  max-height: min(51.3vw, 1120px);
+  aspect-ratio: 1;
+  justify-self: center;
+  align-self: center;
+  flex-shrink: 0;
+}
+.still-field,
+.eye-motion,
+.star-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.still-field {
+  background: url(../art/light/pupil.webp) center / contain no-repeat;
+}
+.walking .still-field,
+.in-album .still-field {
+  background-image: none;
+}
+.eye-motion {
+  cursor: grab;
+}
+.observatory:not(.walking) .eye-motion {
+  display: none;
+}
+.eye-motion:focus-visible,
+.star-image:focus-visible {
+  outline-offset: 5px;
+}
+.eye-down,
+.eye-down .high-country,
+.eye-down .eye-motion {
+  cursor: grabbing !important;
+}
+.star-image {
+  display: block;
+  isolation: isolate;
+  overflow: clip;
+  cursor: zoom-in;
+  touch-action: pan-y pinch-zoom;
+}
+.walking .star-image {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.star-image img {
+  /* The button must own the complete gesture even if decoding a plate
+     replaces this image between pointerdown and pointerup. */
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.on-air.walking:not(.missing-print) .star-image img {
+  opacity: 0;
+}
+.star-image:hover + .mark {
+  transform: scale(1.12);
+}
+
+@media (min-aspect-ratio: 1/1) and (max-height: 730px) {
+  .observatory[id] {
+    --walk-length: clamp(1060px, 258svh, 1830px);
+  }
+  .under-the-dome {
+    padding: 3.96svh 6.15vw 1.9svh 7.55vw;
+    gap: 1.3svh 5vw;
+  }
+  .night-title h3 {
+    font-size: clamp(2rem, 3.84vw, 3.03rem);
+  }
+  .night-title h3:lang(en) {
+    font-size: clamp(1.97rem, 3.54vw, 2.91rem);
+  }
+  .sky-quote {
+    margin-top: 3.76svh;
+  }
+  .sky-quote blockquote {
+    font-size: 0.94rem;
+    line-height: 1.81;
+  }
+  .sky-quote blockquote:lang(en) {
+    font-size: 1.021rem;
+    line-height: 1.49;
+  }
+  .star-register {
+    margin-top: 4.49svh;
+    padding-top: 3.17svh;
+  }
+  .night-choices {
+    margin-top: 0.64rem;
+  }
+  .finder-name {
+    font-size: 1.146rem;
+  }
+  .finder-name:lang(en) {
+    font-size: 1.238rem;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 600px), (min-aspect-ratio: 1/1) and (max-width: 960px) {
+  .under-the-dome {
+    --type-small: 0.803rem;
+    --type-tiny: 0.747rem;
+  }
+  .sky-quote {
+    margin-top: 0.844rem;
+  }
+  .sky-quote blockquote span:first-child {
+    display: none;
+  }
+  .star-register {
+    margin-top: 0.783rem;
+    padding-top: 1.19rem;
+  }
+  .night-title {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .night-choices {
+    margin-top: 0.35rem;
+  }
+  .night-title h3,
+  .night-title h3:lang(en) {
+    font-size: clamp(1.67rem, 3.72vw, 2.14rem);
+  }
+}
+@media (max-height: 488px) and (min-aspect-ratio: 1/1) {
+  .observatory[id] {
+    --side: 4.9vw;
+  }
+  .under-the-dome {
+    padding: 2.53svh 4.1vw 2svh 5vw;
+    gap: 0 4vw;
+    grid-template-columns: minmax(0, 0.716fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 39px;
+  }
+  .under-the-dome .link {
+    min-height: 37px;
+  }
+  .sky-quote {
+    display: none;
+  }
+  .night-title h3,
+  .night-title h3:lang(en) {
+    font-size: 1.598rem;
+  }
+  .star-register {
+    margin-top: 0.596rem;
+    padding-top: 0.824rem;
+  }
+  .finder-name,
+  .finder-name:lang(en) {
+    font-size: 1rem;
+  }
+  .night-choices {
+    margin-top: 0;
+    height: 40px;
+  }
+  .star-dial {
+    width: min(100% + 0.9rem, 13.43rem);
+    margin-inline: -0.45rem;
+  }
+  .star-dial .mark {
+    width: 21px;
+    height: 21px;
+  }
+  .eye-hint {
+    font-size: 0.727rem;
+    line-height: 1.42;
+  }
+  .sky-exits .link {
+    font-size: 0.734rem;
+  }
+  .star-register :is(p, .read-print) {
+    min-height: 35px;
+  }
+  .shore-note {
+    left: 6vw;
+    bottom: 5%;
+  }
+  .chapter .shore-note h2,
+  .chapter .shore-note h2:lang(en) {
+    font-size: 1.93rem;
+  }
+  .shore-note p {
+    margin-top: 0.18rem;
+    gap: 0.2rem 0.8rem;
+  }
+  .night-ways {
+    margin-top: 0;
+  }
+}
+@media (max-width: 670px) and (min-aspect-ratio: 1/1) {
+  .under-the-dome {
+    --type-tiny: 0.702rem;
+    --type-small: 0.76rem;
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
+  }
+  .night-title h3,
+  .night-title h3:lang(en) {
+    font-size: 1.32rem;
+  }
+  .sky-exits {
+    gap: 0.65em;
+  }
+  .sky-exits .link {
+    white-space: nowrap;
+  }
+  .eye-hint {
+    font-size: 0.715rem;
+  }
+  .star-register p span {
+    margin-inline: 0.39em;
+  }
+  .under-the-dome .link {
+    gap: 0.38em;
+  }
+  .eyepiece {
+    max-height: 45vw;
+  }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 800px) and (min-height: 489px) {
+  .observatory[id] {
+    --walk-length: clamp(1250px, 237svh, 2400px);
+    --print-step: clamp(284px, 54svh, 536px);
+    --side: clamp(17px, 6.15vw, 60px);
+  }
+  .shore-note {
+    left: var(--side);
+    right: var(--side);
+    bottom: max(4%, 1.78rem);
+  }
+  .chapter .shore-note h2 {
+    font-size: clamp(2.221rem, 8.3vw, 3.2rem);
+  }
+  .chapter .shore-note h2:lang(en) {
+    font-size: clamp(2.32rem, 8.59vw, 3.34rem);
+  }
+  .shore-note p {
+    font-size: 0.816rem;
+    margin-top: 0.56rem;
+  }
+  .night-ways {
+    margin-top: 0.51rem;
+  }
+  .night-ways .link {
+    font-size: 0.833rem;
+  }
+  .high-country::after {
+    background: linear-gradient(0deg, #040506cf, transparent 29%, transparent 81%, #0006);
+  }
+  .under-the-dome {
+    padding: clamp(14px, 3.38svh, 47px) 0 clamp(13px, 2.96svh, 41px);
+    grid-template-columns: var(--side) minmax(0, 1fr) auto var(--side);
+    grid-template-rows: auto minmax(0, 1fr) minmax(26px, auto) auto 45px;
+    grid-template-areas:
+      '. name name .'
+      'glass glass glass glass'
+      '. help help .'
+      '. info info .'
+      '. exit actions .';
+    gap: clamp(9px, 1.735svh, 20px) 0;
+    --type-tiny: clamp(0.755rem, 1.91vw, 0.938rem);
+    --type-small: clamp(0.811rem, 2vw, 1.033rem);
+  }
+  .observing {
+    display: contents;
+  }
+  .observing > * {
+    opacity: var(--field, 1);
+    transition: opacity 0.32s;
+  }
+  .night-title {
+    grid-area: name;
+  }
+  .night-title h3,
+  .night-title h3:lang(en) {
+    font-size: clamp(1.835rem, 6.51vw, 2.94rem);
+  }
+  .sky-quote {
+    display: none;
+  }
+  .eyepiece {
+    grid-area: glass;
+    max-height: 92.55vw;
+  }
+  .eye-hint {
+    grid-area: help;
+    font-size: var(--type-tiny);
+    line-height: 1.43;
+  }
+  .star-register {
+    grid-area: info;
+    margin: 0;
+    padding: clamp(11px, 2.27svh, 22px) 0 0;
+    min-height: max(5.31rem, calc(2.27svh + 4.27em));
+  }
+  .observation-label,
+  .negative-label {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    flex-direction: row;
+    gap: 0.08rem 1.12rem;
+  }
+  .finder-name,
+  .finder-name:lang(en) {
+    font-size: clamp(1.04rem, 2.88vw, 1.526rem);
+  }
+  .finder-name i {
+    font-size: 1.07em;
+  }
+  .star-register p,
+  .star-register .read-print {
+    margin: 0;
+    min-height: 34px;
+  }
+  .star-register p a {
+    min-height: 34px;
+  }
+  .night-choices {
+    grid-area: actions;
+    align-self: center;
+    justify-self: end;
+    margin: 0;
+    height: auto;
+  }
+  .open-exposures {
+    justify-self: end;
+  }
+  .star-dial {
+    margin: 0 -0.41rem 0 0;
+    width: clamp(9.47rem, 32vw, 13.73rem);
+  }
+  .star-dial .mark {
+    width: 21px;
+    height: 21px;
+  }
+  .star-dial .icon-key {
+    min-width: 38px;
+  }
+  .exposure-count {
+    font-size: 1rem;
+    gap: 0.45em;
+  }
+  .sky-exits {
+    grid-area: exit;
+    gap: 0;
+  }
+  .sky-exits .link {
+    gap: 0.45em;
+    white-space: normal;
+    text-align: left;
+  }
+  .in-album .back-to-water {
+    display: none;
+  }
+  .in-album .back-to-sky {
+    display: flex;
+  }
+  .night-title .all-night {
+    min-height: 39px;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 666px),
+  (max-width: 800px) and (min-height: 489px) and (max-height: 620px) {
+  .under-the-dome {
+    padding-block: 1.32svh;
+    row-gap: 1.22svh;
+  }
+  .night-title h3,
+  .night-title h3:lang(en) {
+    font-size: 1.56rem;
+  }
+  .star-register {
+    padding-top: 0.63rem;
+    min-height: 4.01rem;
+  }
+  .sky-exits .link,
+  .under-the-dome .link {
+    font-size: 0.766rem;
+  }
+  .finder-name,
+  .finder-name:lang(en) {
+    font-size: 0.984rem;
+  }
+  .star-register p,
+  .star-register .read-print,
+  .star-register p a {
+    min-height: 28px;
+  }
+}
+@media (max-width: 356px) {
+  .observatory[id] {
+    --side: 5vw;
+  }
+  .shore-note p {
+    font-size: 0.754rem;
+    gap: 0.2em 0.82em;
+  }
+  .night-ways {
+    gap: 0 1.14em;
+  }
+  .night-ways .link {
+    font-size: 0.795rem;
+  }
+  .under-the-dome {
+    --type-tiny: 0.715rem;
+    --type-small: 0.746rem;
+  }
+  .under-the-dome .link {
+    font-size: 0.732rem;
+    letter-spacing: 0;
+  }
+  .under-the-dome .open-exposures {
+    gap: 0.36em;
+  }
+  .sky-exits .back-to-water .mark {
+    display: none;
+  }
+  .finder-name,
+  .finder-name:lang(en) {
+    font-size: 0.926rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .observatory * {
+    transition: none !important;
+  }
+}
+
+/* As the last plate yields to the return address, keep its edge whole. */
+.walking .under-the-dome {
+  --finish-space: 0px;
+  inset: var(--finish-space, 0px) 0 auto;
+  height: calc(var(--screen-height) - var(--finish-space, 0px));
+}
+.observatory:not(.walking) .under-the-dome {
+  container: field / size;
+  height: calc(var(--screen-height) - var(--foot-height));
+}
+
+@media (max-aspect-ratio: 1), (max-width: 800px) and (min-height: 489px) {
+  /* The instructions for moving one's eye have already left the plate.
+     The last photograph can borrow their space as the address arrives. */
+  .walking.in-album .under-the-dome,
+  .observatory:not(.walking) .under-the-dome {
+    --claim: var(--finish-space, var(--foot-height));
+    --above: clamp(14px, 3.38svh, 47px);
+    --below: clamp(13px, 2.96svh, 41px);
+    --space: clamp(9px, 1.735svh, 20px);
+    --caption: max(5.31rem, calc(2.27svh + 4.27em));
+    padding-block: max(7px, var(--above) - 0.15 * var(--claim)) max(5px, var(--below) - 0.15 * var(--claim));
+    grid-template-rows: auto minmax(0, 1fr) max(0px, 26px - 0.32 * var(--claim)) auto 45px;
+    row-gap: max(6px, var(--space) - 0.058 * var(--claim));
+  }
+  :is(.in-album, .observatory:not(.walking)) .under-the-dome .star-register {
+    min-height: max(41px, var(--caption) - 0.442 * var(--claim));
+  }
+  :is(.in-album, .observatory:not(.walking)) .under-the-dome .night-title .all-night {
+    min-height: max(33px, 39px - 0.072 * var(--claim));
+  }
+  .in-album .eye-hint {
+    overflow: clip;
+    min-height: 0;
+  }
+}
+@media (max-aspect-ratio: 1) and (max-height: 666px),
+  (max-width: 800px) and (min-height: 489px) and (max-height: 620px) {
+  .walking.in-album .under-the-dome,
+  .observatory:not(.walking) .under-the-dome {
+    --above: 1.32svh;
+    --below: 1.32svh;
+    --space: 1.22svh;
+    --caption: 4.01rem;
+  }
+}
+@media (min-aspect-ratio: 1) and (max-height: 374px) {
+  .under-the-dome .star-register {
+    margin-top: 0.321rem;
+    padding-top: 0.486rem;
+  }
+  .star-register :is(p, .read-print) {
+    min-height: 30px;
+  }
+  .star-dial button.icon-key {
+    height: 41px;
+    min-height: 41px;
+  }
+}
+
+/* Let the observations take precedence over the quotation as the
+   reader increases text size. The whole passage is in the journal. */
+@media (min-aspect-ratio: 1) and (min-width: 801px), (min-aspect-ratio: 1) and (max-height: 488px) {
+  @container field (height < 37rem) and (width < 65rem) {
+    .sky-quote blockquote span:first-child {
+      display: none;
+    }
+    .sky-quote,
+    .star-register {
+      margin-top: 0.86rem;
+    }
+    .star-register {
+      padding-top: 0.76rem;
+    }
+  }
+  @container field ((height < 26rem) and (width < 65rem)) or (height < 22rem) {
+    .sky-quote {
+      display: none;
+    }
+    .star-register {
+      margin-top: 0.52rem;
+      padding-top: 0.52rem;
+    }
+    .night-choices {
+      margin-top: 0.34rem;
+    }
+  }
+  @container field (width < 48rem) {
+    .night-title {
+      flex-wrap: wrap;
+      row-gap: 0;
+    }
+    .sky-exits .link {
+      white-space: normal;
+    }
+  }
+}
+@container field (width < 22.3rem) {
+  .open-exposures .full-cue {
+    display: none;
+  }
+  .open-exposures .brief-cue {
+    display: inline;
+  }
+  .under-the-dome .open-exposures {
+    gap: 0.4em;
+  }
+  .under-the-dome .star-dial {
+    width: max-content;
+    min-width: clamp(130px, 44vw, 9.47rem);
+  }
+  .star-dial .icon-key {
+    min-width: 40px;
+    width: 40px;
+  }
+  .star-dial .exposure-count {
+    gap: 0.21em;
+  }
+}
+@container field (width < 16.7rem) {
+  .night-title {
+    gap: 0.23rem;
+  }
+  .night-title h3,
+  .night-title h3:lang(en) {
+    font-size: 1.31rem;
+  }
+  .under-the-dome .all-night {
+    gap: 0.3em;
+  }
+  .all-night .mark {
+    width: 1em;
+    height: 1em;
+  }
+  .sky-exits .link .mark {
+    display: none;
+  }
+  .under-the-dome .link {
+    letter-spacing: 0;
+  }
+  .star-register p span {
+    margin-inline: 0.35em;
+  }
+}
+
+@media (min-aspect-ratio: 1) and (max-height: 488px) {
+  /* The left page has room for two lines of controls even in
+     landscape at enlarged text settings. Keep them on separate axes. */
+  @container field (height < 13.65rem) {
+    .observing {
+      display: contents;
+    }
+    .observing > * {
+      opacity: var(--field, 1);
+    }
+    .night-title,
+    .star-register {
+      grid-row: 1;
+      grid-column: 1;
+    }
+    .night-title {
+      align-self: start;
+      align-items: center;
+      gap: 0.24rem;
+      flex-wrap: nowrap;
+    }
+    .night-title h3,
+    .night-title h3:lang(en) {
+      font-size: 1.18rem;
+    }
+    .all-night .mark {
+      width: 1em;
+      height: 1em;
+    }
+    .under-the-dome .all-night {
+      gap: 0.23em;
+    }
+    .star-register {
+      align-self: end;
+      margin: 0;
+      padding: 0.26rem 0 0.22rem;
+    }
+    .star-register p span {
+      margin-inline: 0.36em;
+    }
+    .finder-name,
+    .finder-name:lang(en) {
+      font-size: 0.915rem;
+      line-height: 1.2;
+    }
+    .night-choices {
+      grid-column: 1;
+      grid-row: 2;
+      margin: 0;
+      justify-self: end;
+    }
+    .sky-exits {
+      justify-self: start;
+      align-self: center;
+    }
+    .under-the-dome .link {
+      gap: 0.24em;
+    }
+    .under-the-dome .full-cue {
+      display: none;
+    }
+    .under-the-dome .brief-cue {
+      display: inline;
+    }
+    .in-album .back-to-water {
+      display: none;
+    }
+    .under-the-dome .star-dial {
+      margin: 0;
+      width: max-content;
+      min-width: clamp(118px, 21vw, 10rem);
+    }
+    .star-dial .icon-key {
+      min-width: 34px;
+      width: 34px;
+    }
+    .exposure-count {
+      gap: 0.29em;
+      font-size: 0.92rem;
+    }
+    .eye-hint {
+      line-height: 1.21;
+    }
+  }
+  @container field (height < 10rem) or (width < 23rem) {
+    .night-title h3,
+    .night-title h3:lang(en) {
+      font-size: 1rem;
+    }
+    .night-title .all-night .mark {
+      display: none;
+    }
+    .star-register {
+      padding: 0.13rem 0;
+      border: 0;
+    }
+    .star-register p,
+    .star-register p a {
+      min-height: 25px;
+    }
+    .finder-name,
+    .finder-name:lang(en) {
+      font-size: 0.85rem;
+      gap: 0.46em;
+    }
+    .star-register p {
+      font-size: 0.678rem;
+    }
+  }
+}
+
+@container field (width < 13rem) {
+  .under-the-dome .all-night .mark {
+    display: none;
+  }
+  .under-the-dome .night-title h3 {
+    font-size: 1.126rem;
+  }
+  .under-the-dome .star-dial {
+    margin-right: 0;
+    min-width: 0;
+  }
+  .under-the-dome .star-dial .icon-key {
+    width: 36px;
+    min-width: 36px;
+  }
+  .under-the-dome .exposure-count {
+    font-size: 0.87rem;
+  }
+  .under-the-dome .link.back-to-sky .full-cue,
+  .under-the-dome .link.back-to-water .full-cue {
+    display: none;
+  }
+  .under-the-dome .link.back-to-sky .brief-cue,
+  .under-the-dome .link.back-to-water .brief-cue {
+    display: inline;
+  }
+  .star-register p {
+    flex-wrap: wrap;
+    margin: 0;
+  }
+  .star-register p span {
+    margin-inline: 0.18em;
+  }
+  .finder-name,
+  .finder-name:lang(en) {
+    gap: 0.42em;
+    line-height: 1.21;
+  }
+  .observation-label,
+  .negative-label {
+    column-gap: 0.41rem;
+  }
+}

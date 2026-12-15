@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="190" height="104" viewBox="0 0 190 104"
+     role="img" aria-labelledby="title desc">
+  <title id="title">内江 · 还乡手记</title>
+  <desc id="desc">蓝灰色线条勾出坡顶的小屋、下行的梯坎和远处的两栋楼。晾衣绳上的小方巾和半坡路灯的灯头随风轻晃。</desc>
+  <view id="still" viewBox="0 0 190 104"/>
+  <style>
+    .outline { stroke-width: 1.6; opacity: .84; }
+    .detail { stroke-width: .85; opacity: .65; }
+    .faint { stroke-width: .67; opacity: .43; }
+    @media (prefers-reduced-motion: no-preference) {
+      .towel { transform-origin: 74px 29.8px; animation: breeze 8s ease-in-out infinite; }
+      .pendant { transform-origin: 108.4px 47.8px; animation: swing 8s ease-in-out infinite; }
+    }
+    @keyframes breeze {
+      0%, 100% { transform: skewX(-3deg) scaleY(1); }
+      32% { transform: skewX(8deg) scaleY(.95); }
+      55% { transform: skewX(4deg) scaleY(.98); }
+      78% { transform: skewX(-6deg) scaleY(1); }
+    }
+    @keyframes swing {
+      0%, 100% { transform: rotate(2deg); }
+      38% { transform: rotate(-6deg); }
+      75% { transform: rotate(4deg); }
+    }
+    #still:target ~ g * { animation: none; }
+  </style>
+
+  <g fill="none" stroke="#33455e" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Two drooping spans, with a break where the roof crosses the washing line. -->
+    <g stroke-width="1.13" opacity=".50">
+      <path d="M2.2 12.3 Q45 24.2 87 22.5 T186 12.4"/>
+      <path d="M2.5 23.1 L8.7 24.6 M37 28 Q58 30.7 79 30.2 Q132 30.8 187.2 19.4"/>
+      <path d="M119.7 4.6 Q145 15.6 188 32.7" opacity=".64"/>
+    </g>
+    <g class="towel" stroke-width=".86" opacity=".73">
+      <path d="M71.7 30.2 L71.1 38.4 Q73.2 38 75.2 38.9 T80.8 38.7 L81.4 30.3"/>
+      <path d="M74.1 32.1 L73.8 35.4 M73.3 37 Q76.8 38.1 79 37.5" stroke-width=".6" opacity=".64"/>
+    </g>
+    <path class="detail" d="m72.7 29.2 .2 1.9 m7.3-1.7 .1 1.8"/>
+
+    <!-- The little house, seen side-on. The broken second eave suggests the thickness of the tiles. -->
+    <path class="outline" d="M2.2 29.5 Q12.3 22.3 21.8 15.1 L42.5 29.3
+                              M7 29.1 L7.4 45.8 M37 29 L37.2 45.6"/>
+    <path class="detail" d="M4.3 30.4 L21.9 18.5 L32.1 25.5 M35.4 27.4 L40.3 30.7
+                             M7.5 29.6 Q20.4 29.2 36.8 29.5"/>
+    <path class="faint" d="m17.8 21.7 1.2 .9 m4.3-3.1-.7 1.1 m3.7 1.3-.9 1.2 m4.1.9-.9 1.3"/>
+    <path stroke-width="1.05" opacity=".8" d="M11.2 45.8 L11.2 34.8 L18.7 34.6 L18.9 45.7
+                                               M24.5 33.7 L32.9 33.6 L33 39.9 L24.6 40Z"/>
+    <path class="detail" d="M28.6 34v5.6 M25 36.7l7.6-.1 M24 41.1l9.6-.1"/>
+    <path class="faint" d="M14 36.7v5.6 m2.7-1.8 .5-.1 M33.5 43.4h2.2"/>
+
+    <!-- The original stair profile is a single descending pencil stroke. -->
+    <path class="outline" d="M2.4 46.5 Q17 46.1 33.6 46.4 L44.7 46.3 L44.9 52.1
+                             L56.4 52 L56.6 58.1 L68.3 58 L68.1 64 L80.3 64.2 L80.5 70
+                             L92.4 69.9 L92.3 76.2 L104.2 76.4 L104.4 82.1 L116.2 82
+                             L116.5 88.4 L128.1 88.1 L128.3 94.3 Q153 94 187.9 94.2"/>
+    <path class="faint" d="M5.6 48.3l8.7-.1 M35 48.2h5.3 M47.3 54l4.4-.1 M70.8 65.9h5.7
+                           M95.3 78h5.2 M120 90.2l4.1-.2 M147 96l11.1-.2"/>
+    <path class="detail" d="m39 46.5-1.1 1.5 .6 .9 m47 21.2-1.7 1.4 .5 1 m38.7 15.8-1 .9"/>
+
+    <!-- A bent lamp arm, a small enamel shade and the bulb beneath it. -->
+    <path stroke-width="1.4" opacity=".76" d="M99.9 75.8 Q99.5 61.5 99.6 44.2 Q106 44.9 108.4 47.8"/>
+    <path class="faint" d="m98.2 73.9 3.1-.1"/>
+    <g class="pendant" stroke-width="1" opacity=".77">
+      <path d="m108.4 47.8 .3 2.2 M105.9 52.3 Q106.6 50.2 108.8 50.1 Q111 50.1 112 52.3Z"/>
+      <path d="M107.6 53.1q.1 1.9 1.6 1.8 1.3-.2 1.3-1.9" stroke-width=".85"/>
+    </g>
+
+    <!-- Two distant buildings, with just a few windows picked out. -->
+    <g opacity=".48">
+      <path stroke-width="1.18" d="M138 93.5 L138.2 64.2 L151.7 63.9 L152 93.7
+                                  M158.2 93.8 L158 72.2 L171.4 72 L171.7 93.6"/>
+      <path stroke-width=".75" d="m141.5 63.8 .1-2.5 5-.2 .1 2.5 M140.7 69.3l2.2-.1 m3.1 0h2
+                                 m-7.1 5.7 2.2-.1 m17.7 2.4 2.1-.1 m3.2 0h1.9"/>
+    </g>
+  </g>
+</svg>

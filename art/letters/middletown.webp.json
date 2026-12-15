@@ -1,0 +1,13 @@
+{
+  "prompt": "A November meteor over a red-lit observatory at Wesleyan. Original linework and relief printing for Harry Yu’s journals, drawn procedurally by tools/printmarks.cjs. No photographic input.",
+  "createdAt": "2026-12-13T14:20:09.645Z",
+  "id": "middletown",
+  "number": "20",
+  "top": "WESLEYAN",
+  "bottom": "MIDDLETOWN",
+  "scale": 2.4,
+  "quality": 0.842,
+  "grain": 0.98,
+  "coarseness": 1,
+  "seed": 16207
+}

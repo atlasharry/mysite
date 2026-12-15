@@ -1,0 +1,639 @@
+/* The World I See. The lit room, floor and bench have the same optical
+   centre. See room.py for the overscan and the two camera passes. */
+section.chapter.album {
+  scroll-margin-top: var(--bar);
+  background: #090d11;
+  color: #f5efe5;
+  --inkblue: #d4e2ff;
+}
+.daybook {
+  --type-light: #f3ede1;
+  --metal: #d9c8aa;
+  --low-light: #0a0c0e;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  container-type: inline-size;
+  width: 100%;
+  min-height: min(61vw, calc(100svh - var(--bar)));
+  overflow: clip;
+  background: var(--low-light);
+  color: var(--type-light);
+}
+.museum {
+  --eye: clamp(86cqw, calc((100svh - var(--bar)) / var(--ratio)), 100cqw);
+  position: relative;
+  width: var(--eye);
+  aspect-ratio: 1 / var(--ratio);
+  container-type: inline-size;
+  grid-area: 1/1;
+  isolation: isolate;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.gallery-wall,
+.gallery-floor,
+.gallery-seat {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+}
+.gallery-wall {
+  background: radial-gradient(ellipse at 53% 36%, #292929, #07090a);
+  isolation: isolate;
+}
+.room-art {
+  position: absolute;
+  inset: -12.5%;
+  background: var(--architecture) center center/100% 100% no-repeat;
+  pointer-events: none;
+  z-index: -1;
+}
+.gallery-floor,
+.gallery-seat {
+  pointer-events: none;
+}
+.gallery-floor .room-art {
+  clip-path: inset(var(--ground) 0 0);
+}
+.gallery-seat > div {
+  position: absolute;
+  inset: 68.75% 0 auto;
+  height: 37.5%;
+  background: var(--bench) center center/100% 100% no-repeat;
+}
+.title-plaque,
+.plate {
+  position: absolute;
+  left: calc(var(--centre) * 0.1cqw);
+  top: calc(var(--axis) * 0.1cqw);
+  width: calc(var(--sight) * 0.1cqw);
+  transform: translate(-50%, -50%);
+}
+.title-plaque {
+  height: calc(var(--high) * 0.1cqw);
+  padding: 1cqw 1.75cqw 0.3cqw 1.89cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  line-height: 1.35;
+  color: var(--type-light);
+  text-shadow: 0.3px 0.8px 1.6px #0c0906bf;
+}
+.title-plaque:focus-within {
+  z-index: 3;
+}
+.chapter .title-plaque h2 {
+  font: 438 2.86cqw/1.32 var(--serif);
+  letter-spacing: 0.021em;
+  white-space: nowrap;
+}
+.chapter .title-plaque h2:lang(en) {
+  font: 398 3.72cqw/1.012 var(--serif);
+  letter-spacing: -0.018em;
+  white-space: normal;
+  text-wrap: balance;
+}
+.title-plaque i {
+  color: #e9dfcf;
+  font: italic 349 1.96cqw/1.22 var(--serif);
+  letter-spacing: -0.012em;
+  margin-top: 0.55cqw;
+}
+.title-plaque i:lang(zh) {
+  font: 395 1.69cqw/1.5 var(--serif);
+  letter-spacing: 0.108em;
+}
+.title-plaque .byline {
+  font: 440 max(0.804rem, 1.012cqw) / 1.38 var(--sans);
+  color: #e4ddcf;
+  letter-spacing: 0.038em;
+  margin-top: 1.54cqw;
+  font-variant-numeric: tabular-nums;
+}
+.open-foreword {
+  display: inline-flex;
+  gap: 1cqw;
+  align-items: center;
+  min-height: 44px;
+  line-height: 1.45;
+  margin-top: 1.54cqw;
+  color: #f6ecd7;
+  font-weight: 447;
+  font-size: max(0.887rem, 1.072cqw);
+  letter-spacing: 0.066em;
+  text-shadow: 0 1px 4px #100b06b3;
+  text-align: left;
+}
+.open-foreword::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+}
+.open-foreword:focus-visible {
+  outline: none;
+}
+.open-foreword:focus-visible::after {
+  outline: 1.6px solid #f2d590;
+  outline-offset: 1px;
+}
+.open-foreword .mark {
+  width: 1.17em;
+  height: 1.17em;
+  transition: transform 0.51s var(--curve);
+}
+.open-foreword:is(:hover, :focus-visible) .mark {
+  transform: rotate(90deg);
+}
+.plate {
+  width: calc(var(--sight) * 0.1cqw + 0.48px);
+  line-height: 0;
+  color: var(--type-light);
+}
+.plate a,
+.plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.plate figure {
+  margin: 0;
+}
+.plate img {
+  position: relative;
+  background: #24282b;
+}
+.plate a::before,
+.plate a::after {
+  position: absolute;
+  content: '';
+}
+.plate a::before {
+  inset: calc(var(--lip) * -0.1cqw);
+}
+.plate a::after {
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 1px 2px #03050642;
+  background:
+    linear-gradient(136deg, #fff3d82b, transparent 38%), linear-gradient(65deg, transparent 58%, #fff4d816);
+  opacity: 0.31;
+  transition: opacity 0.5s var(--curve);
+}
+.plate a:focus-visible {
+  outline: none;
+}
+.plate a:focus-visible::before {
+  outline: 2px solid #fff9ee;
+  outline-offset: 4px;
+}
+.plate.illuminated a::after {
+  opacity: 0.09;
+}
+.iris-shade {
+  --pool-w: 20cqw;
+  --pool-h: 24cqw;
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  top: 0;
+  width: 260%;
+  height: 260%;
+  transform: translate3d(var(--pool-x, 50cqw), var(--pool-y, 26cqw), 0) translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse calc(1.61 * var(--pool-w)) calc(1.55 * var(--pool-h)),
+    transparent 0% 48%,
+    #01040a24 70%,
+    #01040a55 100%
+  );
+  transition:
+    opacity 0.58s var(--curve),
+    transform 0.746s var(--curve);
+  opacity: 0;
+}
+.gallery-wall.observed .iris-shade {
+  opacity: 1;
+}
+.museum-caption,
+.daybook .to-desk {
+  position: absolute;
+  bottom: clamp(1rem, 1.84cqw, 3rem);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: #f9f5ec;
+  text-shadow: 0 1px 6px #0009;
+  letter-spacing: 0.032em;
+}
+.museum-caption {
+  left: var(--edge-x);
+  gap: 1.2rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+.museum-caption.there {
+  opacity: 1;
+}
+.museum-caption span {
+  font: 437 clamp(1.04rem, 1.39cqw, 1.67rem) / 1.36 var(--serif);
+}
+.museum-caption small {
+  font: 470 clamp(0.815rem, 0.986cqw, 1.18rem) / 1.47 var(--sans);
+  color: #eddfcb;
+}
+.museum-caption span:lang(en) {
+  font-size: clamp(1.23rem, 1.67cqw, 1.89rem);
+}
+.daybook .to-desk {
+  right: var(--edge-x);
+  font-size: clamp(0.94rem, 1.14cqw, 1.44rem);
+  gap: 0.71em;
+}
+.daybook .to-desk .mark {
+  transition: transform 0.48s var(--curve);
+}
+.daybook .to-desk:hover .mark {
+  transform: translateY(0.3em);
+}
+
+html:has(.foreword[open]),
+body:has(.foreword[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.foreword {
+  --inkblue: #f9e3af;
+  --board: min(86vw, 45rem);
+  position: fixed;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  background: #0203067d;
+  color-scheme: dark;
+  color: var(--type-light);
+  overflow: clip;
+}
+.foreword[open],
+.foreword.returning {
+  display: grid;
+  place-items: center;
+}
+.foreword.returning {
+  z-index: 9;
+  pointer-events: none;
+  animation: replace-label 0.247s ease-out both;
+}
+@keyframes replace-label {
+  0% {
+    background: #06080bce;
+    backdrop-filter: blur(5px);
+  }
+  85% {
+    opacity: 0.75;
+  }
+  100% {
+    background: transparent;
+    backdrop-filter: blur(0);
+    opacity: 0;
+  }
+}
+.foreword::backdrop {
+  background: #0b0d10ad;
+  backdrop-filter: blur(5px);
+}
+.museum-label {
+  --rim: clamp(1.625rem, 5vw, 4.26rem);
+  position: relative;
+  margin: auto;
+  width: var(--board);
+  max-height: calc(100dvh - 3.75rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: var(--rim) var(--rim) 0;
+  overflow: hidden;
+  box-shadow:
+    0 6px 6px -4px #010206b0,
+    0 36px 97px -49px #010203,
+    inset 0 0 0.18rem #d0b98638;
+  background:
+    radial-gradient(ellipse 72% 94% at 36% -13%, #564e44, transparent 82%),
+    linear-gradient(142deg, #202023, #121316 72%);
+  border: 1px solid #b9a37b3b;
+  scrollbar-color: #6d665d #17171a;
+}
+.museum-label:before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: url(../art/paper.svg);
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.museum-label [data-leave-foreword] {
+  color: var(--type-light);
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  background: transparent;
+  z-index: 2;
+  transition: background 0.22s;
+}
+.museum-label [data-leave-foreword]:hover {
+  background: #5f5749;
+}
+.museum-label h3 {
+  padding-right: 2rem;
+  font: 425 clamp(1.88rem, 3.21vw, 3.412rem) / 1.3 var(--serif);
+}
+.museum-label h3:lang(en) {
+  font-size: clamp(2.12rem, 4.07vw, 4.5rem);
+}
+.museum-label header span {
+  display: block;
+  font-size: clamp(0.834rem, 1.09vw, 1.02rem);
+  color: #dfcfb6;
+  letter-spacing: 0.046em;
+  margin-top: 0.8rem;
+}
+.statement {
+  z-index: 1;
+  overscroll-behavior: contain;
+  overflow: auto;
+  padding: 0 max(1.1rem, calc(var(--rim) * 0.84)) var(--rim) 0;
+  margin-right: calc(-1 * max(1.1rem, calc(var(--rim) * 0.84)));
+  scroll-padding: 0.8rem;
+  margin-top: clamp(1.7rem, 2.75vw, 3.02rem);
+  font: 418 clamp(1rem, 1.25vw, 1.22rem) / 1.982 var(--serif);
+  letter-spacing: 0.017em;
+  text-wrap: pretty;
+}
+.statement:lang(en) {
+  font: 375 clamp(1.16rem, 1.45vw, 1.52rem) / 1.586 var(--serif);
+  letter-spacing: 0;
+}
+.statement p + p {
+  margin-top: 1.07em;
+}
+
+@media (max-width: 1150px) {
+  .title-plaque .byline {
+    font-size: 0.78rem;
+  }
+  .open-foreword {
+    font-size: 0.85rem;
+    margin-top: 1.14cqw;
+  }
+  .museum-caption,
+  .daybook .to-desk {
+    bottom: 1cqw;
+  }
+}
+@media (max-width: 945px) and (min-aspect-ratio: 7/5) {
+  .museum {
+    --eye: 91cqw;
+  }
+  .title-plaque {
+    padding: 0.68cqw 1.05cqw 0;
+    align-items: center;
+    text-align: center;
+  }
+  .chapter .title-plaque h2:lang(en) {
+    font-size: 3.13cqw;
+  }
+  .title-plaque i:lang(zh) {
+    font-size: 1.84cqw;
+  }
+  .title-plaque .byline {
+    font-size: 0.738rem;
+    margin-top: 1.19cqw;
+    letter-spacing: 0;
+  }
+  .open-foreword {
+    margin-top: 0.65cqw;
+    font-size: 0.822rem;
+    min-height: 31px;
+  }
+  .daybook .to-desk,
+  .museum-caption {
+    bottom: 0.31cqw;
+  }
+  .museum-caption {
+    display: none;
+  }
+}
+@media (max-width: 686px),
+  (max-width: 945px) and (max-aspect-ratio: 7/5),
+  (max-width: 1110px) and (max-aspect-ratio: 6/5) {
+  .daybook {
+    min-height: min(113vw, calc(100svh - var(--bar)));
+  }
+
+  .museum {
+    --eye: clamp(86.5cqw, calc((100svh - var(--bar)) / var(--ratio)), 100cqw);
+  }
+  .title-plaque {
+    padding: 2.05cqw 1.8cqw 0 2.42cqw;
+  }
+  .chapter .title-plaque h2 {
+    font-size: 3.97cqw;
+  }
+  .chapter .title-plaque h2:lang(en) {
+    font-size: 4.47cqw;
+  }
+  .title-plaque i {
+    font-size: 2.77cqw;
+  }
+  .title-plaque i:lang(zh) {
+    font-size: 2.35cqw;
+  }
+  .title-plaque .byline {
+    font-size: max(0.788rem, 1.67cqw);
+    margin-top: 1.3cqw;
+  }
+  .open-foreword {
+    font-size: max(0.87rem, 1.82cqw);
+    margin-top: 1.46cqw;
+  }
+  .daybook .to-desk {
+    right: 5.4vw;
+    bottom: 2cqw;
+    font-size: max(0.89rem, 1.86cqw);
+  }
+  .museum-caption {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.27em;
+    max-width: 26cqw;
+    bottom: 3.76cqw;
+  }
+}
+@media (min-width: 521px) and (max-width: 686px),
+  (min-width: 687px) and (max-width: 720px) and (max-aspect-ratio: 7/5) {
+  .title-plaque {
+    padding: 1.16cqw 0.98cqw 0;
+    align-items: center;
+    text-align: center;
+  }
+  .chapter .title-plaque h2:lang(en) {
+    font-size: 3.9cqw;
+    white-space: nowrap;
+    line-height: 1.15;
+  }
+  .title-plaque .byline {
+    font-size: 0.742rem;
+    letter-spacing: 0.009em;
+  }
+  .open-foreword {
+    margin-top: 0.61cqw;
+    font-size: 0.84rem;
+    min-height: 32px;
+  }
+  .museum-caption {
+    display: none;
+  }
+}
+@media (max-width: 520px),
+  (max-width: 615px) and (max-aspect-ratio: 1/1),
+  (max-width: 710px) and (max-aspect-ratio: 4/5) {
+  .daybook {
+    min-height: min(178vw, calc(100svh - var(--bar)));
+  }
+
+  .museum {
+    --eye: 100cqw;
+  }
+  .title-plaque {
+    padding: 2.52cqw 0.9cqw 0;
+    align-items: center;
+    text-align: center;
+  }
+  .chapter .title-plaque h2 {
+    font-size: 6.15cqw;
+    letter-spacing: 0.027em;
+    font-weight: 475;
+  }
+  .chapter .title-plaque h2:lang(en) {
+    font-size: 6.29cqw;
+    letter-spacing: -0.037em;
+    line-height: 1.05;
+  }
+  .title-plaque i {
+    font-size: 4.11cqw;
+    margin-top: 1.73cqw;
+  }
+  .title-plaque i:lang(zh) {
+    font-size: 3.58cqw;
+    letter-spacing: 0.08em;
+    margin-top: 1cqw;
+  }
+  .title-plaque .byline {
+    font-size: max(0.741rem, 3.23cqw);
+    margin-top: 1.72cqw;
+    letter-spacing: 0.015em;
+  }
+  .open-foreword {
+    font-size: max(0.812rem, 3.55cqw);
+    margin: 1cqw 0 0;
+    gap: 1.5cqw;
+    min-height: max(34px, 8.7cqw);
+  }
+  .daybook .to-desk {
+    font-size: max(0.945rem, 3.62cqw);
+    right: 7.2cqw;
+    bottom: 1.75cqw;
+  }
+  .museum-caption {
+    inset: 0 0 auto;
+    padding: 1rem var(--edge-x);
+    background: linear-gradient(#050609e3, #050609cd 80%, transparent);
+    max-width: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 1em;
+  }
+  .foreword {
+    --board: calc(100vw - 2rem);
+  }
+  .museum-label {
+    --rim: 1.56rem;
+    padding-top: 2.35rem;
+  }
+  .museum-label [data-leave-foreword] {
+    top: 8px;
+    right: 8px;
+  }
+  .museum-label h3 {
+    font-size: clamp(1.58rem, 6.86vw, 2.48rem);
+    padding-right: 1.6rem;
+  }
+  .museum-label h3:lang(en) {
+    font-size: clamp(1.69rem, 7.65vw, 3rem);
+    line-height: 1.16;
+  }
+  .statement {
+    font-size: 1rem;
+    letter-spacing: 0;
+    line-height: 1.9;
+  }
+  .statement:lang(en) {
+    font-size: 1.135rem;
+  }
+}
+@media (max-width: 365px) {
+  .title-plaque {
+    padding: 2cqw 0.35cqw 0;
+  }
+  .chapter .title-plaque h2:lang(en) {
+    font-size: 6.6cqw;
+  }
+  .title-plaque .byline {
+    font-size: 0.715rem;
+  }
+  .open-foreword {
+    margin-top: 0;
+    font-size: 0.785rem;
+    min-height: 31px;
+  }
+}
+@media (max-height: 590px) {
+  .foreword {
+    --board: min(93vw, 52rem);
+  }
+  .museum-label {
+    --rim: 1.7rem;
+    max-height: calc(100dvh - 1.6rem);
+    padding-top: 1.38rem;
+  }
+  .museum-label header {
+    display: flex;
+    align-items: baseline;
+    gap: 1.2rem;
+    padding-right: 2.25rem;
+    flex-wrap: wrap;
+  }
+  .museum-label h3,
+  .museum-label h3:lang(en) {
+    font-size: 1.6rem;
+    padding-right: 0;
+  }
+  .museum-label header span {
+    margin-top: 0;
+  }
+  .museum-label [data-leave-foreword] {
+    top: 5px;
+    right: 6px;
+  }
+  .statement {
+    margin-top: 1rem;
+  }
+}

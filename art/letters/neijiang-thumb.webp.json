@@ -1,0 +1,13 @@
+{
+  "prompt": "A street lamp, cables and the steps back home in Neijiang. Original linework and relief printing for Harry Yu’s journals, drawn procedurally by tools/printmarks.cjs. No photographic input.",
+  "createdAt": "2026-12-13T14:20:09.434Z",
+  "id": "neijiang",
+  "number": "02",
+  "top": "NEIJIANG",
+  "bottom": "SICHUAN",
+  "scale": 0.8,
+  "quality": 0.842,
+  "grain": 0.52,
+  "coarseness": 0.4,
+  "seed": 853
+}

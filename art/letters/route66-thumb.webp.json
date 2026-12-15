@@ -1,0 +1,13 @@
+{
+  "prompt": "Poles receding down the wet highway, west on Route 66. Original linework and relief printing for Harry Yu’s journals, drawn procedurally by tools/printmarks.cjs. No photographic input.",
+  "createdAt": "2026-12-13T14:20:10.498Z",
+  "id": "route66",
+  "number": "13",
+  "top": "ROUTE 66",
+  "bottom": "MOTHER ROAD",
+  "scale": 0.8,
+  "quality": 0.842,
+  "grain": 0.52,
+  "coarseness": 0.4,
+  "seed": 10236
+}

@@ -1,0 +1,13 @@
+{
+  "prompt": "Yellow Sky Capsule 66 on the blue Haeundae coast, Busan. Original linework and relief printing for Harry Yu’s journals, drawn procedurally by tools/printmarks.cjs. No photographic input.",
+  "createdAt": "2026-12-13T14:20:09.754Z",
+  "id": "busan",
+  "number": "23",
+  "top": "BUSAN",
+  "bottom": "HAEUNDAE",
+  "scale": 2.4,
+  "quality": 0.842,
+  "grain": 0.98,
+  "coarseness": 1,
+  "seed": 18766
+}

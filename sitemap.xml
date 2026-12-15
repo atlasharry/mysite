@@ -1,9 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://atlasharry.github.io/mysite/</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://atlasharry.github.io/mysite/</loc></url>
+  <url><loc>https://atlasharry.github.io/mysite/travel/index.html?loc=neijiang</loc></url>
+  <url><loc>https://atlasharry.github.io/mysite/travel/index.html?loc=hangzhou</loc></url>
+  <url><loc>https://atlasharry.github.io/mysite/travel/index.html?loc=middletown</loc></url>
+  <url><loc>https://atlasharry.github.io/mysite/travel/index.html?loc=busan</loc></url>
+  <url><loc>https://atlasharry.github.io/mysite/travel/index.html?loc=chongqing</loc></url>
+  <url><loc>https://atlasharry.github.io/mysite/travel/index.html?loc=hongkong</loc></url>
+  <url><loc>https://atlasharry.github.io/mysite/travel/index.html?loc=qatar</loc></url>
+  <url><loc>https://atlasharry.github.io/mysite/travel/index.html?loc=suzhou</loc></url>
+  <url><loc>https://atlasharry.github.io/mysite/travel/index.html?loc=xinjiang</loc></url>
+  <url><loc>https://atlasharry.github.io/mysite/travel/index.html?loc=route66</loc></url>
+  <url><loc>https://atlasharry.github.io/mysite/travel/index.html?loc=goldcoast</loc></url>
+  <url><loc>https://atlasharry.github.io/mysite/travel/index.html?loc=southafrica</loc></url>
+  <url><loc>https://atlasharry.github.io/mysite/travel/index.html?loc=newzealand</loc></url>
+  <url><loc>https://atlasharry.github.io/mysite/travel/index.html?loc=iceland</loc></url>
+  <url><loc>https://atlasharry.github.io/mysite/travel/index.html?loc=norway</loc></url>
 </urlset>
