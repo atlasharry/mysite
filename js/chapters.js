@@ -24,7 +24,7 @@
       .map(
         (f) => `<li><a class="film-line" ${attrs(f)} data-film="${f.id}">
         <span class="tiny-poster">${image(f.poster, { thumb: true, alt: '' })}</span>
-        <span class="line-name"><strong>${text(f.title)}</strong><small>${text(f.roles)}</small></span>
+        <span class="line-name"><strong>${text(f.title)}</strong><small>${Print.roleLine(f.roles)}</small></span>
         <span class="line-year">${f.year}</span>${icon('next')}
       </a></li>`
       )
@@ -54,7 +54,9 @@
     }
     const festivals = features.map((f) => '<span>' + text(f.badges[0]) + '</span>').join('');
     const titles = features.map((f) => '<span>' + text(f.title) + icon('next') + '</span>').join('');
-    root.innerHTML = `<div class="rail film-folio">
+    Print.setPage(
+      root,
+      `<div class="rail film-folio">
         <header class="chapter-head">
           <hgroup class="collection-title">
             <h2 id="film-title">${say('电影', 'Films')}</h2>
@@ -73,7 +75,8 @@
           </div>
         </div>
         <ul class="lineup" aria-label="${say('电影作品', 'Filmography')}">${rows}</ul>
-      </div>`;
+      </div>`
+    );
     const posters = Array.from(root.querySelectorAll('.film-line')),
       featuresShown = Array.from(root.querySelectorAll('.film-tableau'));
     const now = root.querySelector('.now-showing');
@@ -276,6 +279,20 @@
             .map((phrase) => '<span>' + escape(phrase) + '</span>')
             .join('')
         : escape(sentence);
+    // Keep the film kind on the date line. On narrow sheets its
+    // running time and colour are a second line of the same credit.
+    let imprint = escape(credit);
+    if (film) {
+      const fields = imprint.split(' · ');
+      if (fields.length > 2) {
+        const description = fields.slice(0, 2).join(' · ');
+        imprint =
+          description +
+          '<span class="work-format"><span> · </span>' +
+          fields.slice(2).join(' · ') +
+          '</span>';
+      }
+    }
     const title = text(stars ? pic.cap : work.title);
     const compact = journal
       ? action
@@ -289,7 +306,7 @@
     return `<a ${link} class="first-work${upright ? ' across' : ''}" data-order="${frame}" aria-current="true" aria-label="${escape(action)}${say('，', ', ')}${title}">
         <span class="exposure" style="--gate-position:${point}">${edge(work)}${image(pic, { loading: 'eager', priority: 'high', alt: '' })}${edge(work)}</span>
         <span class="work-note">
-          <small>${escape(credit)}</small>
+          <small>${imprint}</small>
           <span class="first-title">${title}</span>
           <span class="first-passage">${excerpt}</span>
           <span class="link first-action"><span>${action}</span><span>${compact}</span>${icon('next')}</span>
@@ -297,6 +314,48 @@
       </a>`;
   }
 
+  // Keep the same visible picture through the hand-off. The full
+  // image owns its alt text and hit area from the start. Its temporary
+  // contact print uses only the pixels already developed for the roll.
+  function keepExposure(sheet, waiting = true) {
+    const link = sheet.querySelector('.first-work');
+    if (!link) return;
+    const img = link.querySelector('img');
+    const n = Number(link.dataset.order);
+    if (
+      !img ||
+      img.parentElement.classList.contains('developing') ||
+      (img.complete && img.naturalWidth) ||
+      !Number.isInteger(n)
+    )
+      return;
+    const source = window.Reel?.proof(n);
+    if (!source?.width || !source.height) {
+      if (waiting)
+        window.Reel?.pendingProof()?.then(() => {
+          if (img.isConnected) keepExposure(sheet, false);
+        });
+      return;
+    }
+    const mat = img.parentElement;
+    const paper = document.createElement('canvas');
+    const [w, h] = reel[n].picture.ar.split('/').map(Number);
+    const ratio = Math.min(1, source.width / w, source.height / h, 900 / Math.max(w, h));
+    paper.width = Math.max(1, Math.round(w * ratio));
+    paper.height = Math.max(1, Math.round(h * ratio));
+    const ctx = paper.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(source, 0, 0, paper.width, paper.height);
+    paper.setAttribute('aria-hidden', 'true');
+    mat.classList.add('developing');
+    img.before(paper);
+    function reveal() {
+      mat.classList.remove('developing');
+      paper.remove();
+    }
+    if (img.complete && img.naturalWidth) reveal();
+    else img.addEventListener('load', reveal, { once: true });
+  }
   function proofs() {
     const sheet = byId('all');
     const { group, entry: pin, exposure = -1 } = Print.directory() || { group: Book.groups[0], entry: null };
@@ -358,7 +417,7 @@
         const frame = sky && i > 0 ? 'sky-' + (i + 1) : it.index;
         if (spotlight && i === first) return openNegative(it, pic, href, frame);
         return `<a ${href} data-order="${frame}"${widthFor(i)}${i === first ? ' aria-current="true"' : ''}>
-        <span class="exposure"${mount}>${image(pic, { thumb: true, loading: 'eager', className: pic.mount ? 'mounted' : '', alt: '' })}</span>
+        <span class="exposure"${mount}>${image(pic, { thumb: true, loading: spotlight ? 'lazy' : 'eager', priority: spotlight ? 'low' : 'auto', className: pic.mount ? 'mounted' : '', alt: '' })}</span>
         <span class="proof-title"><span>${text(sky ? pic.cap : it.title)}</span>${icon('next')}</span>
         ${line}
       </a>`;
@@ -379,7 +438,9 @@
         return `<a href="${escape(path)}"${item === group ? ' aria-current="page"' : ''} data-section="${item.id}" aria-controls="prints"><span>${label}</span><small>${n}</small></a>`;
       })
       .join('');
-    sheet.innerHTML = `<div class="index-page">
+    Print.setPage(
+      sheet,
+      `<div class="index-page">
       <header class="sheet-head">
         <div class="sheet-label">
           <h1 id="all-title">${say('作品目录', 'Work index')}</h1>
@@ -388,7 +449,10 @@
         <nav class="index-tabs" aria-label="${say('作品类别', 'Collections')}">${choices}</nav>
       </header>
       <div id="prints" class="proofs" role="group" data-group="${group.id}" aria-label="${text(group.title)}">${entries}</div>
-    </div>`;
+    </div>`
+    );
+    keepExposure(sheet);
+    sheet.setAttribute('aria-labelledby', 'all-title');
     sheet.querySelector('.index-tabs').addEventListener('click', (event) => {
       const button = event.target.closest('[data-section]');
       if (!button || !Print.isPrimary(event)) return;
@@ -421,7 +485,12 @@
   function prepare(key) {
     if (!panels.includes(key)) return;
     lit.add(key);
-    byId(key)?.classList.add('has-texture');
+    const room = byId(key);
+    room?.classList.add('has-texture');
+    for (const photo of room?.querySelectorAll('img[data-print-src]') || []) {
+      photo.src = photo.dataset.printSrc;
+      photo.removeAttribute('data-print-src');
+    }
   }
   function prepareLight() {
     const local = location.protocol === 'file:' || window.personalAssets;
@@ -437,7 +506,12 @@
           watcher.unobserve(item.target);
         }
       },
-      { rootMargin: '1520px 0px' }
+      {
+        rootMargin:
+          document.documentElement.dataset.arrival === 'lake'
+            ? '-' + Math.max(115, Print.header.offsetHeight + 4) + 'px 0px 148px'
+            : '1520px 0px'
+      }
     );
     for (const name of panels) {
       if (lit.has(name)) prepare(name);
@@ -449,13 +523,14 @@
     if (!slot) return;
     const notes = Array.from(slot.querySelectorAll('[data-paper][open]'), (e) => e.dataset.paper);
     const expanded = Array.from(slot.querySelectorAll('[data-job][open]'), (e) => e.dataset.job);
+    const readingAt = window.bindFirstPages?.();
     release();
     atlas?.destroy();
     const films = filmList();
     window.Research.mount(byId('research'));
     atlas = Atlas.mount(byId('travel'));
-    byId('photographs').innerHTML = window.Wall.markup();
-    byId('night-sky').innerHTML = window.Scope.markup();
+    window.Wall.render(byId('photographs'));
+    Print.setPage(byId('night-sky'), window.Scope.markup());
     const observatory = window.Scope.mount(byId('astro'));
     const show = window.Wall.mount(byId('photographs'));
     const portrait = window.Colophon.mount();
@@ -474,7 +549,8 @@
     for (const id of notes) slot.querySelector('[data-paper="' + id + '"]').open = true;
     for (const id of expanded) slot.querySelector('[data-job="' + id + '"]').open = true;
     if (notes.length || expanded.length) window.Research.settle();
-    proofKey = '';
+    if (document.body.dataset.mode !== 'sheet') proofKey = '';
+    return readingAt;
   }
   window.Chapters = { render, proofs, prepare, face: (id) => atlas?.select(id) };
 })();

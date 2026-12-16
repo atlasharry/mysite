@@ -122,10 +122,10 @@
       1.28
     ],
     "plaque": [
-      92,
-      176,
-      462,
-      348
+      142,
+      122,
+      348,
+      444
     ],
     "prints": [
       [
@@ -161,10 +161,10 @@
     ],
     "spots": [
       [
-        290,
-        274,
-        54,
-        0.74
+        312,
+        287,
+        52,
+        0.72
       ],
       [
         743,
@@ -210,7 +210,7 @@
   "options": {
     "name": "museum-small",
     "hang": "small",
-    "threads": 9,
+    "threads": 8,
     "samples": 118,
     "width": 1500,
     "tone": "coal",
@@ -243,8 +243,8 @@
     "cans": 1
   },
   "engine": "Blender Cycles 5.3.1",
-  "sha256": "0fbe3232afaabc20cc3f3d903a0ef1e53d8e4084b23c02ebcdd5cf836ba0210d",
-  "createdAt": "2026-12-14T16:36:34.550267+00:00",
+  "sha256": "537bf6a9057a470de6768583e1a5b87dea2980e3791a4302a033edfde299a2fb",
+  "createdAt": "2026-12-15T04:17:22.421055+00:00",
   "plate": "room",
   "prompt": "Five empty, illuminated mounts, wall label and museum bench. Original Cycles model without photo textures, built by tools/room.py."
 }

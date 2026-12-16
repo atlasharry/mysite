@@ -1,0 +1,10 @@
+{
+  "prompt": "Compact resolution of sky-dome computed from the same scene by tools/night-proof.cjs.",
+  "source": "art/light/sky-dome.webp",
+  "credit": "Tycho-2 (Høg et al., 2000), via Astrometry.net. ESA Hipparcos.",
+  "sourceSha256": "c5a2ee439e33f47a46f240344a467382ded954e8e768608fd48783c0535ff9fe",
+  "width": 2048,
+  "height": 512,
+  "quality": 94,
+  "sha256": "5cc55cb336cc93affb8ba37a08d52505f1462b38ebd277cc37975ec562a229df"
+}

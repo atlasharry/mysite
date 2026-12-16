@@ -17,7 +17,7 @@
       const label = `${text(entry.title)}${say('，', ', ')}${text(pic.place)}${say('，', ', ')}${entry.year}`;
       return `<div class="plate plate-${index + 1}" data-position="${index}">
         <a ${attrs(entry)} aria-label="${label}">
-          <figure>${image(pic, { alt: t(pic.alt) })}
+          <figure>${image(pic, { alt: t(pic.alt), chapter: 'photographs' })}
           <figcaption class="sr">${caption}</figcaption></figure>
         </a>
       </div>`;
@@ -31,12 +31,17 @@
       <div class="gallery-wall">
         <div class="room-art" aria-hidden="true"></div>
         <div class="title-plaque">
-          <h2 id="album-title">${escape(title)}</h2>
-          <i lang="${say('en', 'zh-CN')}">${escape(alt)}</i>
-          <span class="byline">${text(exhibit.credit)}</span>
-          <button type="button" class="open-foreword" aria-haspopup="dialog" aria-controls="foreword">
-             ${first}${icon('plus')}
-          </button>
+          <div class="plaque-sheet">
+            <div class="plaque-heading">
+              <h2 id="album-title">${escape(title)}</h2>
+              <i lang="${say('en', 'zh-CN')}">${escape(alt)}</i>
+            </div>
+            <div class="wall-text">${words}</div>
+            <span class="byline">${text(exhibit.credit).replace(' – ', '–')}</span>
+            <button type="button" class="open-foreword" aria-haspopup="dialog" aria-controls="foreword">
+              <span>${first}</span>${icon('plus')}
+            </button>
+          </div>
         </div>
         <div class="hanging">${list.join('')}</div>
         <div class="iris-shade" aria-hidden="true"></div>
@@ -56,6 +61,30 @@
      </article>
     </dialog>
    </div>`;
+  }
+
+  function render(root) {
+    if (!root.querySelector('.daybook')) {
+      root.innerHTML = markup();
+      return;
+    }
+
+    // Translation must not evict a decoded photograph. Build the other
+    // language in an inert template, then move only text and controls.
+    const draft = document.createElement('template');
+    draft.innerHTML = markup();
+    const edited = draft.content;
+    for (const selector of ['.title-plaque', '.to-desk', '.foreword']) {
+      root.querySelector(selector).replaceWith(edited.querySelector(selector));
+    }
+    for (const link of root.querySelectorAll('.plate a')) {
+      const selector = '.plate a[data-frame-key="' + link.dataset.frameKey + '"]';
+      const next = edited.querySelector(selector);
+      link.setAttribute('href', next.getAttribute('href'));
+      link.setAttribute('aria-label', next.getAttribute('aria-label'));
+      link.querySelector('img').alt = next.querySelector('img').alt;
+      link.querySelector('figcaption').replaceWith(next.querySelector('figcaption'));
+    }
   }
 
   function mount(root) {
@@ -101,6 +130,82 @@
     const controls = document.getElementById('masthead'),
       precision = matchMedia('(hover:hover) and (pointer:fine)');
     const statement = q('.statement');
+    const sheet = q('.plaque-sheet');
+    const shortLabel = [
+      q('#album-title'),
+      q('.plaque-heading i'),
+      q('.title-plaque .byline'),
+      more.querySelector('span')
+    ];
+    const label = more.textContent.trim();
+    const closer = say('单独阅读展览序言', 'Read the foreword separately');
+
+    // The board has a physical edge. Try the actual paragraphs, including
+    // the current font metrics, instead of cutting a paragraph to fit.
+    function letterBoard() {
+      if (!mounted || !plaque.clientWidth) return;
+      const room = getComputedStyle(chamber).getPropertyValue('--mounts').trim();
+      const fits = () => {
+        const style = getComputedStyle(plaque);
+        const space = plaque.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+        return sheet.scrollHeight <= space + 0.4 && sheet.scrollWidth <= sheet.clientWidth + 1;
+      };
+      const full = (room === 'wide' || room === 'book') && chamber.clientWidth >= 962;
+      plaque.classList.remove('condensed', 'single-line', 'narrow-plate', 'short-label');
+      plaque.classList.toggle('lettered', full);
+      if (full && !fits()) {
+        plaque.classList.add('condensed');
+        if (!fits()) {
+          // Keep all three paragraphs on short notebooks by omitting
+          // the secondary title before offering a separate reading view.
+          plaque.classList.add('single-line');
+          if (!fits()) {
+            plaque.classList.add('narrow-plate');
+            if (!fits()) plaque.classList.remove('lettered', 'condensed', 'single-line', 'narrow-plate');
+          }
+        }
+      }
+      const inline = plaque.classList.contains('lettered');
+      if (!inline) {
+        const board = plaque.getBoundingClientRect();
+        const outside = shortLabel.some((el) => {
+          const r = el.getBoundingClientRect();
+          return (
+            r.width > 0 &&
+            (r.top < board.top + 2 ||
+              r.bottom > board.bottom - 2 ||
+              r.left < board.left + 2 ||
+              r.right > board.right - 2)
+          );
+        });
+        plaque.classList.toggle('short-label', outside);
+      }
+      more.setAttribute('aria-label', inline ? closer : label);
+    }
+    // Larger type can reflow all the chapters above an open label,
+    // even when the viewport itself did not resize. Recover the actual
+    // exhibition if the mount has gone offscreen. Otherwise retain the
+    // visitor's precise position and the parallax of the wall.
+    let openedAt = 0;
+    function keepMountVisible() {
+      if (!mounted || !note.open || !plaque.isConnected || document.body.dataset.mode !== 'book') return;
+      const box = plaque.getBoundingClientRect();
+      const top = controls.getBoundingClientRect().bottom;
+      if (!box.height) return;
+      const room = root.getBoundingClientRect().top;
+      const reflow = Math.abs(window.scrollY + room - openedAt) > 4;
+      const stillVisible = box.bottom > top + 8 && box.top < innerHeight - 8;
+      const fits = box.top >= top - 1 && box.bottom <= innerHeight + 1;
+      if (stillVisible && (!reflow || fits)) return;
+      const delta = room - top;
+      if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+      refresh();
+    }
+    function measureNote() {
+      if (!note.open) return;
+      statement.tabIndex = statement.scrollHeight > statement.clientHeight + 2 ? 0 : -1;
+      keepMountVisible();
+    }
     function measure() {
       const style = getComputedStyle(chamber);
       width = parseFloat(style.width);
@@ -270,6 +375,25 @@
     });
     size.observe(chamber);
     size.observe(gallery);
+    const composition = new ResizeObserver(() => {
+      letterBoard();
+      measureNote();
+    });
+    composition.observe(chamber);
+    composition.observe(statement);
+    composition.observe(controls);
+    // This existing em-sized mark follows changes to the reader's text
+    // size without making the board observe its own layout switches.
+    const textScale = q('.to-desk .mark');
+    if (textScale) composition.observe(textScale);
+    // An author font can replace the fallback without resizing the room.
+    if (document.fonts)
+      listen(document.fonts, 'loadingdone', () => {
+        letterBoard();
+        measureNote();
+      });
+    listen(window, 'resize', letterBoard);
+    letterBoard();
     listen(window, 'resize', refresh);
     listen(document, 'visibilitychange', refresh);
     listen(prefers, 'change', refresh);
@@ -336,16 +460,18 @@
           page = null;
         }
       }
+      openedAt = window.scrollY + root.getBoundingClientRect().top;
       note.showModal();
       note.scrollTop = 0;
       statement.scrollTop = 0;
-      statement.tabIndex = statement.scrollHeight > statement.clientHeight + 2 ? 0 : -1;
+      measureNote();
       back.focus({ preventScroll: true });
       enlarge(true);
       if (busy) busy.onfinish = settle;
     }
     function shut(revisit = false) {
       if (!note.open) return;
+      keepMountVisible();
       enlarge(false);
       // Release native modality at the start of the return. The visual
       // afterimage is inert, so an immediate click reaches the next print.
@@ -385,7 +511,13 @@
       return false;
     }
     window.Wall.handleHistory = handleHistory;
-    listen(more, 'click', () => read());
+    listen(more, 'click', (e) => {
+      // WebKit may otherwise paint a keyboard outline after a touch
+      // activates showModal's autofocus. Restore it at the first key.
+      note.toggleAttribute('data-pointed', e.detail > 0);
+      read();
+    });
+    listen(note, 'keydown', () => note.removeAttribute('data-pointed'), true);
     listen(back, 'click', () => shut());
     listen(note, 'cancel', (e) => {
       e.preventDefault();
@@ -403,9 +535,11 @@
     });
     return () => {
       mounted = false;
+      illuminate(null);
       if (window.Wall.handleHistory === handleHistory) delete window.Wall.handleHistory;
       observer.disconnect();
       size.disconnect();
+      composition.disconnect();
       clearTimeout(timer);
       off.forEach((dispose) => dispose());
       removeEventListener('scroll', request);
@@ -414,5 +548,5 @@
       if (note.open) note.close();
     };
   }
-  window.Wall = { markup, mount };
+  window.Wall = { render, mount };
 })();

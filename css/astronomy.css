@@ -65,23 +65,9 @@
   height: 100%;
   pointer-events: none;
 }
-html[data-arrival='lake'] body:not([data-mode])::before {
-  content: '';
-  position: fixed;
-  inset: var(--bar) 0 0;
-}
 .shore-view {
   z-index: -4;
-}
-.shore-view,
-html[data-arrival='lake'] body:not([data-mode])::before {
-  background: #090d11 url(../art/light/lake.webp) center 48% / cover no-repeat;
-}
-@media (max-aspect-ratio: 7/8) {
-  .shore-view,
-  html[data-arrival='lake'] body:not([data-mode])::before {
-    background-image: url(../art/light/lake-upright.webp);
-  }
+  background: #090d11 var(--view-shore) center 48% / cover no-repeat;
 }
 .optical-view {
   z-index: -3;
@@ -92,6 +78,21 @@ html[data-arrival='lake'] body:not([data-mode])::before {
 }
 .on-air.walking .shore-view {
   visibility: hidden;
+}
+.walking:not(.on-air) .shore-view {
+  opacity: calc(1 - var(--standby, 0));
+}
+.walking:not(.on-air) .eyepiece {
+  opacity: var(--standby, 0);
+}
+.walking:not(.on-air) :is(.eye-hint, .eye-motion) {
+  visibility: hidden;
+}
+.walking.contact-view .high-country {
+  background-color: #020305;
+}
+.towards[aria-busy] .mark-down {
+  transform: translateY(0.16em);
 }
 .high-country::before {
   content: '';
@@ -112,6 +113,14 @@ html[data-arrival='lake'] body:not([data-mode])::before {
 }
 .shore-note[inert] {
   opacity: 0;
+}
+/* A long wheel gesture can skip the whole approach. At either
+   endpoint, release the previous lettering before the new one fades in.
+   An ordinary walk keeps both transitions through the middle. */
+.looking .shore-note[inert],
+.walking:not(.near-glass) .under-the-dome[inert] :is(.observing, .observing > *, .eye-hint, .sky-exits) {
+  opacity: 0;
+  transition: none;
 }
 .shore-note[inert],
 .under-the-dome[inert] {
@@ -538,9 +547,10 @@ html[data-arrival='lake'] body:not([data-mode])::before {
   user-select: none;
 }
 .still-field {
-  background: url(../art/light/pupil.webp) center / contain no-repeat;
+  background: var(--quick-pupil, url(../art/light/pupil.webp)) center / contain no-repeat;
 }
-.walking .still-field,
+.walking:not(.contact-view) .still-field,
+.walking.on-air .still-field,
 .in-album .still-field {
   background-image: none;
 }

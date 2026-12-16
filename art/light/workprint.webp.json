@@ -1,0 +1,113 @@
+{
+  "prompt": "Small texture for hands that reach the film before loading finishes. Each of the 25 cells is drawn directly from the matching original website thumbnail. Rebuild via tools/workprint.cjs.",
+  "layout": {
+    "cols": 5,
+    "rows": 5,
+    "width": 144,
+    "height": 96,
+    "border": 2
+  },
+  "frames": [
+    {
+      "file": "assets/films/birthday-still-01-thumb.webp",
+      "sha256": "344072fbb18b35b5b6ea8d50c6623a13e9c0a1266c0518ceeb72f5d774b7d85b"
+    },
+    {
+      "file": "assets/travel/neijiang/neijiang-04-thumb.webp",
+      "sha256": "934d9bc569ff4766c9b85b94925cdc7dbc568fd9da7bdda817131425e76014db"
+    },
+    {
+      "file": "assets/world/world-03-thumb.webp",
+      "sha256": "efba98b95c1fd109e5eeea707e0b0b5ec0910aa98323a66ba37cdd843db6ff1d"
+    },
+    {
+      "file": "assets/travel/suzhou/suzhou-07-thumb.webp",
+      "sha256": "ff6a8bd724874245c149ce0736ded7d67333721d068b362dd8fae461b76ac5f7"
+    },
+    {
+      "file": "assets/travel/xinjiang/xinjiang-07-thumb.webp",
+      "sha256": "61fb1ad4323495e276990363e7725ebe00d9cd4cb53078070c52e7df66b10867"
+    },
+    {
+      "file": "assets/world/world-02-thumb.webp",
+      "sha256": "df805a84f3221c6066744f98987862b694a945777c2cbf6f45be34860e126735"
+    },
+    {
+      "file": "assets/travel/hangzhou/hangzhou-06-thumb.webp",
+      "sha256": "018a4298c27b329d34d9b4c842b1c21bc26965f40dce9ecdb3e10002b864079a"
+    },
+    {
+      "file": "assets/travel/chongqing/chongqing-01-thumb.webp",
+      "sha256": "902ee3dcfcc7f43f9add252e7aed2f59054b12984b873b00ccb0fa6796bb1d68"
+    },
+    {
+      "file": "assets/films/guiqi-poster-thumb.webp",
+      "sha256": "7a33955fa0c7b55580ad12ef01ca321bde82b62e13df5edacb3e4f6a8e61388c"
+    },
+    {
+      "file": "assets/world/world-01-thumb.webp",
+      "sha256": "8eacb550cb373afc6b48a492206b7dec78b03607f4fa66816c1a9b68cde4d3f4"
+    },
+    {
+      "file": "assets/travel/southafrica/southafrica-06-thumb.webp",
+      "sha256": "0873ad89fc82019556158a387ae84fb85639024225672f183e0855a135569fa4"
+    },
+    {
+      "file": "assets/travel/qatar/qatar-04-thumb.webp",
+      "sha256": "266d9f27de997ebaca6fc4f69ca5a789f6161874d973a4875746ff5dc8b4ebd9"
+    },
+    {
+      "file": "assets/travel/route66/route66-04-thumb.webp",
+      "sha256": "9c804f06cecbbfe6a25c42ec72cc491d6f1eb7e2fce69e0dd24d3d003dab1c8b"
+    },
+    {
+      "file": "assets/world/world-04-thumb.webp",
+      "sha256": "49cba8802321e01beb2c8b9f01da8e24f8b280b7de074e734bfed25a312b6885"
+    },
+    {
+      "file": "assets/travel/newzealand/newzealand-06-thumb.webp",
+      "sha256": "a4a02f4a4ba0541528d47d520352666136cc5af0a03865d78e15b8b88518ebe2"
+    },
+    {
+      "file": "assets/travel/goldcoast/goldcoast-02-thumb.webp",
+      "sha256": "6f49009b6d4c00b4b40c949825f55989bd44e4931c17360b1c3c44903f6a2710"
+    },
+    {
+      "file": "assets/travel/hongkong/hongkong-06-thumb.webp",
+      "sha256": "693eee89bb266b5dd585e23be85d60eb1a059a7bfc5570700ab6a12f9d80ebd0"
+    },
+    {
+      "file": "assets/films/suisui-poster-thumb.webp",
+      "sha256": "80c6b621205bdb6431b0b526a92e299da871e0d4be8194930e38615d7553c1cd"
+    },
+    {
+      "file": "assets/astro/astro-01-thumb.webp",
+      "sha256": "afbfb36cabccac3095d2661bf36cc857d04c20984d70fb5b8d44af73fd94f5cd"
+    },
+    {
+      "file": "assets/travel/wesleyan/wesleyan-v2-01-thumb.webp",
+      "sha256": "1a78fa8da437bfbc0d9b4f49e4a01ef95fbcd8e20f71f44ef6db163547e6f922"
+    },
+    {
+      "file": "assets/world/world-05-thumb.webp",
+      "sha256": "63a3f68eb1193328ff8f6497a2c5e4b4ae63920a59ab28b71c7778301395c3b3"
+    },
+    {
+      "file": "assets/travel/norway/norway-03-thumb.webp",
+      "sha256": "a5e624b793a01c2b8d0a7d2627005b070b226eee73a17327afe45e32690fe772"
+    },
+    {
+      "file": "assets/travel/busan/busan-07-thumb.webp",
+      "sha256": "551ac2885430cb19f005993930bbc69c08d37d903a21d018b265e095bde7ae9e"
+    },
+    {
+      "file": "assets/films/doubleblind-still-01-thumb.webp",
+      "sha256": "c0851902bf82c7c64f0b99fc87019d95a62447c2b99333429903fc525b08aac7"
+    },
+    {
+      "file": "assets/travel/iceland/iceland-02-thumb.webp",
+      "sha256": "2bf8b6ef6d20fb798a030da648d59f4ed009280c9ef2b678839d7e21e15bd6e9"
+    }
+  ],
+  "sha256": "3b96d6871c5646fbf71977e5b82b62a7ce1fb0012dafa502502ac29a19501b95"
+}

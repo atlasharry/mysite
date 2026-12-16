@@ -140,7 +140,7 @@
       float softness=max(.023,footprint*14.5)+.018*u+.102*focus;
       vec3 edge=smoothstep(vec3(-softness),vec3(softness),vec3(red.z,green.z,blue.z));
       if(dot(edge,edge)<.00001)return vec3(0.);
-      float pixels=max(1.,footprint*2592.*(25.2/mirrorFocus)/angularWidth);
+      float pixels=max(1.,footprint*float(textureSize(cluster,0).x)*(25.2/mirrorFocus)/angularWidth);
       float off=clamp(d/(observer+radius),0.,1.);
       float aberration=.12+.43*pow(u*4.61,2.)+.315*off;
       float level=clamp(log2(pixels)+aberration+focus*2.31-.49,0.,6.);
@@ -173,7 +173,7 @@
       vec3 src=vec3(textureLod(cluster,red.xy,level).r,
                     textureLod(cluster,green.xy,level).g,
                     textureLod(cluster,blue.xy,level).b);
-      vec3 halo=textureLod(cluster,green.xy,max(1.8,level+1.16)).rgb;
+      vec3 halo=textureLod(cluster,green.xy,max(1.8+log2(float(textureSize(cluster,0).x)/2592.),level+1.16)).rgb;
       vec3 scene=18.*pow(max(src,.0),vec3(2.8));
       scene+=2.75*pow(max(halo,.0),vec3(2.8));
       vec3 exposure=scene*vec3(.81,1.,1.259)*3.69;

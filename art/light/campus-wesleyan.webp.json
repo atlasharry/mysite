@@ -1,0 +1,15 @@
+{
+  "prompt": "Triangular college pennant with doubled canvas ties for the About wall. Original mesh, felt, pins and lettering set in local Newsreader by tools/campus.py. Proportions and two-line lettering inspired by the owner-supplied reference. No copied image data.",
+  "legend": "Wesleyan",
+  "school": "Wesleyan University",
+  "role": "portfolio decoration",
+  "size": [
+    800,
+    278
+  ],
+  "engine": "Blender Cycles 5.3.1",
+  "samples": 36,
+  "threads": 6,
+  "sha256": "64c7207fccf195c29d839f942983331754e2cd903d92ba47e1152ff2f3e24c6d",
+  "createdAt": "2026-12-15T04:21:55.894618+00:00"
+}

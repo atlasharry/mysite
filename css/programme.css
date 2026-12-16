@@ -1,6 +1,7 @@
 /* Four programmes printed on the same table. Each background is just
    light cast on a bare board; photographic files sit above that surface. */
 .programme {
+  container: film-page / inline-size;
   --window-strength: 0.835;
   --upper: clamp(39px, 5.9svh, 72px);
   --folio-width: min(86.8vw, 1500px);
@@ -220,10 +221,18 @@ body[data-mode='entry']:has(.programme) .masthead.reading:not(.solid, .open)::be
 [data-theme='dark'] .with-stills .film-shot {
   border-color: #403836;
 }
+/* Keep the festival selection above the two quiet lines of the synopsis. */
 .programme[data-film='birthday'] .synopsis:lang(zh) {
-  line-height: 1.866;
+  font-size: clamp(1rem, 0.63rem + 0.46vw, 1.115rem);
+  line-height: 1.914;
+  letter-spacing: 0.015em;
   text-wrap: balance;
-  max-width: none;
+  max-width: 40em;
+}
+.programme[data-film='birthday'] .synopsis:lang(en) {
+  font-size: clamp(1.08rem, 0.635rem + 0.66vw, 1.36rem);
+  line-height: 1.57;
+  max-width: 32em;
 }
 .programme[data-film='birthday'] .poster-mount {
   align-self: start;
@@ -740,8 +749,13 @@ body[data-mode='entry']:has(.programme) .masthead.reading:not(.solid, .open)::be
     line-height: 1.61;
   }
   .programme[data-film='birthday'] .synopsis:lang(zh) {
+    font-size: clamp(1rem, 0.765rem + 0.94vw, 1.09rem);
     text-wrap: pretty;
-    line-height: 1.983;
+    line-height: 1.91;
+  }
+  .programme[data-film='birthday'] .synopsis:lang(en) {
+    font-size: clamp(1.1rem, 0.846rem + 1.02vw, 1.2rem);
+    line-height: 1.61;
   }
   .programme .honours {
     font-size: 0.947rem;
@@ -995,6 +1009,87 @@ body[data-mode='entry']:has(.programme) .masthead.reading:not(.solid, .open)::be
 .screening-note a:hover .mark {
   transform: translate(0.12em, -0.12em);
 }
+.screening-contact {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: auto minmax(0, auto) max(44px, 1.6em);
+  align-items: center;
+  justify-items: end;
+  margin-right: -12px;
+}
+.screening-contact .link {
+  margin-right: 1.17rem;
+}
+.screening-contact [data-mail-text] {
+  display: inline-block;
+  color: var(--ink);
+  user-select: all;
+  -webkit-user-select: all;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.screening-contact .copy-address {
+  width: max(44px, 1.6em);
+  min-height: 44px;
+  color: var(--muted);
+}
+.screening-contact .copy-address:is(:hover, :focus-visible, .just-copied),
+.screening-contact .copy-result {
+  color: var(--printed);
+}
+.screening-contact .copy-result {
+  left: auto;
+  top: 100%;
+  right: 12px;
+  transform: none;
+  font-size: 0.94em;
+  font-weight: 510;
+}
+.screening-contact .confirm-icon .mark {
+  width: 1.255em;
+  height: 1.255em;
+}
+@media (max-width: 46em) {
+  .screening-note {
+    align-items: start;
+  }
+  .screening-note > span {
+    padding-block: 0.48rem;
+    text-wrap: balance;
+  }
+  .screening-contact {
+    grid-template-columns: minmax(0, auto) max(44px, 1.6em);
+    text-align: end;
+  }
+  .screening-note .screening-contact .link {
+    margin-right: 0;
+    min-height: 2.27rem;
+  }
+  .screening-contact [data-mail-text] {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 0.97em;
+  }
+  .screening-contact .copy-address {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    height: auto;
+  }
+  .screening-contact .copy-result {
+    top: calc(100% + 0.08rem);
+  }
+}
+@media (max-width: 22em) {
+  .screening-note > span {
+    max-width: 7.2em;
+  }
+  .screening-contact {
+    flex-shrink: 0;
+    max-width: 70%;
+  }
+}
 .billed {
   grid-column: 1/-1;
   display: flex;
@@ -1054,7 +1149,107 @@ body[data-mode='entry']:has(.programme) .masthead.reading:not(.solid, .open)::be
 @media (max-height: 487px) {
   .screening-note {
     margin-top: calc(-1 * var(--upper) + 0.08rem);
-    margin-bottom: 0.88rem;
+    margin-bottom: 1.36rem;
+  }
+}
+
+/* Reflow the paper at larger reading sizes, including text-only
+   zoom where pixel-based viewport breakpoints stay unchanged. */
+@container film-page (width < 42rem) {
+  .screening-note {
+    margin-bottom: max(1.44em, 1.36rem);
+  }
+  .screening-contact {
+    grid-template-columns: minmax(0, auto) max(44px, 1.6em);
+    text-align: end;
+  }
+  .screening-note .screening-contact .link {
+    min-height: max(30px, 2.44em);
+    margin-right: 0;
+  }
+  .screening-contact [data-mail-text] {
+    grid-column: 1;
+    grid-row: 2;
+    letter-spacing: 0;
+  }
+  .screening-contact .copy-address {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    height: auto;
+    align-self: stretch;
+  }
+  .programme .production,
+  .programme .credits-list,
+  .programme .billed {
+    min-width: 0;
+  }
+  .credits-list:lang(zh) > div {
+    grid-template-columns: minmax(4.23em, 30%) minmax(0, 1fr);
+  }
+  .production h2,
+  .credits-list dt,
+  .billed dd,
+  .billed dt {
+    overflow-wrap: anywhere;
+  }
+}
+@container film-page (width < 18.7rem) {
+  .screening-note {
+    flex-direction: column;
+    align-items: start;
+    gap: 0.1rem;
+    margin-bottom: 1.47rem;
+  }
+  .screening-note > span {
+    max-width: none;
+    padding-block: 0;
+  }
+  .screening-contact {
+    max-width: 100%;
+    width: 100%;
+    text-align: start;
+    grid-template-columns: minmax(0, 1fr) max(44px, 1.6em);
+    justify-items: start;
+    margin-right: 0;
+  }
+  .screening-note .screening-contact .link {
+    min-height: max(44px, 2.2em);
+    text-align: start;
+  }
+  .screening-contact .copy-result {
+    right: 0;
+  }
+  .programme.with-stills .programme-start,
+  .programme[data-film='doubleblind'] .programme-start {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'title' 'meta' 'still' 'awards' 'words' 'poster';
+    grid-template-rows: auto;
+    align-items: start;
+  }
+  #reader .programme .heading-pair h1:lang(en) {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .with-stills .poster-mount,
+  .programme[data-film='birthday'] .poster-mount {
+    margin: 1.76rem auto 0.35rem;
+    width: min(78%, 12rem);
+  }
+  .programme .billed {
+    display: block;
+  }
+  .programme .billed > div {
+    display: block;
+  }
+  .programme .billed dd {
+    margin-block: 0.13em 1em;
+  }
+  .programme .credits-list > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.19em;
+  }
+  .programme .details span:last-child {
+    white-space: normal;
   }
 }
 

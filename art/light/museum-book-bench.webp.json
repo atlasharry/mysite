@@ -122,10 +122,10 @@
       1.1
     ],
     "plaque": [
-      72,
-      154,
-      302,
-      276
+      79,
+      111,
+      278,
+      364
     ],
     "prints": [
       [
@@ -161,10 +161,10 @@
     ],
     "spots": [
       [
-        223,
-        250,
-        48,
-        0.83
+        218,
+        245,
+        51,
+        0.78
       ],
       [
         550,
@@ -210,7 +210,7 @@
   "options": {
     "name": "museum-book",
     "hang": "book",
-    "threads": 9,
+    "threads": 8,
     "samples": 118,
     "width": 2000,
     "tone": "coal",
@@ -243,8 +243,8 @@
     "cans": 1
   },
   "engine": "Blender Cycles 5.3.1",
-  "sha256": "9609cb233f618512ff4c35d21d0add0dc7c5c751c295ec3cda8ddc353a6e8363",
-  "createdAt": "2026-12-14T16:41:31.641942+00:00",
+  "sha256": "7a778e98bf3698808982be556b34993d186f34c2c46ff1a134d6e5078a183a0f",
+  "createdAt": "2026-12-15T04:13:11.184030+00:00",
   "plate": "bench",
   "prompt": "Five empty, illuminated mounts, wall label and museum bench. Original Cycles model without photo textures, built by tools/room.py."
 }

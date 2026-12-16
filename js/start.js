@@ -11,13 +11,7 @@
     }
   };
   const pick = (list, ...items) => items.find((x) => list.includes(x));
-  const language = pick(
-    ['zh', 'en'],
-    q.get('lang'),
-    get('site-lang'),
-    location.protocol === 'file:' ? 'zh' : null,
-    /^zh/i.test(navigator.language) ? 'zh' : 'en'
-  );
+  const language = pick(['zh', 'en'], q.get('lang'), get('site-lang'), 'en');
   html.lang = language === 'zh' ? 'zh-CN' : 'en';
   html.dataset.theme = pick(['light', 'dark'], q.get('theme'), get('site-theme'), 'light');
   html.classList.add('js');
@@ -31,6 +25,15 @@
   if (isTravel || (fragment && !['#top', '#home'].includes(fragment))) {
     html.dataset.arrival = lake ? 'lake' : 'page';
   }
+  // Choose one pose before CSS loads. A history restore and a shared
+  // work address must never replay the first movement over the reader.
+  const cover = !isTravel && !html.dataset.arrival;
+  const visit = performance.getEntriesByType?.('navigation')?.[0];
+  if (cover && visit?.type !== 'back_forward' && !document.hidden) {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData)
+      html.dataset.leader = 'ready';
+    if (!get('studio-switches-shown')) html.dataset.invite = 'pending';
+  }
   html.toggleAttribute('data-low-light', room);
   const tint = document.querySelector('meta[name="theme-color"]');
   if (tint) tint.content = room ? '#090d11' : html.dataset.theme === 'dark' ? '#141413' : '#edf1f0';
@@ -43,13 +46,16 @@
       delete html.dataset.arrival;
       if (document.body?.dataset.mode) return;
       html.removeAttribute('data-low-light');
+      html.removeAttribute('data-leader');
+      html.removeAttribute('data-invite');
       html.classList.remove('js');
+      window.bindFirstPages?.(true);
       for (const copy of document.querySelectorAll('main noscript')) {
         const article = document.createElement('template');
         article.innerHTML = copy.textContent;
         copy.replaceWith(article.content);
       }
-      const chapter = fragment
+      const chapter = location.hash
         .slice(1)
         .replace(/^all\//, '')
         .split('/')
@@ -64,6 +70,26 @@
   );
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   if (location.protocol !== 'file:' && !window.personalAssets) {
+    // Respond to a slow first packet even on browsers that expose
+    // no Network Information API. Files and archives are always local.
+    const economical =
+      html.hasAttribute('data-hosted') &&
+      (navigator.connection?.saveData ||
+        /^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType || '') ||
+        performance.now() > (innerWidth < 846 ? 94 : 175));
+    if (economical) html.setAttribute('data-proof', '');
+    if (lake && !isTravel) {
+      const preview = document.createElement('link');
+      preview.rel = 'preload';
+      preview.as = 'image';
+      preview.type = 'image/webp';
+      preview.fetchPriority = 'high';
+      preview.href =
+        (economical ? 'art/proof/' : 'art/light/') +
+        (matchMedia('(max-aspect-ratio:7/8)').matches ? 'lake-upright' : 'lake') +
+        '.webp';
+      document.head.append(preview);
+    }
     // Pick one exposure and one palette before parsing the styles.
     // Leave borderline landscape cases to the exact container query.
     if (!isTravel && (!location.hash || ['#top', '#home'].includes(location.hash))) {
@@ -81,7 +107,12 @@
         hint.as = 'image';
         hint.type = 'image/webp';
         hint.fetchPriority = 'high';
-        hint.href = 'art/first' + format + light + '.webp';
+        hint.href =
+          (economical ? 'art/proof/' : 'art/') +
+          (html.dataset.leader ? 'leader' : 'first') +
+          format +
+          light +
+          '.webp';
         document.head.append(hint);
       }
     }

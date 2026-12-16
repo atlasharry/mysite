@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -21,13 +21,7 @@
     }
   };
   const pick = (list, ...items) => items.find((x) => list.includes(x));
-  const language = pick(
-    ['zh', 'en'],
-    q.get('lang'),
-    get('site-lang'),
-    location.protocol === 'file:' ? 'zh' : null,
-    /^zh/i.test(navigator.language) ? 'zh' : 'en'
-  );
+  const language = pick(['zh', 'en'], q.get('lang'), get('site-lang'), 'en');
   html.lang = language === 'zh' ? 'zh-CN' : 'en';
   html.dataset.theme = pick(['light', 'dark'], q.get('theme'), get('site-theme'), 'light');
   html.classList.add('js');
@@ -41,6 +35,15 @@
   if (isTravel || (fragment && !['#top', '#home'].includes(fragment))) {
     html.dataset.arrival = lake ? 'lake' : 'page';
   }
+  // Choose one pose before CSS loads. A history restore and a shared
+  // work address must never replay the first movement over the reader.
+  const cover = !isTravel && !html.dataset.arrival;
+  const visit = performance.getEntriesByType?.('navigation')?.[0];
+  if (cover && visit?.type !== 'back_forward' && !document.hidden) {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData)
+      html.dataset.leader = 'ready';
+    if (!get('studio-switches-shown')) html.dataset.invite = 'pending';
+  }
   html.toggleAttribute('data-low-light', room);
   const tint = document.querySelector('meta[name="theme-color"]');
   if (tint) tint.content = room ? '#090d11' : html.dataset.theme === 'dark' ? '#141413' : '#edf1f0';
@@ -53,13 +56,16 @@
       delete html.dataset.arrival;
       if (document.body?.dataset.mode) return;
       html.removeAttribute('data-low-light');
+      html.removeAttribute('data-leader');
+      html.removeAttribute('data-invite');
       html.classList.remove('js');
+      window.bindFirstPages?.(true);
       for (const copy of document.querySelectorAll('main noscript')) {
         const article = document.createElement('template');
         article.innerHTML = copy.textContent;
         copy.replaceWith(article.content);
       }
-      const chapter = fragment
+      const chapter = location.hash
         .slice(1)
         .replace(/^all\//, '')
         .split('/')
@@ -74,6 +80,26 @@
   );
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   if (location.protocol !== 'file:' && !window.personalAssets) {
+    // Respond to a slow first packet even on browsers that expose
+    // no Network Information API. Files and archives are always local.
+    const economical =
+      html.hasAttribute('data-hosted') &&
+      (navigator.connection?.saveData ||
+        /^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType || '') ||
+        performance.now() > (innerWidth < 846 ? 94 : 175));
+    if (economical) html.setAttribute('data-proof', '');
+    if (lake && !isTravel) {
+      const preview = document.createElement('link');
+      preview.rel = 'preload';
+      preview.as = 'image';
+      preview.type = 'image/webp';
+      preview.fetchPriority = 'high';
+      preview.href =
+        (economical ? 'art/proof/' : 'art/light/') +
+        (matchMedia('(max-aspect-ratio:7/8)').matches ? 'lake-upright' : 'lake') +
+        '.webp';
+      document.head.append(preview);
+    }
     // Pick one exposure and one palette before parsing the styles.
     // Leave borderline landscape cases to the exact container query.
     if (!isTravel && (!location.hash || ['#top', '#home'].includes(location.hash))) {
@@ -91,7 +117,12 @@
         hint.as = 'image';
         hint.type = 'image/webp';
         hint.fetchPriority = 'high';
-        hint.href = 'art/first' + format + light + '.webp';
+        hint.href =
+          (economical ? 'art/proof/' : 'art/') +
+          (html.dataset.leader ? 'leader' : 'first') +
+          format +
+          light +
+          '.webp';
         document.head.append(hint);
       }
     }
@@ -137,9 +168,9 @@
 <path d="M313.9 50Q314.3 49.3 314.9 48.3Q315.5 47.2 316.2 45.9Q317 44.5 317.8 43.1Q318.7 41.6 319.6 40.1Q320.4 38.7 321.2 37.4Q321.9 36.2 322.6 35.1Q323.2 34.3 324.4 32.9Q325.7 31.9 326.9 31.1Q328.3 30.7 330 31.4Q330.6 33 330.4 34.1Q330.1 35 329.7 36.1Q329.2 37.2 328.6 38.5Q327.9 39.8 327.3 41.2Q326.6 42.7 326 44.1Q325.4 45.4 324.9 46.8Q324.5 47.9 324 49.1Q323.6 50.5 323.1 51.9Q322.5 53.4 322 54.9Q321.5 56.4 321.1 57.8Q320.6 59.2 320.2 60.5Q319.9 61.7 319.7 62.8Q319.5 63.6 319.4 64Q319.4 65 319.3 65.4Q319.2 65.6 319.5 65.9Q320.2 66 321.5 65.7Q322.1 65.5 322.9 65Q323.8 64.5 324.8 63.8Q325.9 63 327 62.2Q328.2 61.3 329.4 60.3Q330.6 59.3 331.8 58.3Q333 57.3 334.1 56.2Q335.1 55.2 336.1 54.2Q336.9 53.3 337.8 52.3Q338.6 51.2 339.5 50.1Q340.5 48.9 341.4 47.6Q342.3 46.3 343.2 45Q344.1 43.8 345 42.5Q345.8 41.3 346.6 40.1Q347.4 39.1 348.1 38.1Q348.7 37.2 349.2 36.5Q349.7 35.9 350.6 34.7Q351.3 34 354.5 34.9Q354.5 36.3 354.3 37.2Q354 38.5 353.9 39.3Q353.6 40.4 353.2 41.6Q352.8 42.9 352.4 44.4Q351.9 45.9 351.5 47.5Q351 49 350.6 50.6Q350.2 52 349.9 53.3Q349.6 54.5 349.5 55.4Q349.4 55.9 349.5 57.1Q349.6 57.8 349.8 58.3Q350.2 58.7 350.9 59Q352.1 59.2 352.7 59.3Q353.5 59.2 354.5 59Q355.6 58.8 356.8 58.5Q358 58.2 359.4 57.8Q360.8 57.3 362.2 56.8Q363.6 56.2 365.1 55.6Q366.5 55 367.5 54.6Q368.6 54.1 369.8 53.5Q371 52.9 372.2 52.2Q373.5 51.5 374.8 50.8Q376.2 50 377.5 49.3Q378.9 48.5 380.2 47.8Q381.6 47.1 382.9 46.4Q384.2 45.7 385.4 45Q386.6 44.5 387.7 43.9Q388.8 43.5 390.3 42.9Q391.9 42.3 393.5 41.8Q395.1 41.3 396.7 40.9Q398.2 40.5 399.7 40.2Q401 39.9 402.2 39.6Q403.3 39.4 404.3 39.2Q405 39 405 39Q404.3 39.3 403.4 39.5Q402.3 39.9 401.1 40.2Q399.8 40.6 398.4 41.1Q396.9 41.5 395.4 42.1Q393.8 42.6 392.2 43.2Q390.7 43.9 389.2 44.5Q388.2 45 387.2 45.6Q386 46.2 384.8 46.9Q383.6 47.6 382.3 48.3Q381 49.1 379.7 49.9Q378.4 50.7 377 51.5Q375.7 52.3 374.4 53.1Q373.1 53.8 371.9 54.6Q370.7 55.2 369.5 55.9Q368.5 56.5 367.5 57Q366 57.7 364.6 58.4Q363.1 59 361.7 59.7Q360.3 60.3 359 60.8Q357.7 61.3 356.4 61.8Q355.2 62.1 354.1 62.4Q353 62.6 351.9 62.8Q350.2 62.7 348.5 62.3Q346.9 61.4 345.6 60Q344.8 58.1 344.6 56.1Q344.7 54.8 344.9 53.6Q345.2 52.2 345.6 50.7Q346 49.2 346.5 47.6Q347.1 46.1 347.6 44.5Q348.1 43 348.6 41.6Q349.1 40.3 349.5 39.1Q349.8 38.2 350 37.5Q350.3 36.2 350.6 35.4Q350.8 35.8 353.6 36.8Q353.2 37.1 352.3 38.1Q351.8 38.6 351.3 39.3Q350.6 40.1 349.9 41Q349.1 42 348.3 43.1Q347.4 44.2 346.4 45.5Q345.5 46.7 344.5 48Q343.5 49.2 342.5 50.5Q341.5 51.7 340.6 52.8Q339.6 53.9 338.7 54.9Q337.9 55.8 336.8 56.9Q335.7 57.9 334.6 59Q333.4 60.1 332.2 61.1Q330.9 62.2 329.7 63.2Q328.5 64.1 327.4 65Q326.3 65.8 325.2 66.6Q324.3 67.2 323.4 67.8Q322.5 68.3 320.8 69Q319.1 69.3 317.3 68.9Q315.7 67.7 314.8 65.9Q314.6 64 314.7 62.8Q314.9 61.7 315.2 60.5Q315.6 59.1 316.1 57.8Q316.6 56.3 317.2 54.8Q317.8 53.3 318.4 51.8Q319 50.3 319.6 48.9Q320.1 47.6 320.6 46.4Q321.1 45.2 321.7 43.8Q322.4 42.4 323.2 41Q323.9 39.5 324.7 38.2Q325.4 36.9 326 35.7Q326.6 34.6 327 33.7Q327.3 33.1 327.4 33Q327.7 33.3 328.3 33.6Q327.9 33.6 327.1 34Q326 34.7 324.8 35.7Q324.2 36.3 323.4 37.2Q322.6 38.3 321.6 39.5Q320.7 40.8 319.6 42.2Q318.6 43.6 317.7 45Q316.7 46.3 315.9 47.5Q315.2 48.5 314.5 49.4Z"/></g></symbol></defs></svg>
 <a href="#reader" class="skip" data-copy="skip"><span class="first-zh">跳到正文</span><span class="first-en">Skip to content</span></a>
 <header class="masthead" id="masthead">
-  <a class="ident" href="#top" data-label="home"><span><svg aria-hidden="true" class="imprint" viewBox="0 0 70 48"><use href="#stamp"></use></svg></span></a>
+  <a class="ident" href="#top" data-label="home" aria-label="Harry Yu, home"><span><svg aria-hidden="true" class="imprint" viewBox="0 0 70 48"><use href="#stamp"></use></svg></span></a>
   <a href="#top" class="return" hidden><span data-icon="back"><svg viewBox="0 0 24 24" class="mark mark-back" aria-hidden="true" focusable="false"><path d="M21 12H3m8-8-8 8 8 8"/></svg></span><span class="return-name"></span></a>
-  <nav id="links" data-label="navigation">
+  <nav id="links" data-label="navigation" aria-label="Site navigation">
     <a href="#top" data-copy="mainPage" class="global-home"><span class="first-zh">首页</span><span class="first-en">Home</span></a>
     <a href="#about" data-copy="about"><span class="first-zh">关于</span><span class="first-en">About</span></a>
     <a href="#research" data-copy="research"><span class="first-zh">研究</span><span class="first-en">Research</span></a>
@@ -150,9 +181,9 @@
   </nav>
   <div class="way" role="group" hidden></div>
   <div class="tools">
-    <button id="lang" type="button" lang="en" aria-label="Read in English"><span class="first-zh">EN</span><span class="first-en">中</span></button>
-    <button id="palette" type="button" aria-label="深色"><span data-icon="light"><svg viewBox="0 0 24 24" class="mark mark-light" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 0 0 0 18a9 9 0 0 0 0-18Z"/><path stroke="none" fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg></span></button>
-    <button id="menu" type="button" aria-expanded="false" aria-controls="links" data-label="menu"><span></span></button>
+    <button id="lang" type="button" lang="zh-CN" aria-label="切换为中文"><span class="first-zh">EN</span><span class="first-en">中</span></button>
+    <button id="palette" type="button" aria-label="Switch to dark"><span data-icon="light"><svg viewBox="0 0 24 24" class="mark mark-light" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 0 0 0 18a9 9 0 0 0 0-18Z"/><path stroke="none" fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg></span></button>
+    <button id="menu" type="button" aria-expanded="false" aria-controls="links" data-label="menu" aria-label="Open site menu"><span></span></button>
   </div>
 </header>
 <main id="reader"><noscript><article class="plain"><h1>旅行手记 / Journals</h1><a href="../index.html#travel">返回首页 / Home</a><details id="text-neijiang"><summary>内江 <span lang="en">Neijiang</span>　小了一号的故乡 <span lang="en">One Size Smaller</span></summary><p lang="zh">2022 年 8 月 · 内江</p><p lang="zh">回来的那个晚上，天刚擦黑。屋檐下的灯一盏一盏亮起来，天边还剩最后一小块橘色。我放下行李出门，去走小时候放学走的那条路。</p>
@@ -369,7 +400,7 @@
 <p lang="en">By day I walked the lakeshore. The window of the Church of the Good Shepherd framed a cross, and behind it the snowline; the summit of Mt John belongs to the observatory, white domes standing shoulder to shoulder, and I held a hot chocolate up there, reading the names of the peaks off the direction plate one by one. Lake Pukaki was a blue that did not look quite real, and at the end of it stood Aoraki, Mount Cook.</p>
 <p lang="en">On the morning I reached Queenstown the sky caught fire, the Remarkables pressing down on a lake of violet light. Then, on a later morning, the cabin door opened at ten thousand feet: below were clouds, and below the clouds, snowy peaks and lakes. We fell for some thirty seconds, not enough time to think anything, only enough to look.</p>
 <p lang="en">Looking back, that trip was two postures: a whole night of looking up, and one short fall. Starlight that set out a million years ago settles on the lake; a person falls from ten thousand feet back to earth in a few minutes. Between the telescope and the parachute is one and the same sky. I had only gone around to its other side, to see it.</p><div class="plain-gallery"><a href="../assets/travel/newzealand/newzealand-01.webp"><img width="2000" height="1234" loading="lazy" alt="群山与湖水之间，天边的云被染成紫红色。" src="../assets/travel/newzealand/newzealand-01-thumb.webp"><span>Dawn over the Remarkables ♡</span></a><a href="../assets/travel/newzealand/newzealand-02.webp"><img width="750" height="1001" loading="lazy" alt="一台望远镜架在客厅的三脚架上。" src="../assets/travel/newzealand/newzealand-02-thumb.webp"><span>My 20kg companion</span></a><a href="../assets/travel/newzealand/newzealand-03.webp"><img width="2000" height="1335" loading="lazy" alt="一道白色航迹横过蓝天，湖对面是雪山。" src="../assets/travel/newzealand/newzealand-03-thumb.webp"><span>普卡基湖尽头的库克山</span></a><a href="../assets/travel/newzealand/newzealand-04.webp"><img width="2000" height="1351" loading="lazy" alt="教堂的十字架与窗外的雪线重叠在一起。" src="../assets/travel/newzealand/newzealand-04-thumb.webp"><span>好牧羊人教堂的窗</span></a><a href="../assets/travel/newzealand/newzealand-05.webp"><img width="2000" height="1335" loading="lazy" alt="一杯热饮放在栏杆旁，远处是湖面与群山。" src="../assets/travel/newzealand/newzealand-05-thumb.webp"><span>约翰山顶的热巧克力</span></a><a href="../assets/travel/newzealand/newzealand-06.webp"><img width="2000" height="1335" loading="lazy" alt="粉灰色的天空与群山倒映在安静的湖面上。" src="../assets/travel/newzealand/newzealand-06-thumb.webp"><span>雪线上最后一点晚霞</span></a><a href="../assets/travel/newzealand/newzealand-07.webp"><img width="1001" height="750" loading="lazy" alt="双人跳伞的一刻，身下是云层。" src="../assets/travel/newzealand/newzealand-07-thumb.webp"><span>一万英尺上的一跃</span></a><a href="../assets/travel/newzealand/newzealand-08.webp"><img width="2000" height="1567" loading="lazy" alt="圆形舷窗框住了蓝色湖水与连绵的雪山。" src="../assets/travel/newzealand/newzealand-08-thumb.webp"><span>舷窗里的雪山</span></a><a href="../assets/travel/newzealand/newzealand-09.webp"><img width="2000" height="1335" loading="lazy" alt="低矮的房门藏在绿草覆盖的小丘中。" src="../assets/travel/newzealand/newzealand-09-thumb.webp"><span>阴天的夏尔</span></a></div></details>
-<details id="text-iceland"><summary>冰岛 <span lang="en">Iceland</span>　寻找 25 号底片 <span lang="en">Negative No.25</span></summary><p lang="zh">2025 年 6 月 · 环岛一号公路</p><p lang="zh">《白日梦想家》里，沃特在杂志社洗了十六年底片，也做了十六年白日梦。直到 25 号底片失踪，他才第一次真正出发，一路跌进冰岛的公路与海。肖恩说，那张底片是“生命的精髓”。</p>
+<details id="text-iceland"><summary>冰岛 <span lang="en">Iceland</span>　寻找 25 号底片 <span lang="en">Negative No. 25</span></summary><p lang="zh">2025 年 6 月 · 环岛一号公路</p><p lang="zh">《白日梦想家》里，沃特在杂志社洗了十六年底片，也做了十六年白日梦。直到 25 号底片失踪，他才第一次真正出发，一路跌进冰岛的公路与海。肖恩说，那张底片是“生命的精髓”。</p>
 <p lang="zh">所以我也来了</p>
 <p lang="zh">沿一号公路顺时针：冰川舌从山谷垂进湖里，黑沙滩的浪比电影里更响，午夜的太阳迟迟不落，把每座山都描上金边。我背着相机沿教堂前的小路往上走，风大得像要把白日梦吹醒。</p>
 <p lang="zh">走到最后我大概明白了 25 号底片的谜底：它洗出来的不是风景，是那个放下犹豫、正在专注生活的人。在冰岛，我找到了属于我的那一张。</p>

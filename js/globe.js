@@ -979,9 +979,14 @@
           else rise();
         }
       },
-      { rootMargin: '72% 0px' }
+      { rootMargin: document.documentElement.dataset.arrival === 'lake' ? '-115px 0px 24px' : '72% 0px' }
     );
-    observer.observe(map);
+    // The sticky chart can intersect behind the lake even though
+    // none of its desk is exposed. Let the actual chapter set the
+    // boundary in that direction.
+    observer.observe(
+      document.documentElement.dataset.arrival === 'lake' ? map.closest('#travel') || map : map
+    );
 
     return {
       point: aim,

@@ -19,14 +19,54 @@
       });
     return copies;
   }
+  // Baked lighting belongs to the observatory. Do not hold back the
+  // cover, first biography or paper links while a night scene loads.
+  let lighting;
+  function lightMap(economy) {
+    if (T.shadows || !window.DecompressionStream) return Promise.resolve();
+    if (!lighting)
+      lighting = new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = economy ? 'art/proof/tekapo-light.js' : 'art/tekapo-light.js';
+        script.fetchPriority = 'high';
+        script.async = true;
+        script.onload = script.onerror = resolve;
+        document.head.append(script);
+      });
+    return lighting;
+  }
+  // The hosted page postpones the telescope scene and materials.
+  // The archive and the editable page already have these functions.
+  let programs;
+  function loadOptics() {
+    if (T.create) return Promise.resolve();
+    if (!programs)
+      programs = new Promise((resolve, reject) => {
+        const layer = document.createElement('script');
+        layer.src = 'js/tekapo/optics.js';
+        layer.fetchPriority = 'high';
+        layer.onload = () => (T.create ? resolve() : reject(Error('Missing renderer')));
+        layer.onerror = () => {
+          programs = undefined;
+          reject(Error('The optical view is unavailable'));
+        };
+        document.head.append(layer);
+      });
+    return programs;
+  }
   let shared;
   async function acquire() {
-    await localPlates();
+    await Promise.all([localPlates(), loadOptics()]);
     if (!shared) {
       const canvas = document.createElement('canvas');
       canvas.className = 'optical-view';
       canvas.setAttribute('aria-hidden', 'true');
-      const ready = T.create(canvas, (name) => (local ? T.local[name] : Print.asset(name)));
+      const web = !local && !window.personalAssets && document.documentElement.hasAttribute('data-hosted');
+      const ready = T.create(canvas, (name) => (local ? T.local[name] : Print.asset(name)), {
+        lightMap,
+        web,
+        compact: web && document.documentElement.hasAttribute('data-proof')
+      });
       shared = { canvas, ready };
     }
     const { canvas, ready } = shared;
@@ -78,6 +118,14 @@
       ride = null,
       requested = null;
 
+    let previewTimer = 0;
+    const wording = enter.firstChild.nodeValue;
+    function clearRequest() {
+      clearTimeout(previewTimer);
+      requested = null;
+      enter.removeAttribute('aria-busy');
+      if (enter.firstChild.nodeValue !== wording) enter.firstChild.nodeValue = wording;
+    }
     const point = () => Math.max(0, root.getBoundingClientRect().top + window.scrollY - bar);
     const eye = T.observer(stage, listen, awaken, () => {
       if (shown < 0.977) arrive(1, false);
@@ -104,7 +152,7 @@
         scrollTo({ top, behavior: 'instant' });
         progress = 1;
       }
-      plates.show(number, still ? null : surface?.scene, instant || still);
+      plates.show(number, still ? null : surface?.scene || null, instant || still || !surface);
       turn();
     }
     const restorePlate = (number) => {
@@ -188,13 +236,18 @@
     }
     function respond() {
       const old = still;
-      still = failed || reduced.matches || !window.WebGL2RenderingContext;
+      still =
+        failed ||
+        reduced.matches ||
+        !window.WebGL2RenderingContext ||
+        navigator.connection?.saveData === true;
       const inside = active && root.getBoundingClientRect().top < head.offsetHeight + 32;
       const near = shown > 0.697;
       shown = -1;
       progress = null;
       previous = 0;
-      ride = requested = null;
+      ride = null;
+      clearRequest();
       eye.stop(true);
       root.classList.toggle('walking', !still);
       const toAlbum = q('.open-exposures');
@@ -219,6 +272,8 @@
       skip.hidden = true;
       stage.style.removeProperty('--before');
       stage.style.removeProperty('--field');
+      stage.style.removeProperty('--standby');
+      root.classList.remove('contact-view');
       visible(guide, true);
       visible(panel, still);
       if (old !== still && inside && measure()) {
@@ -229,16 +284,20 @@
       turn();
     }
     function stop() {
-      ride = requested = null;
+      ride = null;
+      clearRequest();
     }
     function focusAfter(to) {
       requestAnimationFrame(() => {
-        if (!signal.aborted) (to ? (still ? back : motion) : enter).focus({ preventScroll: true });
+        if (!signal.aborted)
+          (to ? (still ? back : surface ? motion : q('.open-exposures')) : enter).focus({
+            preventScroll: true
+          });
       });
     }
-    function arrive(to, focus) {
+    function arrive(to, focus, preview = false) {
       if (!measure()) return;
-      requested = null;
+      clearRequest();
       if (still) {
         plates.show(0, null, true);
         // The shore can still be rising through the last edge of the
@@ -247,9 +306,18 @@
         if (focus) focusAfter(to);
         return;
       }
-      if (!surface) {
+      // Give the illuminated model a brief chance to finish. On a
+      // longer download, the two real camera prints already give access
+      // to M24 and the full album on the very same scroll track.
+      if (!surface && to && !preview) {
         requested = { to, focus };
+        enter.setAttribute('aria-busy', 'true');
+        enter.firstChild.nodeValue = Print.say('正在调焦…', 'Focusing…');
+        root.classList.add('contact-view');
         start();
+        previewTimer = setTimeout(() => {
+          if (!signal.aborted && requested) arrive(to, focus, true);
+        }, 419);
         return;
       }
       eye.stop();
@@ -257,7 +325,7 @@
       // between the two modes never flashes all eleven plates in reverse.
       let startY = scrollY;
       if (plates.current || startY > point() + rail) {
-        plates.show(0, surface.scene, false);
+        plates.show(0, surface?.scene || null, !surface);
         startY = point() + rail;
         scrollTo({ top: startY, behavior: 'instant' });
         progress = 1;
@@ -268,7 +336,13 @@
         566,
         to ? 5720 : 3120
       );
-      ride = { start: startY, when: performance.now(), duration, to, focus };
+      ride = {
+        start: startY,
+        when: performance.now(),
+        duration: surface ? duration : Math.min(1060, duration),
+        to,
+        focus
+      };
       awaken();
     }
     function travel(time) {
@@ -294,7 +368,7 @@
     function update(time) {
       raf = 0;
       if (!active || signal.aborted || document.hidden || !root.offsetHeight) return;
-      if (still || !surface) {
+      if (still) {
         if (!reduced.matches) {
           const gap = head.getBoundingClientRect().bottom - root.getBoundingClientRect().top;
           if (letter.active) letter.light(time, true);
@@ -339,7 +413,14 @@
       const print = moving ? 0 : clamp(Math.floor(dial + 0.5), 0, total);
       const switching = print !== plates.current;
       if (switching && stage.classList.contains('eye-set')) eye.stop();
-      plates.show(print, surface.scene, progress == null || Math.abs(plates.current - print) > 3);
+      plates.show(
+        print,
+        surface?.scene || null,
+        !surface ||
+          !root.classList.contains('on-air') ||
+          progress == null ||
+          Math.abs(plates.current - print) > 3
+      );
       const pair = plates.frame(time);
       const wanted = distance < 1 ? 0 : distance > span - 1 ? 1 : distance / span;
       const dt = clamp((time - previous) * 0.001, 0.001, 0.065);
@@ -365,7 +446,7 @@
       const t = T.distanceAlongRail(progress);
       const ready = t > 0.587 && distance < hold + h * 0.71;
       const seated = t >= 0.823;
-      const pose = eye.step(dt, ready && !ride, seated, pair.album);
+      const pose = eye.step(dt, Boolean(surface) && ready && !ride, seated, pair.album);
       const evening = letter.active ? letter.light(time, false) : tide.darken(distance, h, dt);
       const position = pose.join(',');
       if (
@@ -380,15 +461,20 @@
       shown = t;
       pupil = position;
       currentRevision = pair.revision;
-      try {
-        sunset = evening;
-        const view = surface.scene.draw(t, goal, pose, pair, sunset);
-        if (seated && ready) eye.setDepth(view.pupil[2] - pose[2]);
-      } catch {
-        fallback();
-        return;
+      sunset = evening;
+      if (surface) {
+        try {
+          const view = surface.scene.draw(t, goal, pose, pair, sunset);
+          if (seated && ready) eye.setDepth(view.pupil[2] - pose[2]);
+        } catch {
+          fallback();
+          return;
+        }
+        root.classList.add('on-air');
+      } else {
+        if (distance > 4) root.classList.add('contact-view');
+        value('--standby', smooth(0.15, 0.83, progress));
       }
-      root.classList.add('on-air');
       const lift = 1 - smooth(0.133, 0.334, t);
       // Never strand a reader between two partly legible states. Text
       // completes its own short fade even if the scroll wheel stops.
@@ -458,6 +544,7 @@
       tide.rest();
       plates.close();
       cancelAnimationFrame(raf);
+      clearTimeout(previewTimer);
       resize.disconnect();
       observer.disconnect();
       eye.stop(true);

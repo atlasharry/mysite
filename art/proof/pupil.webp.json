@@ -1,0 +1,10 @@
+{
+  "prompt": "Compact resolution of pupil computed from the same scene by tools/night-proof.cjs.",
+  "source": "art/light/pupil.webp",
+  "credit": "Plate materials by Harry Yu. Numerical sky uses ESA/Gaia/DPAC, and Tycho-2 via Astrometry.net.",
+  "sourceSha256": "7b5783fdaa2962fbd614dd8fca91d42281d31f0b7f73af98fc3a707e9574595e",
+  "width": 760,
+  "height": 760,
+  "quality": 89,
+  "sha256": "4fb2d1ad1a2ebf754d712b1b8bfecc233468be98642679ade444d329463d5914"
+}

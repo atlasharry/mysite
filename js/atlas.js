@@ -68,7 +68,7 @@
          style="${style};--tape:${tape}deg" aria-label="${Print.escape(details)}"
          aria-controls="trip-selected" aria-pressed="false">
         <span class="paper-mount" data-bearing>
-          ${image(source, { thumb: id !== 'newzealand', alt: '' })}
+          ${image(source, { thumb: id !== 'newzealand', alt: '', chapter: 'travel' })}
           <span class="scribble" lang="en"><span>${Print.escape(name)}</span></span>
         </span>
       </button>`;
@@ -79,14 +79,14 @@
         const label = say('翻阅邮票，', 'Browse stamps, ') + t(byId[id].context);
         return `<button type="button" class="desk-stamp" data-stamp="${id}" data-bearing
         aria-haspopup="dialog" aria-label="${Print.escape(label)}">
-        ${image(byId[id].letter, { thumb: true, alt: '' })}
+        ${image(byId[id].letter, { thumb: true, alt: '', chapter: 'travel' })}
       </button>`;
       })
       .join('');
     return `<div class="collection" role="group" aria-label="${say('选择照片定位', 'Choose a photograph to locate it')}">${printed}${labels}</div>`;
   }
 
-  function hangPrints(desk, listen, { choose, mark, previewPlace }) {
+  function hangPrints(desk, listen, { choose, mark, previewPlace, releasePlace }) {
     const gallery = Array.from(desk.querySelectorAll('.table-print'));
     const feature = desk.querySelector('.lead-trip');
     const table = desk.querySelector('.collection');
@@ -100,6 +100,7 @@
       preview = 0;
       lifted?.classList.remove('in-hand');
       lifted = null;
+      releasePlace();
     }
     function lift(print) {
       if (lifted === print || !print.isConnected || !print.clientWidth || window.Light.active) return;
@@ -155,20 +156,39 @@
       mark(print);
       fit(print);
     }
+    function glance(print, keyboard = false) {
+      const origin = scrollY;
+      previewPlace(
+        print.dataset.view,
+        true,
+        () =>
+          lifted === print &&
+          print.isConnected &&
+          !window.Light.active &&
+          (keyboard
+            ? document.activeElement === print
+            : Math.abs(scrollY - origin) < 4 && print.contains(document.elementFromPoint(x, y))),
+        keyboard
+      );
+    }
     for (const print of gallery) {
       listen(print, 'pointermove', (e) => {
         if (e.pointerType !== 'mouse' || e.buttons || (e.clientX === x && e.clientY === y)) return;
         // Wait for a resting pointer, not just time inside a large photo.
-        if (lifted === print || (preview && Math.hypot(e.clientX - x, e.clientY - y) < 4)) return;
+        if ((lifted === print || preview) && Math.hypot(e.clientX - x, e.clientY - y) < 4) return;
         x = e.clientX;
         y = e.clientY;
+        if (lifted === print) {
+          glance(print);
+          return;
+        }
         clearTimeout(preview);
         const origin = scrollY;
         preview = setTimeout(() => {
           preview = 0;
           if (Math.abs(scrollY - origin) > 3 || !print.contains(document.elementFromPoint(x, y))) return;
           lift(print);
-          previewPlace(print.dataset.view);
+          glance(print);
         }, 117);
       });
       listen(print, 'pointerleave', lower);
@@ -176,7 +196,7 @@
       listen(print, 'focus', () => {
         if (print.matches(':focus-visible')) {
           lift(print);
-          previewPlace(print.dataset.view);
+          glance(print, true);
         }
       });
       listen(print, 'blur', lower);
@@ -187,6 +207,10 @@
     for (const stamp of desk.querySelectorAll('[data-stamp]'))
       listen(stamp, 'click', () => Light.stamps(byId[stamp.dataset.stamp], stamp));
     listen(window, 'resize', lower, { passive: true });
+    listen(window, 'blur', lower);
+    listen(window, 'keydown', (event) => {
+      if (event.key === 'Escape') lower();
+    });
     return lower;
   }
 
@@ -209,7 +233,9 @@
     const onMap = say('点照片，查看位置', 'Pick a photo to locate it');
     const readIt = say('再点一次，读手记', 'Select it again to read');
     const onChart = say('数字表示邻近的地点数', 'Numbers group nearby places');
-    root.innerHTML = `<div class="travel-table${alreadyOpen ? ' unfolded' : ''}" id="${id}">
+    Print.setPage(
+      root,
+      `<div class="travel-table${alreadyOpen ? ' unfolded' : ''}" id="${id}">
       <div class="atlas-pair">
         <div class="atlas-dock">
         <div class="travel-centre">
@@ -246,7 +272,8 @@
         </div>
         ${worktable()}
       </div>
-    </div>`;
+    </div>`
+    );
 
     const q = (s) => root.querySelector(s);
     const desk = q('.travel-table');
@@ -256,6 +283,24 @@
     const events = new AbortController();
     const listen = (node, event, fn, opts = {}) =>
       node.addEventListener(event, fn, { ...opts, signal: events.signal });
+    // Do not strand an empty paper window if a single connection drops.
+    // Only the other size of this same public print can stand in. A
+    // reader who requested data saving never downloads a larger image.
+    listen(
+      collection,
+      'error',
+      (event) => {
+        const photo = event.target;
+        if (!photo.matches('img') || photo.dataset.originalPrint || window.personalAssets) return;
+        const file = photo.getAttribute('src');
+        if (!/^(assets\/travel|art\/letters)\/[\w/-]+\.webp$/.test(file)) return;
+        photo.dataset.originalPrint = file;
+        const thumb = file.endsWith('-thumb.webp');
+        const alternate = thumb ? file.replace('-thumb.webp', '.webp') : file.replace('.webp', '-thumb.webp');
+        photo.src = thumb && navigator.connection?.saveData ? file : alternate;
+      },
+      { capture: true }
+    );
     const map = q('.map-body'),
       chart = q('.chart'),
       pins = q('.pins'),
@@ -281,7 +326,9 @@
     const near = matchMedia('(pointer:coarse)');
     let globe;
     const maxZoom = 24;
-    let picked = null;
+    let picked = null,
+      borrowed = null,
+      resting = 0;
     function setGuide(print = null) {
       if (picked && picked !== print) {
         picked.setAttribute('aria-label', picked.dataset.location);
@@ -300,6 +347,7 @@
       collection.inert = open;
       // Opening the map keeps the last photograph in the visitor's
       // hand. A new pin selection can still replace it.
+      releasePlace();
       setGuide(picked);
     }
     const centre = q('.travel-centre');
@@ -315,20 +363,46 @@
       y: height * 0.5 + (y - view.y) * density * view.z
     });
 
-    // A click owns the destination until another explicit choice. A
-    // passing photo can still lift without changing the title, the pin
-    // or the stamp that will open at the end of the pointer's path.
-    function previewPlace(id, follow = true) {
-      if (!picked) choose(id, false, follow);
+    // A quick crossing on the way to the title or stamps must never
+    // replace the place the visitor has picked. Resting on another
+    // photograph can still turn the globe for a look. Its borrowed
+    // caption ends when the hand leaves, exactly like the lifted print.
+    const facing = () => borrowed || selected;
+    function releasePlace() {
+      clearTimeout(resting);
+      if (!borrowed || dead) return;
+      borrowed = null;
+      globe?.point(selected);
+      showCaption(selected);
+      setGuide(picked);
+    }
+    function previewPlace(id, follow = true, remains, keyboard = false) {
+      if (!picked) {
+        choose(id, false, follow);
+        return;
+      }
+      if (!remains || borrowed === id) return;
+      clearTimeout(resting);
+      if (selected === id) return;
+      resting = setTimeout(() => {
+        if (dead || !picked || !remains() || desk.classList.contains('unfolded')) return;
+        borrowed = id;
+        guide.textContent = keyboard
+          ? say('按回车选中这里', 'Press Enter to select')
+          : say('点击照片选中这里', 'Click to select this place');
+        globe?.point(id);
+        showCaption(id);
+      }, 360);
     }
     function choose(id, immediate = false, follow = true) {
       if (!byId[id]) return;
+      clearTimeout(resting);
       if (follow) globe?.point(id, immediate);
       else globe?.hold(id);
-      if (selected === id && !immediate) return;
+      if (selected === id && !immediate && !borrowed) return;
+      borrowed = null;
       selected = id;
       setGuide();
-      const item = byId[id];
       if (follow && !immediate && !globe?.active && view.z > 1.01 && !pointer.size) {
         const point = points.find((p) => p.id === id);
         const at = project(point.x, point.y);
@@ -336,6 +410,15 @@
           go({ x: point.x, y: point.y, z: Math.min(view.z, 2.18) });
         }
       }
+      for (const print of prints) {
+        const current = print.dataset.view === id;
+        print.setAttribute('aria-pressed', String(current));
+        print.classList.toggle('chosen', current);
+      }
+      showCaption(id);
+    }
+    function showCaption(id) {
+      const item = byId[id];
       feature.href = route(item);
       feature.dataset.frameKey = item.key;
       const where = Print.escape(t(item.context));
@@ -343,16 +426,11 @@
           <h3${id === 'busan' && Print.lang() === 'zh' ? ' lang="ko"' : ''}>${text(item.title)} ${icon('next')}</h3></div>`;
       feature.setAttribute('aria-label', [detail, t(item.context), t(item.title)].join(say('，', ', ')));
       root.dataset.place = id;
-      for (const print of prints) {
-        const current = print.dataset.view === id;
-        print.setAttribute('aria-pressed', String(current));
-        print.classList.toggle('chosen', current);
-      }
       selectPin();
     }
     function selectPin() {
       globe?.selection();
-      for (const part of pieces) part.node.classList.toggle('current', part.ids.includes(selected));
+      for (const part of pieces) part.node.classList.toggle('current', part.ids.includes(facing()));
     }
 
     const normalize = ({ x, y, z }) => {
@@ -730,7 +808,7 @@
     observer.observe(map);
     if (window.Globe)
       globe = window.Globe.attach(map, {
-        current: () => selected,
+        current: facing,
         choose: (id) => previewPlace(id, false),
         dismiss,
         popup: pickGroup,
@@ -741,7 +819,12 @@
       });
     // ResizeObserver's first delivery runs after layout, including on
     // return from an article where the map previously had no size.
-    const lower = hangPrints(q('.atlas-pair'), listen, { choose, mark: setGuide, previewPlace });
+    const lower = hangPrints(q('.atlas-pair'), listen, {
+      choose,
+      mark: setGuide,
+      previewPlace,
+      releasePlace
+    });
     choose(selected, true);
     if (heldPlace === selected) setGuide(prints.find((print) => print.dataset.view === selected));
     return {

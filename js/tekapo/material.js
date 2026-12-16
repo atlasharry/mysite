@@ -462,7 +462,18 @@
     const data = T.shadows;
     if (!data || !window.DecompressionStream || data.count !== count) return null;
     try {
-      const [visibility, field] = await Promise.all([unpack(data.access), unpack(data.shingle)]);
+      // Planar, lower bandwidth data has the same physical channels
+      // and vertex order as the full hemisphere bake.
+      function channels(block) {
+        if (!data.planar) return block;
+        const packed = new Uint8Array(block.length);
+        const n = block.length / 5;
+        for (let c = 0; c < 5; c++) for (let i = 0; i < n; i++) packed[i * 5 + c] = block[c * n + i];
+        return packed;
+      }
+      const [visibility, field] = (await Promise.all([unpack(data.access), unpack(data.shingle)])).map(
+        channels
+      );
       const w = data.w,
         h = data.h;
       if (visibility.length !== 5 * count || field.length !== 5 * w * h) return null;

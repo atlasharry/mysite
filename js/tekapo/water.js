@@ -103,8 +103,9 @@
     vec3 clearAir=mix(vec3(.015,.031,.07),vec3(.053,.081,.132),skyline);
     // Directions outside the camera's plate continue on the same sky.
     vec2 ext=vec2(az*(.5/PI)+.5,max(alt,.0)*(2./PI));
-    vec3 faint=textureLod(nightDome,ext,scatter).rgb;
-    vec3 farGlow=textureLod(nightDome,ext,max(5.,scatter)).rgb;
+    float density=log2(float(textureSize(nightDome,0).x)/4096.);
+    vec3 faint=textureLod(nightDome,ext,max(0.,scatter+density)).rgb;
+    vec3 farGlow=textureLod(nightDome,ext,max(5.,scatter)+density).rgb;
     vec3 darkSky=clearAir+farGlow*1.064+max(faint-farGlow,-.04)*1.497;
     // A measured stellar core tightens only a peak already present on
     // the long exposure. The broad glow stays on the original plate.

@@ -1,0 +1,15 @@
+{
+  "prompt": "Triangular college pennant with doubled canvas ties for the About wall. Original mesh, felt, pins and lettering set in local Newsreader by tools/campus.py. Proportions and two-line lettering inspired by the owner-supplied reference. No copied image data.",
+  "legend": "Carnegie Mellon",
+  "school": "Carnegie Mellon University",
+  "role": "portfolio decoration",
+  "size": [
+    800,
+    278
+  ],
+  "engine": "Blender Cycles 5.3.1",
+  "samples": 36,
+  "threads": 6,
+  "sha256": "4fe5508cd12e1ed17133eaa7c4303f402a9f5e5cc3afbcdb9968b2d7417d84b0",
+  "createdAt": "2026-12-15T04:21:54.968141+00:00"
+}

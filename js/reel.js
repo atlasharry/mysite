@@ -22,12 +22,282 @@
     });
   }
 
+  // The little pool of light belongs to the two real controls. It has
+  // no hit area, focus stop, timer gate, or effect on the page's scroll.
+  function invite() {
+    const root = document.documentElement;
+    const mast = document.getElementById('masthead');
+    const language = document.getElementById('lang');
+    const theme = document.getElementById('palette');
+    let lamp, label, timer, cleanup, observer;
+    const storageKey = 'studio-switches-shown';
+    function remember() {
+      try {
+        localStorage.setItem(storageKey, '1');
+      } catch {
+        // In a private window the in-memory state still lasts for this page.
+      }
+    }
+    function dismiss(event) {
+      const active = root.dataset.invite === 'visible';
+      if (root.dataset.invite && event?.target?.closest?.('#lang, #palette')) remember();
+      delete root.dataset.invite;
+      clearTimeout(timer);
+      if (!active) return;
+      observer?.disconnect();
+      lamp.classList.add('spent');
+      cleanup = setTimeout(() => lamp.remove(), reduced.matches ? 0 : 380);
+    }
+    function place() {
+      if (!lamp?.isConnected) return;
+      const a = language.getBoundingClientRect();
+      const b = theme.getBoundingClientRect();
+      const cap = mast.getBoundingClientRect();
+      const x = (a.left + b.right) * 0.5;
+      const y = (b.top + b.bottom) * 0.5;
+      lamp.style.left = x - cap.left + 'px';
+      lamp.style.top = y - cap.top + 'px';
+      lamp.style.width = b.right - a.left + 'px';
+      const half = label.offsetWidth * 0.5;
+      const end = Math.max(0, x + half + 12 - cap.right);
+      label.style.setProperty('--shift', end + 'px');
+      const top = document.querySelector('#home-name').getBoundingClientRect().top;
+      // Keep clear of the name on short landscape displays and large text.
+      const gap = Math.min(
+        24,
+        top - y - label.offsetHeight - 5,
+        innerHeight * 0.134 - y - label.offsetHeight
+      );
+      const beside =
+        gap < 22 &&
+        a.left - document.getElementById('links').getBoundingClientRect().right > label.offsetWidth + 14;
+      lamp.classList.toggle('beside', beside);
+      lamp.style.setProperty('--down', Math.max(15, gap) + 'px');
+    }
+    function show() {
+      if (root.dataset.invite !== 'pending') return;
+      if (
+        document.hidden ||
+        (document.body.dataset.mode && document.body.dataset.mode !== 'book') ||
+        !['', '#top', '#home'].includes(location.hash) ||
+        scrollY > 2 ||
+        mast.classList.contains('open')
+      )
+        return dismiss();
+      root.dataset.invite = 'visible';
+      lamp = document.createElement('span');
+      lamp.className = 'switch-light';
+      lamp.setAttribute('aria-hidden', 'true');
+      label = document.createElement('span');
+      label.textContent = Print.say('语言与主题', 'Language & theme');
+      lamp.append(label);
+      mast.append(lamp);
+      place();
+      observer = new ResizeObserver(place);
+      observer.observe(mast);
+      observer.observe(language);
+      observer.observe(label);
+      remember();
+      timer = setTimeout(dismiss, 3650);
+    }
+    function dispose() {
+      dismiss();
+      clearTimeout(cleanup);
+      lamp?.remove();
+    }
+    return { show, dismiss, dispose };
+  }
+
+  // The light cue uses the same motor time as the strip, including after
+  // a late first paint or a slow draw. Interaction returns the actual UI.
+  function houseLights(stage) {
+    const mast = document.getElementById('masthead');
+    const credit = stage.querySelector('.credit');
+    const screen = stage.querySelector('.screen');
+    const strip = stage.querySelector('.gate');
+    const root = document.documentElement;
+    let previous = {},
+      mounted = false;
+    function set(node, key, amount) {
+      const v = document.hidden ? 0 : Math.round(amount * 10000) * 0.0001;
+      if (previous[key] === v) return;
+      previous[key] = v;
+      node.style.setProperty('--' + key, String(v));
+    }
+    const ease = (t, a, b) => {
+      const q = clamp((t - a) / (b - a), 0, 1);
+      return q * q * (3 - 2 * q);
+    };
+    // Continue the existing cue from the instantaneous level. A change of
+    // input must not bring up the whole room in a single screen refresh.
+    function use(state) {
+      const t = state.seconds;
+      const settled = t - Projection.stopTime;
+      const release = state.exit || 0;
+      const approach = ease(t, 0.78, 1.533);
+      const paper = root.dataset.theme === 'light';
+      const forward = paper ? ease(settled, 0.746, 1.163) : ease(settled, 0.699, 1.196);
+      const player = ease(t, 1.176, 2.326) * (1 - ease(settled, -0.244, 1.215));
+      const glow = state.beam;
+      const out = state.lamp;
+      const lit = (x) => x + (1 - x) * release;
+      mounted = true;
+      // The paper near the credit catches the room light first.
+      // The opposite edge is still in shade as the film relaxes.
+      set(stage, 'room-weight', paper ? out ** 1.26 : out);
+      set(stage, 'paper-shadow', paper ? ease(out, 0, 0.645) : 0);
+      set(screen, 'bloom', (0.098 + 0.871 * glow) * out);
+      set(screen, 'take-light', (0.19 + 0.792 * glow) * out);
+      set(credit, 'name-weight', lit(1 - approach + forward));
+      set(credit, 'name-in', lit(ease(t, 2.1, 3.89)));
+      set(credit, 'role-in', lit(ease(settled, 0.923, 1.382)));
+      set(strip, 'player-lift', player * (1 - release));
+      set(mast, 'shade-weight', (0.43 + 0.54 * glow) * (1 - ease(settled, -0.247, 1.248)) * (1 - release));
+      // Change ink as the penumbra clears the navigation and the two
+      // corner links, slightly later than the paper under the credit.
+      root.classList.toggle('day-desk', out < (paper ? 0.365 : 0.53));
+      // Once the illuminated inscription on the emulsion goes dark,
+      // let the paper credit appear beside the printed name.
+      set(credit, 'trace', lit(paper ? ease(settled, 0.755, 1.181) : ease(settled, 0.761, 1.206)));
+    }
+    function clear() {
+      if (!mounted) return;
+      root.classList.remove('day-desk');
+      for (const [node, props] of [
+        [mast, ['shade-weight']],
+        [stage, ['room-weight', 'paper-shadow']],
+        [screen, ['bloom', 'take-light']],
+        [credit, ['name-weight', 'name-in', 'role-in', 'trace']],
+        [strip, ['player-lift']]
+      ]) {
+        for (const prop of props) node.style.removeProperty('--' + prop);
+      }
+      previous = {};
+      mounted = false;
+    }
+    return { use, clear };
+  }
+  // A single stop on the way from the monogram to the navigation.
+  // It belongs to the opening. Nothing is added to the reading pages.
+  function projectorKey(press) {
+    const mast = document.getElementById('masthead');
+    const stamp = mast.querySelector('.ident'),
+      links = mast.querySelector('nav');
+    const key = document.createElement('button');
+    key.type = 'button';
+    key.className = 'projector-key';
+    key.hidden = true;
+    key.innerHTML =
+      '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">' +
+      '<g class="forward"><circle opacity=".26" cx="12" cy="12" r="10.1"/><circle class="read" pathLength="100" cx="12" cy="12" r="10.1" stroke-dasharray="100" transform="rotate(-90 12 12)"/>' +
+      '<path d="M8.5 8.4 13.5 12 8.5 15.6Z" fill="currentColor" stroke-width=".65"/><path d="M15 8.2v7.6"/></g>' +
+      '<g class="rewind"><path d="M3.7 9A8.9 8.9 0 1 1 4 16M3.5 4.8v4.5H8"/><path d="M10.3 8.5 15.9 12l-5.6 3.5Z" fill="currentColor" stroke-width=".7"/></g></svg><span></span>';
+    const text = key.querySelector('span'),
+      ruler = key.querySelector('.read');
+    stamp.after(key);
+    let enabled = false,
+      previous;
+    function measure() {
+      if (!enabled || !stamp.offsetWidth || mast.matches('.open,.reading')) return;
+      const after = stamp.getBoundingClientRect().right;
+      const available = links.getBoundingClientRect().left - after;
+      if (available < 24.5) {
+        key.classList.add('tight');
+        return;
+      }
+      key.classList.remove('tight');
+      const gap = available < 30 ? 0.2 : Math.min(26, Math.max(1, (available - 44) * 0.166));
+      const room = available - gap - Math.min(4, gap);
+      key.style.setProperty('--key-left', after - mast.getBoundingClientRect().left + gap + 'px');
+      key.style.setProperty('--key-space', Math.max(24, room) + 'px');
+      const em = parseFloat(getComputedStyle(key).fontSize) || 13;
+      key.classList.toggle('short', room < 26 + (Print.lang() === 'en' ? 6.65 : 5.7) * em);
+      const brief = room < 26 + (Print.lang() === 'en' ? 3.775 : 2.729) * em;
+      // Keep an actual word on a small phone. At an enlarged type
+      // setting the labelled icon can use the whole remaining space.
+      const shortSkip = key.classList.contains('running') && !key.classList.contains('pending');
+      const width = Print.lang() === 'en' ? (shortSkip ? 2.46 : 3.46) : 2.31;
+      const fit = Math.min(em, (room - 1.35) / width);
+      key.classList.toggle('symbol', brief);
+      key.classList.toggle('word', brief && fit >= Math.max(11.5, 0.84 * em));
+      key.style.setProperty('--key-size', fit.toFixed(2) + 'px');
+    }
+    const resize = new ResizeObserver(measure);
+    for (const item of [stamp, mast, links, mast.querySelector('.tools')]) resize.observe(item);
+    function update(available, playing, preparing) {
+      enabled = Boolean(available);
+      const screening = Boolean(playing),
+        pending = Boolean(preparing);
+      key.hidden = !enabled;
+      if (!enabled) return;
+      const label = pending
+        ? Print.say('取消重放', 'Cancel replay')
+        : screening
+          ? Print.say('跳过片头', 'Skip intro')
+          : Print.say('重看片头', 'Replay intro');
+      const brief = pending
+        ? Print.say('取消', 'Cancel')
+        : screening
+          ? Print.say('跳过', 'Skip')
+          : Print.say('重看', 'Replay');
+      key.classList.toggle('running', screening || pending);
+      key.classList.toggle('pending', pending);
+      key.setAttribute('aria-label', label);
+      key.title = label;
+      text.textContent = label;
+      key.dataset.brief = brief;
+      measure();
+    }
+    key.addEventListener('click', press);
+    return {
+      button: key,
+      update,
+      tick(t) {
+        const step = Math.round(t * 300);
+        if (step === previous) return;
+        previous = step;
+        ruler.setAttribute('stroke-dashoffset', (step / 3).toFixed(2));
+      },
+      close() {
+        resize.disconnect();
+        key.remove();
+      }
+    };
+  }
   function mount(stage, callbacks) {
+    const house = houseLights(stage);
     let canvas = stage.querySelector('.ribbon'),
       surface = null;
     const title = stage.querySelector('.frame-link'),
       arrows = stage.querySelectorAll('[data-turn]');
-    const state = { frame: initial, bend: 0, mouseX: 0, mouseY: 0, draw: 0, scroll: 0, flatness: 0 };
+    const state = {
+      frame: initial,
+      bend: 0,
+      mouseX: 0,
+      mouseY: 0,
+      draw: 0,
+      shutter: 0,
+      beam: 0,
+      shot: 0,
+      shift: 0,
+      transport: 0,
+      negative: 0,
+      lamp: 0,
+      seated: 0,
+      slide: 0,
+      hub: 0,
+      mounted: 0,
+      cameraRoom: 0,
+      threading: 0,
+      sway: 0,
+      rate: 0,
+      pressure: 0,
+      approach: 0,
+      colour: 1,
+      flight: 0,
+      scroll: 0,
+      flatness: 0
+    };
     let destination = initial,
       velocity = 0,
       drag = null,
@@ -62,6 +332,10 @@
     const smallViewport = matchMedia('(max-width:700px)');
     const controls = stage.querySelector('.roll-controls');
     const instruction = controls.querySelector('.drag-cue');
+    const indexCue = document.createElement('button');
+    indexCue.className = 'frame-index-cue';
+    indexCue.type = 'button';
+    instruction.after(indexCue);
 
     function caption(n, force = false) {
       const next = at(n).index;
@@ -70,18 +344,326 @@
       const entry = reel[current];
       stage.dataset.frame = entry.no;
       callbacks.caption(title, entry);
+      // A touch screen has no hover label. Set the medium above the
+      // linked title and reserve a line for both gestures on tall screens.
+      title.dataset.program = controls.querySelector('.roll-kind').textContent;
+      indexCue.textContent = Print.say('点画格看目录', 'Tap a frame for the index');
+      const name = Print.t(entry.title);
+      indexCue.setAttribute(
+        'aria-label',
+        Print.say('在作品目录中查看《' + name + '》', 'Show ' + name + ' in the work index')
+      );
     }
-    caption(initial, true);
+    const early = window.FirstVisit;
+    if (early?.active) destination = state.frame = early.index;
+    caption(round(state.frame), true);
+
+    const root = document.documentElement;
+    const welcome = invite();
+    let firstRun = new AbortController();
+    if (early?.active) {
+      if (root.dataset.leader) root.dataset.leader = 'gate';
+      delete root.dataset.invite;
+    }
+    let stock = early?.takeStock?.();
+    const lowData = navigator.connection?.saveData;
+    const compact = Boolean(stock?.compact || (!local && !window.personalAssets && performance.now() > 1020));
+    const useSmall = lowData || smallViewport.matches;
+    let feed = root.dataset.leader === 'ready' ? { previous: null, elapsed: 0 } : null;
+    let invitation;
+    let dismissWait;
+    // The instruction belongs to the interactive roll. Do not ask for
+    // a swipe that would end the very shot the visitor is watching.
+    function markGate(animate) {
+      if (root.dataset.leader !== 'ready') return;
+      const visible = animate && getComputedStyle(controls).visibility === 'visible';
+      root.dataset.leader = 'gate';
+      if (!animate || reduced.matches || !controls.animate || visible) return;
+      controls.animate(
+        [
+          { opacity: 0, transform: 'translate3d(0,5px,0)' },
+          { opacity: 1, transform: 'translate3d(0,0,0)' }
+        ],
+        { duration: 429, easing: 'cubic-bezier(.27,.72,.27,1)' }
+      );
+    }
+    let windingDown = null,
+      rethread = null;
+    const key = projectorKey(() => {
+      if (rethread || feed) takeOver();
+      else if (
+        !blocked &&
+        !transition &&
+        !drag &&
+        !grip &&
+        usable &&
+        surface &&
+        !document.hidden &&
+        !reduced.matches
+      )
+        replay();
+    });
+    let atTop = scrollY < 3;
+    function keyLabel() {
+      atTop = scrollY < 3;
+      key.update(
+        (feed || usable) &&
+          atTop &&
+          !reduced.matches &&
+          !navigator.connection?.saveData &&
+          stage.offsetHeight > 0,
+        feed,
+        rethread
+      );
+    }
+    function cancelReplay() {
+      if (!rethread) return;
+      const job = rethread;
+      rethread = null;
+      clearTimeout(job.timer);
+      job.stop?.(null);
+      stage.classList.remove('threading');
+      if (job.armed && job.surface === surface) {
+        surface.cinema(null);
+        wake();
+      }
+      keyLabel();
+    }
+    async function replay() {
+      takeOver();
+      if (windingDown) standby();
+      cancelMotion();
+      const job = (rethread = { surface });
+      const active = () => rethread === job && surface === job.surface && !document.hidden && !blocked;
+      const wait = new Promise((finish) => {
+        job.stop = finish;
+        job.timer = setTimeout(() => finish(null), compact ? 4800 : 3100);
+      });
+      firstRun = new AbortController();
+      listen();
+      keyLabel();
+      key.tick(0.67);
+      try {
+        if (current !== initial) warm(initial);
+        const program = Projection.flightImages(null, compact);
+        const arrivals = Promise.all([program, load(initial, true), load(initial - 1), load(0)]);
+        const plates = await Promise.race([arrivals, wait]);
+        if (!active() || !plates || !plates.slice(1).every(Boolean)) return;
+        // Let the glass darken over the existing position before swapping
+        // prints. No barrier is put over the links or the film during load.
+        stage.classList.add('threading');
+        await Promise.race([new Promise((done) => setTimeout(done, 172)), wait]);
+        if (!active()) return;
+        clearTimeout(job.timer);
+        job.armed = true;
+        surface.cinema(plates[0]);
+        const start = Projection.leader(initial, 0);
+        await surface.prime(start, active);
+        if (!active()) return;
+        velocity = state.mouseX = state.mouseY = pointerX = pointerY = state.draw = 0;
+        destination = state.frame = initial;
+        previous = state.scroll = state.flatness = 0;
+        pointer = dial = null;
+        caption(initial, true);
+        stage.classList.remove('resting', 'turned');
+        rethread = null;
+        feed = { previous: null, elapsed: 0 };
+        root.dataset.leader = 'ready';
+        house.use(start);
+        key.tick(0);
+        keyLabel();
+        stage.classList.remove('threading');
+        wake();
+      } catch {
+        // A lost optional sheet leaves the current work operable.
+      } finally {
+        clearTimeout(job.timer);
+        if (rethread === job) cancelReplay();
+      }
+    }
+    function standby() {
+      windingDown = null;
+      house.clear();
+      stage.style.removeProperty('--board-edge');
+      delete root.dataset.leader;
+      stage.classList.remove('winding', 'lamp-on', 'at-lens');
+      for (const k of [
+        'exit',
+        'holdMS',
+        'person',
+        'pan',
+        'scatter',
+        'slide',
+        'hub',
+        'mounted',
+        'spindleOrigin',
+        'cameraRoom',
+        'threading',
+        'rate',
+        'shutter',
+        'shift',
+        'pressure',
+        'sway',
+        'seated',
+        'lamp',
+        'beam',
+        'shot',
+        'transport',
+        'approach'
+      ])
+        state[k] = 0;
+      state.colour = 1;
+      state.guard = state.optical = null;
+    }
+    function brake(now) {
+      if (!windingDown) return false;
+      const drop = windingDown;
+      const time = max(0, (now - drop.at) * 0.001);
+      const t = max(time, 0.463 * easeBetween(state.scroll, 0, 0.46));
+      if (t >= 0.463 || document.hidden || reduced.matches) {
+        standby();
+        return false;
+      }
+      const bent = drop.bend;
+      Object.assign(state, drop.roll(t));
+      state.bend += bent * state.exit;
+      const blend = easeBetween(state.scroll, 0, 0.024);
+      if (blend > 0) stage.style.setProperty('--board-edge', (25 * blend - 25).toFixed(2) + '%');
+      house.use(state);
+      if (state.exit > 0.441) stage.classList.remove('at-lens');
+      return true;
+    }
+    function releaseFeed(snap = false) {
+      if (!feed) return;
+      feed = null;
+      stock?.stop?.();
+      stock = null;
+      dismissWait?.(null);
+      dismissWait = null;
+      const brakeHere = !snap && shown && usable && visible && !blocked && state.seconds != null;
+      stage.classList.remove('winding', 'lamp-on');
+      markGate(brakeHere);
+      if (brakeHere) {
+        const at = performance.now();
+        windingDown = { at, bend: 0, roll: Projection.disengage({ ...state }) };
+        brake(at);
+      } else {
+        standby();
+        state.frame = destination;
+        state.bend = 0;
+      }
+      keyLabel();
+      stage.dataset.frame = at(round(destination)).no;
+      caption(destination);
+      wake();
+    }
+    function takeOver(event) {
+      // Reading the opening in another language or changing the paper
+      // does not ask the transport to stop. Consume the welcome cue,
+      // leaving the current exposure, motor and replay state intact.
+      const onSwitch = event?.target?.closest?.('#lang, #palette');
+      const changing = event?.type === 'beforetranslation' || event?.type === 'paperchange';
+      const choosing =
+        onSwitch &&
+        (event.type === 'pointerdown' ||
+          event.type === 'click' ||
+          (event.type === 'keydown' && ['Enter', ' '].includes(event.key)));
+      if ((feed || rethread) && (changing || choosing)) {
+        clearTimeout(invitation);
+        welcome.dismiss(event);
+        return;
+      }
+      if (
+        event?.target instanceof Node &&
+        key.button.contains(event.target) &&
+        (event.type === 'pointerdown' ||
+          event.type === 'click' ||
+          (event.type === 'keydown' && ['Enter', ' '].includes(event.key)))
+      )
+        return;
+      if (event?.type === 'keydown' && event.key === 'Tab') return;
+      if (event?.type === 'scroll' && scrollY < 1 && !feed?.previous) return;
+      if (event?.type === 'visibilitychange' && !document.hidden) return;
+      if (event?.type === 'keydown' && ['Meta', 'Alt', 'Shift', 'Control'].includes(event.key)) return;
+      firstRun.abort();
+      cancelReplay();
+      clearTimeout(invitation);
+      welcome.dismiss(event);
+      // Hand off to the brake at the current shaft position. A deliberate
+      // pull can take control while the mechanism is coming to rest.
+      releaseFeed(reduced.matches || document.hidden);
+    }
+    function listen() {
+      const notice = { signal: firstRun.signal, passive: true };
+      for (const event of [
+        'pointerdown',
+        'wheel',
+        'keydown',
+        'click',
+        'scroll',
+        'beforetranslation',
+        'paperchange',
+        'popstate',
+        'hashchange',
+        'pagehide'
+      ])
+        window.addEventListener(event, takeOver, notice);
+      document.addEventListener('visibilitychange', takeOver, notice);
+    }
+    if (feed || root.dataset.invite) {
+      listen();
+      if (!feed) invitation = setTimeout(welcome.show, 520);
+    }
+    keyLabel();
+    function advanceFilm(now) {
+      if (!feed) return false;
+      if (reduced.matches || state.scroll > 0 || scrollY > 1 || drag || grip || transition || pending) {
+        takeOver();
+        return false;
+      }
+      if (feed.previous === null) {
+        stage.classList.add('winding', 'fed');
+        // Show a first-time visitor the two preference keys while the
+        // projector threads. No new message follows the final credit.
+        if (root.dataset.invite === 'pending') welcome.show();
+        atRest = false;
+      }
+      const t = Projection.advanceClock(feed, now);
+      Object.assign(state, Projection.leader(initial, t, feed.period));
+      if (root.dataset.invite === 'visible' && state.seconds > 1.483) welcome.dismiss();
+      key.tick(t);
+      stage.classList.toggle('lamp-on', state.beam > 0.06);
+      stage.classList.toggle('at-lens', state.seconds > 0.77 && state.seconds < Projection.stopTime + 0.533);
+      house.use(state);
+      if (state.seconds > Projection.stopTime + 1.359) markGate(true);
+      if (t >= 1) {
+        releaseFeed(true);
+        return false;
+      }
+      // The compensator is stationary only in the reference frame
+      // of the illuminated exposure. Every part of the roll keeps moving.
+      draw();
+      wake();
+      return true;
+    }
 
     // The high-resolution version of the photograph in the gate is the
     // only upgrade on slow connections. A bounded cache limits GPU memory.
-    const lowData = navigator.connection?.saveData;
-    const useSmall = lowData || smallViewport.matches;
     const pendingTextures = new Set();
     function put(i, image, big) {
       const old = textures.get(i);
       if (old?.big && !big) return;
-      const maxWidth = big ? (i === 0 ? 2000 : useSmall ? 828 : 1350) : useSmall ? 402 : 576;
+      const maxWidth = big
+        ? i === 0
+          ? 2000
+          : useSmall
+            ? 828
+            : 1350
+        : i === initial && feed
+          ? 640
+          : useSmall
+            ? 402
+            : 576;
       const ratio = min(1, maxWidth / image.naturalWidth, (big ? 966 : 610) / image.naturalHeight);
       let source = image;
       if (ratio < 0.92) {
@@ -103,29 +685,32 @@
         else unavailable();
       }
     }
-    async function load(n, big = false) {
+    async function load(n, big = false, retry = false) {
       const it = at(n),
         i = it.index;
       const localSrc = local && window.localFilm?.[i];
       if (localSrc) big = originalFirst.includes(i);
       const existing = textures.get(i);
-      if (existing && (!big || existing.big)) {
+      if (existing && !existing.proof && (!big || existing.big)) {
         existing.last = performance.now();
         return true;
       }
+      if (!big && !retry && requests.has(i + 'H')) return requests.get(i + 'H');
       const key = i + (big ? 'H' : 'S');
       if (requests.has(key)) return requests.get(key);
       const task = (async () => {
-        const img = new Image();
+        const img = (!big && i === initial && stock?.coast) || new Image();
         img.decoding = 'async';
-        img.fetchPriority = big && originalFirst.includes(i) ? 'high' : 'low';
+        const inFront =
+          (!booted && abs(modular(i - round(destination), reel.length)) < 2) || (big && i === current);
+        img.fetchPriority = inFront || (big && !compact && originalFirst.includes(i)) ? 'high' : 'low';
         const file = it.picture.src + (big ? '.webp' : '-thumb.webp');
         if (localSrc) img.src = 'data:image/webp;base64,' + localSrc;
-        else img.src = callbacks.asset(file);
+        else if (!img.src) img.src = callbacks.asset(file);
         try {
           await img.decode();
         } catch {
-          if (big && !localSrc && !textures.has(i)) return load(i, false);
+          if (big && !localSrc && (!textures.has(i) || textures.get(i)?.proof)) return load(i, false, true);
           return false;
         }
         if (!img.naturalWidth) return false;
@@ -139,13 +724,65 @@
         requests.delete(key);
       }
     }
+    // One 33 KB contact sheet lets an early visitor handle all
+    // 25 frames, including on an expensive first connection. It is
+    // never used as the final print or the picture in the viewer.
+    let admit;
+    const earlyTurn = new Promise((resolve) => {
+      admit = resolve;
+    });
+    let developing;
+    function proofStrip() {
+      if (booted || local || window.personalAssets) return;
+      if (developing) return developing;
+      const print = early?.contact || new Image();
+      if (!print.src) {
+        print.decoding = 'async';
+        print.fetchPriority = 'high';
+        print.src = 'art/light/workprint.webp';
+      }
+      developing = print
+        .decode()
+        .then(() => {
+          if (booted || (feed && !compact) || print.naturalWidth !== 740 || print.naturalHeight !== 500)
+            return;
+          for (let i = 0; i < reel.length; i++) {
+            if (textures.has(i)) continue;
+            const source = document.createElement('canvas');
+            source.width = 144;
+            source.height = 96;
+            const ctx = source.getContext('2d', { alpha: false });
+            ctx.drawImage(print, 2 + (i % 5) * 148, 2 + Math.floor(i / 5) * 100, 144, 96, 0, 0, 144, 96);
+            textures.set(i, { source, big: false, proof: true, last: 0 });
+          }
+          admit(Array(reel.length).fill(true));
+          return true;
+        })
+        .catch(() => false);
+      return developing;
+    }
+    if (early?.contact) proofStrip();
+    function waitForPrint() {
+      if (booted) return;
+      stage.classList.add('awaiting-print');
+      stage.querySelector('.screen').setAttribute('aria-busy', 'true');
+      proofStrip();
+    }
+    function offerPrint() {
+      stage.classList.remove('awaiting-print');
+      stage.querySelector('.screen').removeAttribute('aria-busy');
+    }
     function warm(n) {
+      if (compact && textures.size === reel.length) {
+        for (const delta of [0, -1, 1]) load(n + delta);
+        return;
+      }
       const extra = canvas.width > 2.23 * canvas.height ? 3 : 0;
       for (let i = -5 - extra; i <= 8 + extra; i++) load(n + i);
     }
     function sharpen(index) {
       if (local || lowData || !booted) return;
-      if (index === initial) load(0, true);
+      if (index === initial && !compact && !useSmall) load(0, true);
       load(index, true).then(() => {
         const sharp = [...textures].filter(([, t]) => t.big).sort((a, b) => b[1].last - a[1].last);
         const keep = useSmall ? 3 : 5;
@@ -168,9 +805,14 @@
       });
     }
     function unavailable() {
+      releaseFeed(true);
+      delete root.dataset.leader;
+      if (root.dataset.invite) invitation = setTimeout(welcome.show, 480);
       returnStrip();
       surface = null;
+      offerPrint();
       stage.classList.add('without-surface');
+      key.update(false);
       stage.classList.remove('has-surface', 'resting');
       usable = false;
       booted = true;
@@ -182,6 +824,8 @@
       bindCanvas();
     }
     function fallback() {
+      if (booted) takeOver();
+      if (windingDown) standby();
       returnStrip();
       if (surface?.flat) return unavailable();
       try {
@@ -284,7 +928,8 @@
       const stop = until - Math.log1p(Math.exp((until - y) * 39)) / 39;
       const shift = (stop - drift * easeBetween(y, 0, 0.286)) * heightOnPage;
       credit.style.transform = 'translate3d(0,' + shift + 'px,0)';
-      credit.style.opacity = String(1 - easeBetween(y, until - 0.104, until + 0.036));
+      const ink = 1 - easeBetween(y, until - 0.104, until + 0.036);
+      credit.style.opacity = windingDown ? 'calc(' + ink + ' * var(--name-weight, 1))' : String(ink);
       // The lower controls leave at the same pace as the film, preserving
       // the white gap beneath the last row of perforations.
       gate.style.transform = 'translate3d(0,' + 0.685 * min(0.17, y) * heightOnPage + 'px,0)';
@@ -376,19 +1021,22 @@
         else if (showing !== null) showNote(showing);
         if (!shown && usable) {
           shown = true;
+          offerPrint();
           stage.classList.add('has-surface');
+          if (!feed) delete root.dataset.leader;
         }
       }
     }
     function tick(now) {
       raf = 0;
-      if (!visible || blocked || document.hidden) return;
+      if (!visible || blocked || document.hidden || rethread?.armed) return;
       const dt = previous ? clamp((now - previous) / 1000, 1 / 240, 0.05) : 1 / 60;
       previous = now;
       if (invalidate) {
         surface?.resize();
         invalidate = false;
       }
+      if (advanceFilm(now)) return;
       let moving = advanceDial(dt);
       if (transition) {
         const tr = transition;
@@ -430,6 +1078,19 @@
         ['mouseX', pointerX],
         ['mouseY', pointerY],
         ['draw', tension],
+        ['beam', 0],
+        ['shot', 0],
+        ['shift', 0],
+        ['transport', 0],
+        ['lamp', 0],
+        ['cameraRoom', 0],
+        ['threading', 0],
+        ['seated', 0],
+        ['hub', 0],
+        ['mounted', 0],
+        ['pressure', 0],
+        ['approach', 0],
+        ['sway', 0],
         ['bend', clamp(push * 0.137, -1, 1)]
       ]) {
         if (instant || abs(goal - state[key]) < 0.001) state[key] = instant ? 0 : goal;
@@ -438,6 +1099,10 @@
           state[key] += (goal - state[key]) * (1 - exp(-dt * rate));
           moving = true;
         }
+      }
+      if (windingDown) {
+        windingDown.bend += (clamp(push * 0.137, -1, 1) - windingDown.bend) * (1 - exp(-dt * 14.4));
+        if (brake(now)) moving = true;
       }
       if (!transition) {
         const index = at(round(state.frame)).index;
@@ -470,6 +1135,7 @@
       }
     }
     function cancelMotion() {
+      if (feed || rethread) takeOver();
       clearTimeout(wheel);
       grip = 0;
       pointer = null;
@@ -482,6 +1148,7 @@
       warm(n);
       if (action) pending = action;
       if (!surface || !booted) {
+        waitForPrint();
         state.frame = n;
         caption(n);
         if (!surface && booted) {
@@ -499,16 +1166,19 @@
       wake();
     }
     function turn(by) {
+      if (feed) takeOver();
       velocity = 0;
       settle(round(destination) + by);
     }
     function choose(n, snap = false) {
+      if (feed) takeOver();
       const i = at(n).index,
         delta = modular(i - destination, reel.length);
       if (snap) {
         cancelMotion();
         velocity = 0;
         destination = state.frame = i;
+        waitForPrint();
         caption(i);
         warm(i);
         wake();
@@ -532,7 +1202,10 @@
     function hit(e) {
       if (!surface || transition || blocked) return null;
       const r = canvas.getBoundingClientRect();
-      return surface.hit(e.clientX - r.left, e.clientY - r.top);
+      const n = surface.hit(e.clientX - r.left, e.clientY - r.top);
+      // Until the cut, all exposures belong to the same journal.
+      // A drag can still take the film straight out of the gate.
+      return n !== null && state.shot > 0.58 && feed ? initial : n;
     }
     // One fixed link below the centre, one subtitle on a neighbouring
     // exposure only when a mouse actually rests there. Keep the label
@@ -553,7 +1226,8 @@
       held = showing = null;
     }
     function showNote(n) {
-      if (!pointer || drag || grip || transition || blocked || pending || abs(velocity) > 0.02) return;
+      if (feed || !pointer || drag || grip || transition || blocked || pending || abs(velocity) > 0.02)
+        return;
       const line = surface?.subtitle(n);
       if (!line) return clearNote();
       const text = Print.t(at(n).title);
@@ -572,7 +1246,7 @@
       subtitle.classList.add('exposed');
     }
     function cursor(n) {
-      if (n !== held) {
+      if (!feed && n !== held) {
         clearNote();
         held = n;
         if (n !== null && abs(n - state.frame) > 0.85 && abs(n - state.frame) < 1.1) {
@@ -582,6 +1256,11 @@
           }, 274);
         }
       }
+      const hint =
+        n === null || feed || windingDown || drag
+          ? ''
+          : Print.say('点画格，在作品目录中查看', 'Click a frame to open the work index');
+      if (canvas.title !== hint) canvas.title = hint;
       canvas.style.cursor = n === null ? '' : passage && state.scroll >= 0.076 ? 'pointer' : 'grab';
     }
     let gestures;
@@ -589,7 +1268,7 @@
       gestures?.abort();
       gestures = new AbortController();
       function onBoth(type, fn, options = {}) {
-        for (const node of [canvas, title, instruction])
+        for (const node of [canvas, title, instruction, indexCue])
           node.addEventListener(type, fn, { ...options, signal: gestures.signal });
       }
       // A touch produces a compatibility click after pointerup. If the
@@ -600,7 +1279,11 @@
       controls.addEventListener(
         'click',
         (e) => {
-          if (pulledTitle && e.detail && (instruction.contains(e.target) || title.contains(e.target))) {
+          if (
+            pulledTitle &&
+            e.detail &&
+            (instruction.contains(e.target) || indexCue.contains(e.target) || title.contains(e.target))
+          ) {
             e.preventDefault();
             e.stopImmediatePropagation();
           }
@@ -609,6 +1292,7 @@
         { capture: true, signal: gestures.signal }
       );
       instruction.addEventListener('click', () => turn(1), { signal: gestures.signal });
+      indexCue.addEventListener('click', () => callbacks.open(reel[current]), { signal: gestures.signal });
       canvas.addEventListener('click', (e) => {
         const act = activation;
         activation = null;
@@ -628,11 +1312,27 @@
         const onTitle = e.currentTarget !== canvas;
         if (onTitle && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return;
         const waiting = !usable;
-        const n = onTitle
+        // A tap during the travelling shot catches the print. It should
+        // not take someone out of the film before a title is visible.
+        const catchPrint = !onTitle && feed?.previous != null && root.dataset.leader === 'ready';
+        let n = onTitle
           ? current
           : waiting
-            ? Projection.pickPrint(frameHost.getBoundingClientRect(), initial, e.clientX, e.clientY)
+            ? Projection.pickPrint(
+                frameHost.getBoundingClientRect(),
+                initial,
+                e.clientX,
+                e.clientY,
+                root.hasAttribute('data-leader')
+              )
             : hit(e);
+        if (
+          waiting &&
+          !onTitle &&
+          n !== null &&
+          (root.dataset.leader || stage.classList.contains('awaiting-print'))
+        )
+          n = current;
         // A touch may begin in the space beside the emulsion. Carry the
         // roll if it becomes a horizontal swipe. A tap there does nothing.
         if (n === null && (e.pointerType === 'mouse' || waiting || passage)) return;
@@ -652,6 +1352,7 @@
           n,
           start: state.frame,
           onTitle,
+          catchPrint,
           span: onTitle ? min(252, surface.span) : surface.span,
           v: 0,
           pulled: false,
@@ -662,7 +1363,17 @@
         wake();
       });
       onBoth('pointermove', (e) => {
-        if (transition || blocked || !surface) return;
+        if (transition || blocked) return;
+        if (exposureTap?.waiting && e.pointerId === exposureTap.id) {
+          const dx = e.clientX - exposureTap.x;
+          if (abs(dx) > 7 && abs(dx) > abs(e.clientY - exposureTap.y) * 1.16) {
+            stage.classList.add('pulling');
+            if (!reduced.matches) stage.style.setProperty('--first-pull', Math.tanh(dx / 144) * 32 + 'px');
+            proofStrip();
+          }
+          return;
+        }
+        if (!surface) return;
         if (drag && drag.id === e.pointerId) {
           const dx = e.clientX - drag.x,
             dy = e.clientY - drag.y;
@@ -695,6 +1406,8 @@
         if (exposureTap?.id === e.pointerId) {
           const act = exposureTap;
           exposureTap = null;
+          stage.classList.remove('pulling');
+          stage.style.removeProperty('--first-pull');
           if (e.type === 'pointerup' && (passage || act.waiting)) {
             const dx = e.clientX - act.x,
               dy = e.clientY - act.y;
@@ -725,6 +1438,7 @@
           settle(target);
         } else if (
           !act.onTitle &&
+          !act.catchPrint &&
           act.n !== null &&
           e.type === 'pointerup' &&
           Math.hypot(e.clientX - act.x, e.clientY - act.y) < 10
@@ -738,6 +1452,7 @@
           pointerX = pointerY = 0;
           pointer = null;
           canvas.style.cursor = '';
+          canvas.removeAttribute('title');
           wake();
         }
       });
@@ -780,7 +1495,13 @@
       if (!stage.classList.contains('without-surface') || e.button !== 0) return;
       const key = stage.querySelector('.roll-alt')
         ? destination
-        : Projection.pickPrint(frameHost.getBoundingClientRect(), initial, e.clientX, e.clientY);
+        : Projection.pickPrint(
+            frameHost.getBoundingClientRect(),
+            initial,
+            e.clientX,
+            e.clientY,
+            root.hasAttribute('data-leader')
+          );
       if (key !== null) callbacks.open(at(key));
     });
     function resized() {
@@ -804,6 +1525,7 @@
       (entries) => {
         visible = entries.at(-1).isIntersecting || !!(transition && stage.offsetHeight);
         if (visible) {
+          keyLabel();
           if (!blocked && !transition)
             state.scroll = reduced.matches ? 0 : clamp(scrollY / max(1, stage.offsetHeight), 0, 1);
           if (!ready && !blocked && document.body.dataset.mode === 'book') launch();
@@ -811,6 +1533,7 @@
           wake();
         } else {
           dial = null;
+          if (windingDown) standby();
           returnStrip();
           if (transition) endTransition();
         }
@@ -820,10 +1543,13 @@
     watcher.observe(stage);
     document.addEventListener('visibilitychange', () => {
       previous = 0;
+      if (document.hidden && windingDown) standby();
       if (document.hidden && transition) endTransition();
       if (!document.hidden) wake();
     });
     reduced.addEventListener('change', () => {
+      if (reduced.matches) takeOver();
+      keyLabel();
       state.scroll = reduced.matches ? 0 : clamp(scrollY / max(1, stage.offsetHeight), 0, 1);
       invalidate = true;
       wake();
@@ -837,6 +1563,8 @@
       }
     }
     function receiveScroll() {
+      if (window.scrollY > 1 && (feed || rethread)) takeOver();
+      if (window.scrollY < 3 !== atTop) keyLabel();
       if (!visible || blocked || document.body.style.position === 'fixed' || reduced.matches) return;
       const goal = clamp(window.scrollY / max(1, stage.offsetHeight), 0, 1);
       if (goal === (dial?.goal ?? state.scroll)) return;
@@ -887,6 +1615,9 @@
             setTimeout(done, 0);
           });
     async function boot() {
+      const program = feed && Projection.flightImages(stock).catch(() => null);
+      if (!feed) stock = null;
+      const contact = compact && proofStrip();
       await localImages();
       const ratio = innerWidth / max(1, innerHeight);
       const near = ratio < 0.8 ? [0, 1, -1, 2, 3, 4, 5, -2] : [0, 1, -1, 2, 3, 4, 5, 6, 7, -2, -3];
@@ -895,7 +1626,30 @@
       if (span > 2.73) near.push(-5, 9);
       if (span > 3.49) near.push(-6, 10);
       if (span > 4.15) near.push(-7, 11);
-      const arrivals = Promise.all(near.map((delta) => load(initial + delta, !useSmall && abs(delta) < 2)));
+      const selected = round(state.frame);
+      const shore = compact && feed ? load(initial) : Promise.resolve(true);
+      const normals = () =>
+        Promise.all(
+          near.map((delta) =>
+            load(selected + delta, !compact && ((!useSmall && abs(delta) < 2) || (feed && delta === 0)))
+          )
+        );
+      // On constrained connections avoid making eight thumbnails
+      // compete with the moving stock. A damaged or very late proof
+      // still has the original roll as a fallback.
+      const arrivals = contact
+        ? (async () => {
+            let timer;
+            const done = await Promise.race([
+              contact,
+              new Promise((resolve) => {
+                timer = setTimeout(resolve, 1250);
+              })
+            ]);
+            clearTimeout(timer);
+            return done ? earlyTurn : normals();
+          })()
+        : normals();
       // Decode visible prints while the browser installs the controls.
       // Keep each setup task small enough to yield to real input.
       await stepAside();
@@ -911,8 +1665,32 @@
       stage.dataset.renderer = surface.flat ? 'canvas' : 'webgl';
       await stepAside();
       surface.resize();
-      const ok = await arrivals;
+      const ok = await Promise.race([arrivals, earlyTurn]);
       if (!ok[0] || !ok[1] || !ok[2]) return unavailable();
+      if (feed) {
+        // A missing or delayed optional scene can never hold up the
+        // actual index or a visitor already operating the page.
+        let timer;
+        const plates = await Promise.race([
+          Promise.all([program, shore]).then(([film, ok]) => (ok ? film : null)),
+          new Promise((resolve) => {
+            dismissWait = resolve;
+            timer = setTimeout(() => resolve(null), compact ? 4380 : 2380);
+          })
+        ]);
+        dismissWait = null;
+        if (!plates) stock?.stop?.();
+        stock = null;
+        clearTimeout(timer);
+        if (feed && plates && !ok.includes(false)) {
+          try {
+            surface.cinema(plates);
+          } catch {
+            releaseFeed(true);
+          }
+        } else if (feed) releaseFeed(true);
+        if (!feed && root.dataset.invite) invitation = setTimeout(welcome.show, 520);
+      }
       await stepAside();
       let since = performance.now();
       for (const [i, entry] of textures) {
@@ -929,17 +1707,35 @@
           since = performance.now();
         }
       }
+      if (feed && surface && !document.hidden) {
+        const target = surface;
+        await target.prime(Projection.leader(initial, 0), () => Boolean(feed && surface === target));
+        if (!surface) return;
+      }
       usable = true;
       booted = true;
+      keyLabel();
       invalidate = true;
       wake();
-      if (!lowData && useSmall && !local && visible && !blocked) {
+      if (compact && !blocked && visible) {
+        // The compact roll already has its 640 px original. Rescaling
+        // the larger file on the main thread can cost several exposures.
+        // A resting frame asks for that image in sharpen().
+        const focus = at(round(destination)).index;
+        if (!feed) load(focus, !lowData);
+        warm(focus);
+      }
+      if (!lowData && useSmall && !local && visible && !blocked && !compact) {
         load(initial, true);
-        load(0, true);
+        // On a phone the side picture only occupies a narrow band.
+        // Defer its 2000 px texture until the viewer turns to that work.
+        if (!feed) load(0, true);
       }
     }
 
+    if (root.dataset.arrival) stage.classList.add('away');
     function launch() {
+      stage.classList.remove('away');
       if (!ready)
         ready = boot().catch((error) => {
           console.warn('Film unavailable:', error.message);
@@ -947,7 +1743,7 @@
         });
       return ready;
     }
-    if (!location.hash || location.hash === '#top') launch();
+    if (!location.hash || ['#home', '#top'].includes(location.hash)) launch();
     function endTransition() {
       if (!transition) return;
       const tr = transition;
@@ -1001,12 +1797,14 @@
       return move(show, rect, cover);
     }
     return {
+      prepare: launch,
       choose,
       turn,
       unfold,
       enlarge,
       endTransition,
       refresh() {
+        keyLabel();
         caption(round(destination), true);
         invalidate = true;
         wake();
@@ -1018,11 +1816,13 @@
         return !usable ? 'static' : surface?.flat ? 'canvas' : surface ? 'webgl' : 'static';
       },
       get idle() {
-        return !raf && !transition;
+        return !raf && !transition && !feed && !windingDown && !rethread;
       },
       pause(flag) {
         blocked = flag;
         if (flag) {
+          takeOver();
+          if (windingDown) standby();
           dial = null;
           returnStrip();
           pending = pointer = null;
@@ -1032,20 +1832,37 @@
           if (stage.offsetHeight && scrollY < stage.offsetHeight) {
             visible = true;
             state.scroll = clamp(scrollY / stage.offsetHeight, 0, 1);
-            if (!ready && document.body.dataset.mode === 'book') launch();
+            // A shared chapter positions the page later in this turn.
+            // Leave the projector off until its real viewport is near.
+            if (!ready && document.body.dataset.mode === 'book')
+              requestAnimationFrame(() => {
+                if (!blocked && !ready && scrollY < stage.offsetHeight) launch();
+              });
           }
           invalidate = true;
           wake();
         }
       },
+      proof(index) {
+        return textures.get(index)?.source;
+      },
+      pendingProof() {
+        return developing;
+      },
       async preload() {
         await launch();
-        await Promise.all(reel.map((_, i) => load(i)));
+        await Promise.all(reel.map((_, i) => (compact && textures.has(i) ? true : load(i))));
       },
       stop() {
+        takeOver();
+        if (windingDown) standby();
+        key.close();
+        welcome.dispose();
         gestures?.abort();
         clearNote();
         subtitle.remove();
+        indexCue.remove();
+        delete title.dataset.program;
         removeEventListener('wheel', measureNotch);
         removeEventListener('scroll', receiveScroll);
         stage.removeEventListener('focusin', wake);
@@ -1070,4 +1887,5 @@
       if (window.dispatchEvent(event)) location.hash = 'all/' + item.key;
     }
   });
+  window.FirstVisit?.mount(window.Reel);
 })();

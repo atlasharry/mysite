@@ -1,24 +1,51 @@
 /* Navigation is a book of addressable works. Neither an article nor a
    contact sheet is a dialog. Use the browser history to return to the
    very same paragraph, map view and frame. */
-(() => {
+(function openBook() {
   'use strict';
+  // Measuring an unstyled map would grow the height of its own
+  // container on every layout. Wait here only for the remaining CSS.
+  const style = document.querySelector('link[data-body-style]');
+  if (style && style.dataset.bodyStyle !== 'ready') {
+    style.addEventListener('load', openBook, { once: true });
+    return;
+  }
   // Preserve the printed alternatives intact when only part of the
   // programme arrives. A missing enhancement such as WebGL does not
   // take the ordinary journal reader or the vector map out of service.
   if (!window.Print || !window.Book || !window.Pages || !window.Light || !window.ReadingPlace) return;
-  if (
-    !Print.readerOnly &&
-    (!window.Chapters ||
-      !window.Atlas ||
-      !window.Scope ||
-      !window.Tekapo?.walk ||
-      !window.Wall ||
-      !window.Research ||
-      !window.Colophon ||
-      !window.Passage)
-  )
-    return;
+  if (!Print.readerOnly && (!window.Chapters || !window.Research || !window.Reel)) return;
+  function roomsReady() {
+    return Boolean(
+      window.Atlas && window.Scope && window.Tekapo?.walk && window.Wall && window.Colophon && window.Passage
+    );
+  }
+  // A work and its index can be opened together before the map or
+  // observatory are ready. Keep a single navigation controller. If the
+  // visitor is still on the cover or a chapter, the preface continues
+  // to handle input until the full chapter layouts have arrived.
+  let rooms = null;
+  if (!Print.readerOnly && !roomsReady()) {
+    const tail = document.querySelector('script[data-rooms]');
+    if (!tail) return;
+    const key = location.hash.slice(1);
+    const work = Object.hasOwn(Book.byKey, key) || Book.illustration(key) || Book.skyPosition(key) >= 0;
+    if (!work && !Print.directory(key)) {
+      const observer = new AbortController();
+      const retry = () => {
+        observer.abort();
+        openBook();
+      };
+      tail.addEventListener('load', retry, { signal: observer.signal });
+      addEventListener('hashchange', retry, { signal: observer.signal });
+      addEventListener('load', () => observer.abort(), { once: true, signal: observer.signal });
+      return;
+    }
+    rooms = new Promise((done) => {
+      tail.addEventListener('load', () => done(roomsReady()), { once: true });
+      tail.addEventListener('error', () => done(false), { once: true });
+    });
+  }
   const { readerOnly, header, byId, back, t, say, home, prefers, isPrimary } = Print;
   const main = byId('mainContent'),
     reader = byId('reader'),
@@ -46,6 +73,55 @@
     section = 'top',
     switching = 0,
     activeEntry = null;
+  // A forwarded article stands on its own. Only build the other
+  // rooms on the first trip back to the book or its work index.
+  let bound = false;
+  let releaseCover;
+  function bindChapters() {
+    releaseCover?.();
+    bound = true;
+    return Chapters.render();
+  }
+  // On a slow arrival the first two pages and the film may already
+  // be live when the rest of the scripts finish loading. Keep the
+  // projector's frame budget until the visitor needs the next room.
+  function firstChapters() {
+    const top = byId('top');
+    if (
+      !document.documentElement.hasAttribute('data-hosted') ||
+      !top?.classList.contains('winding') ||
+      !byId('research')?.querySelector('[data-bound-page]') ||
+      scrollY > 0 ||
+      readKey() !== 'top'
+    )
+      return bindChapters();
+    const events = new AbortController();
+    const restore = (event) => {
+      if (bound || (event?.type === 'scroll' && !scrollY)) return;
+      if (event?.type === 'focusin' && event.target.closest?.('#masthead, #top')) return;
+      if (event?.type === 'keydown' && !event.ctrlKey && !event.metaKey && event.key !== 'End') return;
+      bindChapters();
+      // Refresh the section marker directly. The scroll handler
+      // would close a menu the visitor may just have opened.
+      requestAnimationFrame(sync);
+    };
+    let ticket;
+    const watch = new MutationObserver(() => {
+      if (document.documentElement.hasAttribute('data-leader')) return;
+      watch.disconnect();
+      ticket = setTimeout(restore, 80);
+    });
+    watch.observe(document.documentElement, { attributeFilter: ['data-leader'] });
+    for (const type of ['beforeprint', 'keydown', 'focusin', 'scroll'])
+      addEventListener(type, restore, { capture: true, passive: true, signal: events.signal });
+    releaseCover = () => {
+      events.abort();
+      watch.disconnect();
+      clearTimeout(ticket);
+      releaseCover = null;
+    };
+    return window.bindFirstPages?.();
+  }
   let previousUrl = '',
     recalculate = false,
     lastFocus = null,
@@ -67,6 +143,7 @@
     }
     if (Object.hasOwn(shortcuts, hash)) hash = shortcuts[hash];
     if (Print.directory(hash)) return 'all';
+    if (hash.startsWith('research/')) return 'research';
     const shared = Book.illustration(hash);
     if (shared) return shared.entry.key;
     if (Book.skyPosition(hash) >= 0) return Book.night.key;
@@ -78,6 +155,10 @@
     return id;
   }
   function titleFor(k) {
+    if (k === 'research') {
+      const row = window.Research?.current();
+      if (row) return row.querySelector('.citation').textContent + ' · ' + say('余城宇', 'Harry Yu');
+    }
     if (byKey[k]) return t(byKey[k].title) + ' · ' + say('余城宇', 'Harry Yu');
     if (k === 'all') return say('作品目录 · 余城宇', 'Work index · Harry Yu');
     return say('余城宇 · Harry Yu｜导演与 AI 研究者', initialTitle);
@@ -100,8 +181,12 @@
     header.dataset.surface = value;
     Print.surround();
   }
+  let pageY = scrollY,
+    clearJump = 0;
   function sync() {
     recalculate = false;
+    const skipped = Math.abs(scrollY - pageY) > innerHeight * 0.5;
+    pageY = scrollY;
     header.classList.toggle('solid', scrollY > 12 || mode === 'sheet');
     if (mode === 'entry') {
       paperColour();
@@ -116,7 +201,8 @@
       if (id === 'mapWrap' || (mode === 'sheet' && id === 'top')) continue;
       if (byId(id)?.getBoundingClientRect().top <= threshold) target = id;
     }
-    if (scrollY > 100 && scrollY + innerHeight >= document.documentElement.scrollHeight - 4) target = 'astro';
+    if (bound && scrollY > 100 && scrollY + innerHeight >= document.documentElement.scrollHeight - 4)
+      target = 'astro';
     section = target;
     if (mode === 'sheet' && header.classList.contains('reading') !== (target === 'all')) {
       if (target === 'all') sheetAddress();
@@ -135,6 +221,11 @@
       const r = element.getBoundingClientRect();
       if (r.top <= y && r.bottom >= y) ink = tone;
     }
+    if (skipped && ink !== currentStyle) {
+      cancelAnimationFrame(clearJump);
+      header.classList.add('page-jump');
+      clearJump = requestAnimationFrame(() => header.classList.remove('page-jump'));
+    }
     styleOf(ink);
     for (const a of nav) {
       const on = a.hash === '#' + chapterOf(section);
@@ -152,6 +243,81 @@
   const marker = ReadingPlace.read,
     restoreMark = ReadingPlace.restore;
   const rememberPosition = ReadingPlace.watch(() => switching);
+  // Back and Forward initiated by the browser do not run freeze().
+  // Keep one cursor per history entry, even when the same essay occurs
+  // twice. Write the paragraph to that entry only when reading pauses.
+  // A separate tab opened from the public link starts at the beginning.
+  let readingID, pendingLine, lineTimer;
+  const lastOffset = 'studio-reload-offset';
+  function keepLine(event) {
+    clearTimeout(lineTimer);
+    const line = pendingLine;
+    pendingLine = null;
+    if (
+      !line ||
+      line.id !== readingID ||
+      line.work !== key ||
+      history.state?.pageId !== line.id ||
+      history.state.viewer ||
+      Light.active ||
+      mode !== 'entry'
+    )
+      return;
+    if (event) {
+      // An immediate refresh may have snapshotted history before
+      // pagehide. Carry just the last offset over that one navigation.
+      try {
+        sessionStorage.setItem(lastOffset, JSON.stringify([line.id, line.y]));
+      } catch {
+        // Storage is optional in private or file previews.
+      }
+    }
+    if (!document.hidden && Math.abs(line.y - scrollY) < 1.6) line.mark = marker();
+    try {
+      history.replaceState({ ...history.state, reading: line }, '');
+    } catch {
+      // The in-memory cursor still serves this visit.
+    }
+  }
+  function rememberLine() {
+    if (
+      !readingID ||
+      mode !== 'entry' ||
+      history.state?.pageId !== readingID ||
+      activeEntry?.key !== key ||
+      Light.active ||
+      history.state.viewer
+    )
+      return;
+    const line = { id: readingID, work: key, y: scrollY, width: innerWidth, lang: Print.lang() };
+    positions.set(readingID, line);
+    while (positions.size > 96) positions.delete(positions.keys().next().value);
+    pendingLine = line;
+    clearTimeout(lineTimer);
+    lineTimer = setTimeout(keepLine, 360);
+  }
+  addEventListener('pagehide', keepLine);
+  // A page brought back from the browser cache did not reload.
+  addEventListener('pageshow', (event) => {
+    if (event.persisted && readingID) readingCursor(history.state, key, true);
+  });
+  function readingCursor(state, work, first) {
+    const line = state?.reading;
+    if (first) {
+      try {
+        const offset = JSON.parse(sessionStorage.getItem(lastOffset));
+        if (state?.pageId && offset?.[0] === state.pageId && Number.isFinite(offset[1])) {
+          sessionStorage.removeItem(lastOffset);
+          return { y: offset[1] };
+        }
+      } catch {
+        // A normal history entry is sufficient after a pause.
+      }
+    }
+    if (line?.work !== work) return null;
+    return line.lang === Print.lang() && line.width === innerWidth ? { y: line.y } : line;
+  }
+  addEventListener('scroll', rememberLine, { passive: true });
   function freeze(keyboard) {
     const id = history.state?.pageId;
     const data = { y: scrollY, mark: marker(), section, frame: stage?.active.index ?? initial };
@@ -278,7 +444,10 @@
     if (main) main.hidden = mode === 'entry';
     if (sheet) sheet.hidden = mode !== 'sheet';
     reader.hidden = mode !== 'entry';
-    if (!initialCover) stage?.pause(mode !== 'book');
+    // A reader can back out of an early work address before the
+    // full catalogue arrives. The cover still needs its first draw.
+    if (initialCover) stage?.prepare();
+    else stage?.pause(mode !== 'book');
     if (mode !== 'entry') Pages.clear();
   }
   // On a cold Safari launch, the initial layout can precede the
@@ -291,8 +460,11 @@
     const margin = parseFloat(getComputedStyle(target).scrollMarginTop);
     return Number.isFinite(margin) ? margin : header.offsetHeight;
   }
+  function readingTarget(k) {
+    return (k === 'research' && window.Research?.current()) || byId(chapterOf(k));
+  }
   function settleFragment(k, token, pending) {
-    const target = byId(chapterOf(k));
+    const target = readingTarget(k);
     if (!target) return;
     const events = new AbortController();
     const signal = events.signal;
@@ -302,8 +474,51 @@
     // the entire phone screen. The toolbar arrives later and changes
     // several chapters above this one. Remember the landing, not a timer.
     let anchor = pending ? null : destination();
+    // The first text face can move the native scroll anchor a few
+    // pixels inside an expanded paper, even if its top stayed still.
+    let settingNote = target.hasAttribute('data-note') && document.readyState !== 'complete';
     let raf = 0;
-    function stop() {
+    // Some browsers follow the original fragment again just after
+    // pageshow, even when the visitor has already turned a page. Only
+    // repair the exact jump back to that address. A new gesture,
+    // navigation, or a scroll anywhere else wins without intervention.
+    function keepPlace() {
+      if (token !== switching || mode !== 'book' || !target.isConnected) return;
+      const delta = scrollY - destination();
+      if (Math.abs(delta) < 3) return;
+      const guard = new AbortController();
+      const drop = () => guard.abort();
+      for (const name of [
+        'pointerdown',
+        'touchstart',
+        'wheel',
+        'keydown',
+        'hashchange',
+        'popstate',
+        'pagehide',
+        'beforetranslation'
+      ])
+        addEventListener(name, drop, { capture: true, passive: true, signal: guard.signal });
+      addEventListener(
+        'scroll',
+        () => {
+          drop();
+          if (token !== switching || !target.isConnected || mode !== 'book') return;
+          const start = destination();
+          if (Math.abs(scrollY - start) < 1.45)
+            scrollTo({ top: Math.max(0, start + delta), behavior: 'instant' });
+        },
+        { capture: true, passive: true, signal: guard.signal }
+      );
+      setTimeout(drop, 365);
+    }
+    function stop(event) {
+      if (
+        event &&
+        ['pointerdown', 'touchstart', 'wheel', 'keydown', 'click'].includes(event.type) &&
+        document.readyState !== 'complete'
+      )
+        addEventListener('load', keepPlace, { once: true });
       events.abort();
       resize.disconnect();
       cancelAnimationFrame(raf);
@@ -320,7 +535,8 @@
       const placed = Math.abs(next - scrollY) < 1.4;
       // A scroll with unchanged page geometry can also come from assistive
       // navigation. Yield even when it wasn't preceded by a pointer event.
-      if (anchor !== null && Math.abs(next - anchor) < 1.2 && !placed) return stop();
+      const shifting = settingNote && Math.abs(next - scrollY) < 26;
+      if (anchor !== null && Math.abs(next - anchor) < 1.2 && !placed && !shifting) return stop();
       if (anchor === null || !placed) scrollToKey(k, false);
       anchor = next;
     }
@@ -341,7 +557,12 @@
     document.addEventListener('visibilitychange', queue, { signal });
     window.visualViewport?.addEventListener('resize', queue, { signal });
     resize.observe(main);
-    document.fonts.ready.then(queue);
+    document.fonts.ready.then(() => {
+      queue();
+      requestAnimationFrame(() => {
+        settingNote = false;
+      });
+    });
     queue();
   }
   // A visitor selecting a distant chapter is asking for a direct route.
@@ -354,9 +575,50 @@
     const dy = k === 'top' ? -scrollY : target.getBoundingClientRect().top - chapterMargin(target);
     return Math.abs(dy) > 1.26 * Math.max(246, innerHeight - header.offsetHeight);
   }
+  let pageTurn;
+  // A deliberate tap under the strip moves the visible print into
+  // the frame beside the portrait. Drive this one short route with the
+  // same display clock as the film. Native wheel, touch and keyboard
+  // movement is never intercepted and immediately takes control.
+  function toPortrait(target, distance) {
+    const start = scrollY;
+    const token = switching;
+    const when = performance.now();
+    const duration = Math.min(743, Math.max(280, 715 * Math.sqrt(distance / Math.max(240, innerHeight))));
+    const stop = new AbortController();
+    pageTurn = stop;
+    const { signal } = stop;
+    const cancel = () => stop.abort();
+    for (const event of [
+      'wheel',
+      'pointerdown',
+      'touchstart',
+      'keydown',
+      'hashchange',
+      'popstate',
+      'beforetranslation',
+      'pagehide'
+    ])
+      addEventListener(event, cancel, { passive: true, signal, capture: true });
+    document.addEventListener('visibilitychange', cancel, { signal });
+    prefers.addEventListener('change', cancel, { signal });
+    const width = innerWidth;
+    function next(time) {
+      if (signal.aborted) return;
+      if (token !== switching || mode !== 'book' || width !== innerWidth) return cancel();
+      const t = Math.min(1, Math.max(0, (time - when) / duration));
+      const p = t * t * t * (10 + t * (6 * t - 15));
+      const y = scrollY + target.getBoundingClientRect().top - chapterMargin(target);
+      scrollTo({ top: start + (y - start) * p, behavior: 'instant' });
+      if (t < 1) requestAnimationFrame(next);
+      else cancel();
+    }
+    requestAnimationFrame(next);
+  }
   function scrollToKey(k, soft) {
+    pageTurn?.abort();
     // The table itself moves during the fold. Its section is the anchor.
-    const target = byId(chapterOf(k));
+    const target = readingTarget(k);
     if (k === 'top' || !target) {
       scrollTo({ top: 0, behavior: soft ? 'smooth' : 'instant' });
       return;
@@ -367,6 +629,7 @@
     // One offset for native fragments and the enhanced navigation,
     // including sections whose padding lives inside the rail.
     const y = scrollY + target.getBoundingClientRect().top - chapterMargin(target);
+    if (soft && k === 'about' && y - scrollY > 36 && !prefers.matches) return toPortrait(target, y - scrollY);
     scrollTo({ top: Math.max(0, y), behavior: soft ? 'smooth' : 'instant' });
   }
   async function showGrid(show, token) {
@@ -687,6 +950,7 @@
     return 'top';
   }
   async function render(k, options = {}) {
+    pageTurn?.abort();
     // The address may also have been typed/pasted into an existing tab.
     // Give that browser-created entry the same return semantics.
     if (!history.state?.pageId || history.state.tag !== 'yu') {
@@ -704,11 +968,35 @@
     const { pop = false, first = false, keyboard = false } = options;
     previousUrl = location.href;
     if (Light.active) Light.close();
-    const saved = pop ? positions.get(history.state?.pageId) || history.state : null;
+    const state = history.state;
+    const article = entry?.type === 'journal' || entry?.type === 'film';
+    const resume =
+      article && (pop || first) && !Book.illustration(location.hash.slice(1))
+        ? readingCursor(state, k, first)
+        : null;
+    const local = pop && positions.get(state?.pageId);
+    const saved = pop
+      ? local && (!local.work || local.work === k)
+        ? local
+        : resume || state
+      : first
+        ? resume
+        : null;
+    readingID = pendingLine = null;
+    clearTimeout(lineTimer);
     const fromMenu = header.classList.contains('open') && options.source?.closest('#links');
+    const keepMenu = first && k === 'top' && header.classList.contains('open');
+    const keepReading = first && options.readingAt === k && ['about', 'research'].includes(k);
     if (!fromMenu) Print.menu(false);
     key = k;
     const next = entry ? 'entry' : k === 'all' ? 'sheet' : 'book';
+    if (!readerOnly && !bound && next !== 'entry' && !(releaseCover && first && k === 'top')) {
+      if (next === 'book' && rooms && !roomsReady()) {
+        const built = await rooms;
+        if (token !== switching || !built) return;
+      }
+      if (roomsReady()) bindChapters();
+    }
     const jump = next === 'book' && !first && !pop && distant(k, options.source);
     const fade = !first && !pop && !prefers.matches && (next === 'entry' || oldMode === 'entry' || jump);
     if (jump) {
@@ -726,7 +1014,10 @@
           ? byId('about').getBoundingClientRect().top
           : null;
       setMode(next, initialCover);
-      if (next === 'entry') paintEntry(entry, matched);
+      if (next === 'entry') {
+        paintEntry(entry, matched);
+        if (article) readingID = state?.pageId;
+      }
       if (next === 'sheet') paintSheet();
       if (next === 'book') {
         const journal = activeEntry?.type === 'journal' ? activeEntry.id : null;
@@ -734,13 +1025,15 @@
           Chapters.face(journal);
         base();
       }
+      if (k === 'research') window.Research.reveal();
       document.title = titleFor(k);
       if (reference !== null)
         scrollBy({ top: byId('about').getBoundingClientRect().top - reference, behavior: 'instant' });
-      if (initialCover) {
+      if (initialCover || keepReading) {
         // Native page opening has no saved scroll target to resolve.
         // Let the first paint and the observers supply the initial layout.
         onScroll();
+        if (keepMenu) Print.menu(true);
         return;
       }
       // A dial position has a corresponding full plate, even when that
@@ -761,6 +1054,19 @@
         if (next === 'book') window.Research?.settle();
         if (next === 'book' && stage && Number.isInteger(saved.frame)) stage.choose(saved.frame, true);
         restoreMark(saved.mark, saved.y);
+        if (first && resume && document.fonts.status === 'loading') {
+          // A new font can move the browser's own anchor above the
+          // reading line. Correct it once, only before any new input.
+          const guard = new AbortController();
+          const cancel = () => guard.abort();
+          for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'beforetranslation', 'resize'])
+            addEventListener(type, cancel, { signal: guard.signal, capture: true, passive: true });
+          document.fonts.ready.then(() => {
+            if (token === switching && !guard.signal.aborted && !Light.active)
+              restoreMark(saved.mark, saved.y);
+            cancel();
+          });
+        }
       } else if (next === 'book') {
         const fold = k === 'travel' && !pop && window.Binding?.follow?.(options.source, keyboard);
         if (fold) options.onBench = true;
@@ -865,7 +1171,8 @@
           if (currentCut === view) currentCut = null;
         };
         view.finished.then(clean, clean);
-        view.ready.catch(() => {});
+        const page = document.documentElement;
+        Print.makeInteractive(view, page.dataset.wall ? 287 : join ? 191 : 107);
         if (join) view.finished.then(join.finish, join.finish);
         await view.updateCallbackDone;
       } catch {
@@ -877,7 +1184,7 @@
       if (fade && !matched && !jump)
         reader.animate([{ opacity: 0.48 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' });
     }
-    if (first && next === 'book' && k !== 'top') settleFragment(k, token, !sized());
+    if (first && !keepReading && next === 'book' && k !== 'top') settleFragment(k, token, !sized());
     if (oldKey !== k && next === 'entry' && !first) Print.announce(t(entry.title));
   }
   let lastFlip = -Infinity;
@@ -893,6 +1200,21 @@
     history.replaceState(state, '', home(next.key));
     render(next.key, { keyboard, flip: direction });
   }
+  function nameNote(index) {
+    if (mode !== 'book' || readerOnly) return;
+    const fragment = index >= 0 ? window.Research.address(index) : 'research';
+    const url = new URL(location.href);
+    url.hash = fragment;
+    if (url.protocol !== 'file:') url.searchParams.set('lang', Print.lang());
+    try {
+      history.replaceState(history.state, '', url);
+    } catch {
+      return;
+    }
+    previousUrl = location.href;
+    key = 'research';
+    document.title = titleFor(key);
+  }
   function go(k, source, keyboard = false) {
     if (unfolding) return;
     if (readerOnly) {
@@ -900,6 +1222,7 @@
       return;
     }
     if (k === key && mode === 'book' && locations.includes(k)) {
+      if (k === 'research' && location.hash !== '#research') nameNote(-1);
       if (distant(k, source)) {
         render(k, { keyboard, source });
         return;
@@ -941,12 +1264,14 @@
         dest = 'all/' + item.key;
       }
     }
-    if ((mode === 'book' || (mode === 'sheet' && section !== 'all')) && k !== 'all')
-      state.origin = source?.closest('#mapWrap')
-        ? 'mapWrap'
-        : source?.closest('#travel')
-          ? 'travel'
-          : section;
+    if ((mode === 'book' || (mode === 'sheet' && section !== 'all')) && k !== 'all') {
+      // A focused link knows its own chapter even when a fast keyboard
+      // activation wins the race with the next navigation repaint.
+      const parent = source?.closest(
+        '#mapWrap, #top, #about, #research, #films, #photographs, #travel, #astro'
+      );
+      state.origin = parent?.id || section;
+    }
     if (mode === 'entry' && byKey[k]?.type === activeEntry?.type) {
       // Keep a shelf as the return address. If a visitor arrived via
       // another work, the last article is the nearer reading position.
@@ -1095,7 +1420,7 @@
   addEventListener('translation', () => {
     previousUrl = location.href;
     if (!readerOnly) {
-      Chapters.render();
+      if (bound || releaseCover) bindChapters();
       stage.refresh();
     }
     if (mode === 'entry') paintEntry(activeEntry);
@@ -1118,6 +1443,7 @@
     sync();
   });
 
+  let readingAt;
   if (!readerOnly) {
     stage = window.Reel;
     addEventListener('chooseframe', (event) => {
@@ -1126,7 +1452,20 @@
       trigger.dataset.rollKey = event.detail.key;
       go('all', trigger);
     });
-    Chapters.render();
+    if (byKey[readKey()]) window.bindFirstPages?.(true);
+    else if (roomsReady()) readingAt = firstChapters();
+    else window.bindFirstPages?.();
+    rooms?.then((ready) => {
+      if (ready && mode === 'sheet' && !bound) {
+        bindChapters();
+        onScroll();
+      }
+    });
+    const noted = window.Research.follow(nameNote);
+    if (noted !== undefined && ['', '#top', '#about', '#research'].includes(location.hash)) {
+      nameNote(noted);
+      readingAt = 'research';
+    }
   }
   if (history.state?.viewer || history.state?.foreword) {
     const restored = { ...history.state };
@@ -1134,5 +1473,5 @@
     delete restored.foreword;
     history.replaceState(restored, '');
   }
-  render(readKey(), { first: true });
+  render(readKey(), { first: true, readingAt });
 })();

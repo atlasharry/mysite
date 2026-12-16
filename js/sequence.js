@@ -5,6 +5,36 @@
 
   const site = window.SITE;
   const labels = (zh, en) => ({ zh, en });
+  // The static cover and the enhanced book use identical spoken
+  // control names, even if the first request is interrupted.
+  const labelsByKey = {
+    skip: labels('跳到正文', 'Skip to content'),
+    home: labels('余城宇，首页', 'Harry Yu, home'),
+    navigation: labels('网站目录', 'Site navigation'),
+    toLight: labels('切换到浅色', 'Switch to light'),
+    toDark: labels('切换到深色', 'Switch to dark'),
+    otherLanguage: labels('Read in English', '切换为中文'),
+    mainPage: labels('首页', 'Home'),
+    menu: labels('打开网站导航', 'Open site menu'),
+    closeMenu: labels('关闭目录', 'Close menu'),
+    films: labels('电影', 'Films'),
+    research: labels('研究', 'Research'),
+    travel: labels('手记', 'Journals'),
+    photographs: labels('摄影', 'Photography'),
+    astro: labels('星空', 'Night sky'),
+    about: labels('关于', 'About'),
+    all: labels('作品目录', 'Work index'),
+    seeAbout: labels('关于我，余城宇', 'About me, Harry Yu'),
+    aboutMe: labels('关于我', 'About me'),
+    filmControl: labels(
+      '左右拖动胶片，点画面在作品目录中找到这一项',
+      'Drag the film sideways. Select a frame to find it in the work index.'
+    ),
+    previousFrame: labels('上一格', 'Previous frame'),
+    nextFrame: labels('下一格', 'Next frame'),
+    pullOne: labels('左右拖动胶片，轻点试拨一格', 'Drag the film or tap for the next frame'),
+    roles: labels('导演 / AI 算法工程师 / 白日梦想家', 'Filmmaker / AI Researcher / Daydreamer')
+  };
   const asTitle = (value) => value.replace(/^[“”]|[“”]$/g, '');
   const translate = (obj, lang) => (typeof obj === 'string' ? obj : (obj?.[lang] ?? obj?.zh ?? ''));
   const path = (item) => item.src.replace(/^\.\.\//, '');
@@ -203,7 +233,10 @@
     labels('晨雾中的剪影', 'Shadows in the Morning Mist')
   ];
   const skyAlt = [
-    labels('黑白的仙女座星系，中心明亮，四周点缀繁星', 'The Andromeda Galaxy among stars, in black and white'),
+    labels(
+      '黑白的仙女座星系，中心明亮，四周点缀繁星',
+      'The Andromeda Galaxy among stars, in black and white'
+    ),
     labels('山脊上方的银河', 'The Milky Way above a mountain ridge'),
     labels('黑暗中带有浅色条纹的木星', 'The banded disc of Jupiter against a black sky'),
     labels('暗夜中三团遥远的星光', 'Three distant galaxies in a field of stars'),
@@ -231,8 +264,8 @@
     ['M45', '昴星团', 'The Pleiades']
   ];
   const sky = site.astro.map((p, i) => {
-    const [object,zh,en]=skyCaptions[i];
-    return { ...p, object, cap:labels(zh,en), alt: skyAlt[i] };
+    const [object, zh, en] = skyCaptions[i];
+    return { ...p, object, cap: labels(zh, en), alt: skyAlt[i] };
   });
   const prints = site.exhibition.works.map((w, i) => {
     return { ...w, original: w.title, title: captions[i], alt: captions[i], number: i };
@@ -251,7 +284,10 @@
       alt: p.cap
     }));
     const text = data.diary;
-    const title = labels(asTitle(text.title.zh), asTitle(text.title.en));
+    // Treat the plate number as one typographic unit. The journal
+    // manuscript and its own captions retain their original spelling.
+    const english = asTitle(text.title.en).replace('No.25', 'No.\u00a025');
+    const title = labels(asTitle(text.title.zh), english);
     return {
       type: 'journal',
       id,
@@ -378,13 +414,13 @@
     { id: 'travel', title: labels('旅行手记', 'Journals'), entries: journals },
     // A single frame on the roll represents the night album. Its eleven
     // photographs have a separate sequence from the five on the wall.
-    { id: 'astro', title: labels('星空', 'Night sky'), entries: [night], plates:sky }
+    { id: 'astro', title: labels('星空', 'Night sky'), entries: [night], plates: sky }
   ];
   const groupOf = (entry) => groups.find((g) => g.entries.includes(entry));
-  const skyPosition = key => {
-    const match=/^sky\/(\d\d)$/.exec(key);
-    const n=match&&Number(match[1]);
-    return n>0&&n<=sky.length?n-1:-1;
+  const skyPosition = (key) => {
+    const match = /^sky\/(\d\d)$/.exec(key);
+    const n = match && Number(match[1]);
+    return n > 0 && n <= sky.length ? n - 1 : -1;
   };
   // A plate number is the number a visitor sees in the viewing room.
   // Journal order begins with its cover and need not follow file names.
@@ -435,13 +471,14 @@
     groups,
     groupOf,
     skyPosition,
-    illustration: key => illustrations.get(key),
+    illustration: (key) => illustrations.get(key),
     step,
     initial,
     sky,
     prints,
     night,
     labels,
+    labelsByKey,
     pad,
     translate
   };

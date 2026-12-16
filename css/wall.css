@@ -13,6 +13,7 @@ section.chapter.album {
   position: relative;
   isolation: isolate;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-items: center;
   container-type: inline-size;
@@ -83,6 +84,13 @@ section.chapter.album {
   color: var(--type-light);
   text-shadow: 0.3px 0.8px 1.6px #0c0906bf;
 }
+.plaque-sheet,
+.plaque-heading {
+  display: contents;
+}
+.wall-text {
+  display: none;
+}
 .title-plaque:focus-within {
   z-index: 3;
 }
@@ -113,6 +121,7 @@ section.chapter.album {
   letter-spacing: 0.038em;
   margin-top: 1.54cqw;
   font-variant-numeric: tabular-nums;
+  text-wrap: balance;
 }
 .open-foreword {
   display: inline-flex;
@@ -147,6 +156,176 @@ section.chapter.album {
 }
 .open-foreword:is(:hover, :focus-visible) .mark {
   transform: rotate(90deg);
+}
+/* The exhibition text is set on the tall plate itself. All five prints
+   keep their original proportions. The credits follow the last line. */
+.title-plaque.lettered {
+  padding: 1.63cqw 1.92cqw;
+  align-items: stretch;
+}
+.lettered .plaque-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 1.03cqw 0;
+  width: 100%;
+  align-self: center;
+  flex: none;
+}
+.lettered .plaque-heading {
+  display: grid;
+  gap: 0.36cqw;
+  grid-column: 1 / -1;
+}
+.chapter .lettered h2 {
+  font: 448 max(1.26rem, 2.05cqw) / 1.24 var(--serif);
+  letter-spacing: 0.04em;
+}
+.chapter .lettered h2:lang(en) {
+  font: 439 max(1.48rem, 2.32cqw) / 1.08 var(--serif);
+  letter-spacing: -0.018em;
+}
+.lettered .plaque-heading i {
+  font: italic 363 max(0.965rem, 1.22cqw) / 1.18 var(--serif);
+  margin: 0;
+  color: var(--metal);
+  white-space: nowrap;
+}
+.lettered .plaque-heading i:lang(zh) {
+  font: 420 max(0.825rem, 0.987cqw) / 1.51 var(--serif);
+  letter-spacing: 0.11em;
+}
+.lettered .wall-text {
+  grid-column: 1 / -1;
+  display: grid;
+  row-gap: 0.655em;
+  font: 425 clamp(0.92rem, 1.03cqw, 1.26rem) / 1.68 var(--serif);
+  letter-spacing: 0.016em;
+  text-align: left;
+  color: var(--type-light);
+  text-wrap: pretty;
+}
+.lettered .wall-text:lang(zh) {
+  text-align: justify;
+  line-break: strict;
+}
+.lettered .wall-text:lang(en) {
+  font: 402 clamp(0.98rem, 1.139cqw, 1.39rem) / 1.415 var(--serif);
+  letter-spacing: 0;
+}
+.lettered .byline {
+  margin: 0;
+  font: 450 max(0.767rem, 0.89cqw) / 1.45 var(--sans);
+  letter-spacing: 0.039em;
+  color: var(--metal);
+  white-space: nowrap;
+}
+.lettered .open-foreword {
+  margin: 0;
+  font-size: max(0.862rem, 1.03cqw);
+  align-self: center;
+  color: var(--metal);
+  min-height: 1.34em;
+}
+.lettered .open-foreword span {
+  display: none;
+}
+.lettered.condensed {
+  padding: 1.46cqw 1.673cqw;
+}
+.condensed .plaque-sheet {
+  row-gap: 0.89cqw;
+}
+.condensed .plaque-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.57cqw;
+}
+.chapter .condensed h2,
+.chapter .condensed h2:lang(en) {
+  font-size: max(1.24rem, 1.947cqw);
+  white-space: nowrap;
+}
+.condensed .plaque-heading i {
+  font-size: max(0.87rem, 1.077cqw);
+}
+.condensed .plaque-heading i:lang(zh) {
+  font-size: max(0.77rem, 0.95cqw);
+}
+.condensed .wall-text {
+  font-size: clamp(0.866rem, 1.002cqw, 1.22rem);
+  line-height: 1.6;
+  row-gap: 0.58em;
+}
+.condensed .wall-text:lang(en) {
+  font-size: clamp(0.927rem, 1.094cqw, 1.31rem);
+  line-height: 1.39;
+}
+/* One title and a short colophon on compact notebook displays. */
+.title-plaque.single-line {
+  padding: 1.18cqw 1.42cqw;
+}
+.single-line .plaque-sheet {
+  row-gap: 0.78cqw;
+}
+.single-line .plaque-heading i {
+  display: none;
+}
+.single-line .wall-text {
+  row-gap: 0.44em;
+  font-size: max(0.859rem, 1.032cqw);
+  line-height: 1.484;
+  letter-spacing: 0.008em;
+}
+.single-line .wall-text:lang(en) {
+  font-size: max(0.875rem, 1.113cqw);
+  line-height: 1.329;
+}
+.single-line .byline {
+  font-size: 0.74rem;
+  letter-spacing: 0.012em;
+}
+/* On a compact laptop, put the reading mark at the end of the title
+   and leave the credit in the closer view. Keep all of the prose. */
+.narrow-plate .plaque-heading {
+  grid-row: 1;
+  grid-column: 1;
+}
+.narrow-plate .byline {
+  display: none;
+}
+.narrow-plate .open-foreword {
+  grid-row: 1;
+  grid-column: 2;
+  margin-top: 0;
+}
+.title-plaque.narrow-plate {
+  padding: 1.049cqw 1.255cqw;
+}
+.narrow-plate .wall-text {
+  font-size: max(0.833rem, 1.098cqw);
+  line-height: 1.438;
+  letter-spacing: 0;
+}
+.narrow-plate .wall-text:lang(en) {
+  font-size: max(0.865rem, 1.128cqw);
+  line-height: 1.325;
+}
+.narrow-plate .plaque-sheet {
+  row-gap: 0.752cqw;
+}
+/* At large text sizes the credit remains in the reading view. Keep the
+   title and its target inside the physical edge of the wall label. */
+.title-plaque.short-label .byline {
+  display: none;
+}
+.title-plaque.short-label .open-foreword {
+  /* Leave room for the plus even at 200% on a short phone in landscape. */
+  font-size: min(0.86rem, calc(var(--sight) * 0.0136cqw));
+  white-space: nowrap;
+  margin-top: 0.37em;
+  min-height: 1.68em;
 }
 .plate {
   width: calc(var(--sight) * 0.1cqw + 0.48px);
@@ -267,7 +446,7 @@ body:has(.foreword[open]) {
 }
 .foreword {
   --inkblue: #f9e3af;
-  --board: min(86vw, 45rem);
+  container: viewing / size;
   position: fixed;
   inset: 0;
   border: 0;
@@ -311,22 +490,15 @@ body:has(.foreword[open]) {
   backdrop-filter: blur(5px);
 }
 .museum-label {
-  --rim: clamp(1.625rem, 5vw, 4.26rem);
   position: relative;
   margin: auto;
-  width: var(--board);
-  max-height: calc(100dvh - 3.75rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  padding: var(--rim) var(--rim) 0;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   box-shadow:
     0 6px 6px -4px #010206b0,
     0 36px 97px -49px #010203,
     inset 0 0 0.18rem #d0b98638;
-  background:
-    radial-gradient(ellipse 72% 94% at 36% -13%, #564e44, transparent 82%),
-    linear-gradient(142deg, #202023, #121316 72%);
   border: 1px solid #b9a37b3b;
   scrollbar-color: #6d665d #17171a;
 }
@@ -342,28 +514,17 @@ body:has(.foreword[open]) {
 .museum-label [data-leave-foreword] {
   color: var(--type-light);
   position: absolute;
-  top: 13px;
-  right: 13px;
+  top: 8px;
+  right: 8px;
   background: transparent;
   z-index: 2;
   transition: background 0.22s;
 }
+.foreword[data-pointed] [data-leave-foreword]:focus-visible {
+  outline: none;
+}
 .museum-label [data-leave-foreword]:hover {
   background: #5f5749;
-}
-.museum-label h3 {
-  padding-right: 2rem;
-  font: 425 clamp(1.88rem, 3.21vw, 3.412rem) / 1.3 var(--serif);
-}
-.museum-label h3:lang(en) {
-  font-size: clamp(2.12rem, 4.07vw, 4.5rem);
-}
-.museum-label header span {
-  display: block;
-  font-size: clamp(0.834rem, 1.09vw, 1.02rem);
-  color: #dfcfb6;
-  letter-spacing: 0.046em;
-  margin-top: 0.8rem;
 }
 .statement {
   z-index: 1;
@@ -372,24 +533,14 @@ body:has(.foreword[open]) {
   padding: 0 max(1.1rem, calc(var(--rim) * 0.84)) var(--rim) 0;
   margin-right: calc(-1 * max(1.1rem, calc(var(--rim) * 0.84)));
   scroll-padding: 0.8rem;
-  margin-top: clamp(1.7rem, 2.75vw, 3.02rem);
-  font: 418 clamp(1rem, 1.25vw, 1.22rem) / 1.982 var(--serif);
-  letter-spacing: 0.017em;
   text-wrap: pretty;
-}
-.statement:lang(en) {
-  font: 375 clamp(1.16rem, 1.45vw, 1.52rem) / 1.586 var(--serif);
-  letter-spacing: 0;
-}
-.statement p + p {
-  margin-top: 1.07em;
 }
 
 @media (max-width: 1150px) {
-  .title-plaque .byline {
+  :where(.title-plaque:not(.lettered)) .byline {
     font-size: 0.78rem;
   }
-  .open-foreword {
+  :where(.title-plaque:not(.lettered)) .open-foreword {
     font-size: 0.85rem;
     margin-top: 1.14cqw;
   }
@@ -431,7 +582,7 @@ body:has(.foreword[open]) {
     display: none;
   }
 }
-@media (max-width: 686px),
+@media (max-width: 559px),
   (max-width: 945px) and (max-aspect-ratio: 7/5),
   (max-width: 1110px) and (max-aspect-ratio: 6/5) {
   .daybook {
@@ -441,26 +592,26 @@ body:has(.foreword[open]) {
   .museum {
     --eye: clamp(86.5cqw, calc((100svh - var(--bar)) / var(--ratio)), 100cqw);
   }
-  .title-plaque {
+  .title-plaque:where(:not(.lettered)) {
     padding: 2.05cqw 1.8cqw 0 2.42cqw;
   }
-  .chapter .title-plaque h2 {
+  .chapter .title-plaque:where(:not(.lettered)) h2 {
     font-size: 3.97cqw;
   }
-  .chapter .title-plaque h2:lang(en) {
+  .chapter .title-plaque:where(:not(.lettered)) h2:lang(en) {
     font-size: 4.47cqw;
   }
-  .title-plaque i {
+  .title-plaque:where(:not(.lettered)) i {
     font-size: 2.77cqw;
   }
-  .title-plaque i:lang(zh) {
+  .title-plaque:where(:not(.lettered)) i:lang(zh) {
     font-size: 2.35cqw;
   }
-  .title-plaque .byline {
+  .title-plaque:where(:not(.lettered)) .byline {
     font-size: max(0.788rem, 1.67cqw);
     margin-top: 1.3cqw;
   }
-  .open-foreword {
+  .title-plaque:where(:not(.lettered)) .open-foreword {
     font-size: max(0.87rem, 1.82cqw);
     margin-top: 1.46cqw;
   }
@@ -477,16 +628,16 @@ body:has(.foreword[open]) {
     bottom: 3.76cqw;
   }
 }
-@media (min-width: 521px) and (max-width: 686px),
-  (min-width: 687px) and (max-width: 720px) and (max-aspect-ratio: 7/5) {
+@media (min-width: 521px) and (max-width: 559px),
+  (min-width: 560px) and (max-width: 720px) and (max-aspect-ratio: 7/5) {
   .title-plaque {
     padding: 1.16cqw 0.98cqw 0;
     align-items: center;
     text-align: center;
   }
   .chapter .title-plaque h2:lang(en) {
-    font-size: 3.9cqw;
-    white-space: nowrap;
+    font-size: 4.15cqw;
+    white-space: normal;
     line-height: 1.15;
   }
   .title-plaque .byline {
@@ -513,17 +664,17 @@ body:has(.foreword[open]) {
     --eye: 100cqw;
   }
   .title-plaque {
-    padding: 2.52cqw 0.9cqw 0;
+    padding: 2.52cqw 1.35cqw 0;
     align-items: center;
     text-align: center;
   }
   .chapter .title-plaque h2 {
-    font-size: 6.15cqw;
+    font-size: 4.945cqw;
     letter-spacing: 0.027em;
     font-weight: 475;
   }
   .chapter .title-plaque h2:lang(en) {
-    font-size: 6.29cqw;
+    font-size: 5.58cqw;
     letter-spacing: -0.037em;
     line-height: 1.05;
   }
@@ -532,14 +683,17 @@ body:has(.foreword[open]) {
     margin-top: 1.73cqw;
   }
   .title-plaque i:lang(zh) {
-    font-size: 3.58cqw;
+    font-size: 3.44cqw;
     letter-spacing: 0.08em;
     margin-top: 1cqw;
   }
   .title-plaque .byline {
-    font-size: max(0.741rem, 3.23cqw);
-    margin-top: 1.72cqw;
-    letter-spacing: 0.015em;
+    font-size: max(0.69rem, 2.86cqw);
+    margin-top: 2.08cqw;
+    letter-spacing: 0.004em;
+    text-wrap: balance;
+    white-space: nowrap;
+    font-variant-numeric: proportional-nums;
   }
   .open-foreword {
     font-size: max(0.812rem, 3.55cqw);
@@ -561,40 +715,13 @@ body:has(.foreword[open]) {
     flex-wrap: wrap;
     column-gap: 1em;
   }
-  .foreword {
-    --board: calc(100vw - 2rem);
-  }
-  .museum-label {
-    --rim: 1.56rem;
-    padding-top: 2.35rem;
-  }
-  .museum-label [data-leave-foreword] {
-    top: 8px;
-    right: 8px;
-  }
-  .museum-label h3 {
-    font-size: clamp(1.58rem, 6.86vw, 2.48rem);
-    padding-right: 1.6rem;
-  }
-  .museum-label h3:lang(en) {
-    font-size: clamp(1.69rem, 7.65vw, 3rem);
-    line-height: 1.16;
-  }
-  .statement {
-    font-size: 1rem;
-    letter-spacing: 0;
-    line-height: 1.9;
-  }
-  .statement:lang(en) {
-    font-size: 1.135rem;
-  }
 }
 @media (max-width: 365px) {
   .title-plaque {
     padding: 2cqw 0.35cqw 0;
   }
   .chapter .title-plaque h2:lang(en) {
-    font-size: 6.6cqw;
+    font-size: 5.74cqw;
   }
   .title-plaque .byline {
     font-size: 0.715rem;
@@ -605,35 +732,203 @@ body:has(.foreword[open]) {
     min-height: 31px;
   }
 }
-@media (max-height: 590px) {
-  .foreword {
-    --board: min(93vw, 52rem);
+/* In a laptop window the camera can move a little closer without
+   losing the outside of the frames or the vertical rim of the plate. */
+@media (min-width: 946px) and (aspect-ratio > 6/5) {
+  .museum {
+    --eye: max(min(108cqw, 1110px), clamp(89.6cqw, calc((100svh - var(--bar)) / var(--ratio)), 100cqw));
   }
+}
+@media (min-width: 946px) and (max-width: 1110px) and (max-aspect-ratio: 6/5) {
+  .museum {
+    --eye: max(min(105cqw, 1010px), clamp(86.5cqw, calc((100svh - var(--bar)) / var(--ratio)), 100cqw));
+  }
+}
+/* Approaching the wall keeps the outline of the portrait plate.
+   The header stays still while extra-large type scrolls beneath it. */
+.museum-label {
+  --rim: clamp(22px, min(6.3cqw, 5.3cqh), 54px);
+  --space: calc(100cqh - clamp(16px, 7cqh, 68px) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  width: min(100cqw - clamp(24px, 8.5cqw, 72px), min(37rem, max(420px, 59.75cqh)), var(--space) * 0.812);
+  min-height: min(79.5cqh, 48rem, var(--space));
+  max-height: var(--space);
+  padding: var(--rim) var(--rim) 0;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse 78% 47% at 45% -4%, #4a433b, transparent 85%),
+    linear-gradient(119deg, #242324, #121316 71%);
+}
+.museum-label header {
+  flex: none;
+}
+.museum-label h3 {
+  padding-right: 1.71rem;
+  text-wrap: balance;
+  font-size: clamp(1.5rem, 3.47cqh, 2.3rem);
+  letter-spacing: 0.024em;
+  line-height: 1.3;
+}
+.museum-label h3:lang(en) {
+  font-size: clamp(1.73rem, 4.4cqh, 2.8rem);
+  letter-spacing: -0.022em;
+  line-height: 1.1;
+}
+.museum-label header span {
+  margin-top: 0.68rem;
+  font-size: clamp(0.81rem, 1.51cqh, 0.936rem);
+  color: var(--metal);
+  letter-spacing: 0.036em;
+}
+.statement {
+  flex: 0 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+  margin-top: clamp(1.37rem, 3.65cqh, 2.56rem);
+  font: 420 clamp(1rem, 1.97cqh, 1.135rem) / 1.85 var(--serif);
+  letter-spacing: 0.014em;
+}
+.statement:lang(en) {
+  font: 405 clamp(1.055rem, 2.14cqh, 1.25rem) / 1.55 var(--serif);
+  letter-spacing: 0;
+}
+.statement p + p {
+  margin-top: 0.93em;
+}
+@container viewing (width < 32rem) {
   .museum-label {
-    --rim: 1.7rem;
-    max-height: calc(100dvh - 1.6rem);
-    padding-top: 1.38rem;
+    min-height: min(71cqh, 41rem, var(--space));
+    padding-top: clamp(2rem, 5.1cqh, 3.2rem);
   }
-  .museum-label header {
-    display: flex;
-    align-items: baseline;
-    gap: 1.2rem;
-    padding-right: 2.25rem;
-    flex-wrap: wrap;
+  .museum-label h3 {
+    font-size: clamp(1.46rem, 6.16cqw, 2.1rem);
+    overflow-wrap: anywhere;
+    padding-right: 28px;
+  }
+  .museum-label h3:lang(en) {
+    font-size: clamp(1.57rem, 7.14cqw, 2.39rem);
+    line-height: 1.16;
+  }
+  .statement {
+    font-size: 1rem;
+    line-height: 1.79;
+    letter-spacing: 0;
+  }
+  .statement:lang(en) {
+    font-size: 1.075rem;
+  }
+}
+@container viewing (height < 42rem) {
+  .museum-label {
+    --rim: clamp(16px, 4cqh, 28px);
+    padding-top: max(var(--rim), 25px);
+    min-height: min(var(--space), 90cqh);
   }
   .museum-label h3,
   .museum-label h3:lang(en) {
-    font-size: 1.6rem;
-    padding-right: 0;
+    font-size: clamp(1.24rem, 4.45cqh, 1.56rem);
+    padding-right: 36px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
   }
   .museum-label header span {
-    margin-top: 0;
-  }
-  .museum-label [data-leave-foreword] {
-    top: 5px;
-    right: 6px;
+    font-size: 0.8rem;
+    margin-top: 0.44rem;
+    line-height: 1.48;
   }
   .statement {
-    margin-top: 1rem;
+    margin-top: max(12px, 3cqh);
+  }
+  .museum-label [data-leave-foreword] {
+    top: 4px;
+    right: 4px;
+  }
+}
+@container viewing (height < 26rem) {
+  .museum-label {
+    --space: calc(100cqh - 13px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding-top: 16px;
+  }
+  .museum-label h3,
+  .museum-label h3:lang(en) {
+    font-size: clamp(18px, 1.23rem, min(9cqh, 30px));
+  }
+  .museum-label header span {
+    font-size: min(0.83rem, 5.7cqh);
+    margin-top: 5px;
+  }
+  .statement {
+    padding-bottom: 0.56rem;
+    margin-top: 0.67rem;
+  }
+  .statement:lang(en) {
+    font-size: 1.032rem;
+    line-height: 1.47;
+  }
+}
+/* If large system type leaves only a few words per line after rotation,
+   let the reading copy use the available width. The wall remains upright. */
+@container viewing (height < 17rem) and (orientation: landscape) {
+  .museum-label {
+    width: min(92cqw, 25rem);
+  }
+}
+
+/* A wider field keeps the five apertures and the rim of the tall
+   introductory plate together on a panoramic or landscape screen. */
+@media (min-width: 560px) and (min-aspect-ratio: 8/5) {
+  .daybook {
+    grid-template-rows: minmax(0, 1fr);
+    height: max(258px, 100svh - var(--bar));
+  }
+  .museum {
+    --room-fit: calc((100svh - var(--bar)) * 1.891);
+    --room-least: min(96cqw, 548px);
+    width: min(var(--eye), max(var(--room-least), var(--room-fit)));
+    align-self: center;
+  }
+  .museum .room-art {
+    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  }
+}
+@media (min-width: 946px) and (min-aspect-ratio: 8/5) {
+  .daybook {
+    /* The right edge of the fourth frame sits 31.5% of a room
+       beyond centre. Reserve the full link width at text zoom. */
+    --link-space: calc(47.55vw - 6.24rem);
+    --room-measure: min(1048px, calc((100svh - var(--bar)) * 2.425), calc(var(--link-space) / 0.323));
+    --gallery-height: max(258px, 100svh - var(--bar), calc(0.496 * var(--room-measure)));
+    height: var(--gallery-height);
+  }
+  .museum {
+    --room-least: var(--room-measure);
+  }
+  .daybook .to-desk {
+    right: max(env(safe-area-inset-right), 2.32vw);
+  }
+  .album:not(.has-programme) .to-desk {
+    bottom: max(1.18rem, calc(var(--gallery-height) - (100svh - var(--bar)) + 0.46rem));
+  }
+}
+@media (min-width: 560px) and (max-width: 686px) and (aspect-ratio > 7/5) {
+  .chapter .title-plaque h2:lang(en) {
+    font-size: max(18px, 3.52cqw);
+    line-height: 1.12;
+  }
+  .chapter .title-plaque h2:lang(zh) {
+    font-size: max(16.5px, 3.1cqw);
+  }
+  .title-plaque i:lang(zh),
+  .title-plaque i:lang(en) {
+    font-size: max(11.46px, 1.95cqw);
+  }
+  .title-plaque .byline {
+    font-size: 0.71rem;
+    text-wrap: balance;
+  }
+  .daybook .to-desk {
+    font-size: 0.842rem;
+    right: 0.81rem;
   }
 }

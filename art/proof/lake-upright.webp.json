@@ -1,0 +1,10 @@
+{
+  "prompt": "Compact resolution of lake-upright computed from the same scene by tools/night-proof.cjs.",
+  "source": "art/light/lake-upright.webp",
+  "credit": "Plate materials by Harry Yu. Numerical sky uses ESA/Gaia/DPAC, and Tycho-2 via Astrometry.net.",
+  "sourceSha256": "3c08df809e2cf84be2043e0e40c2a0de3e9b9d27c93abd793778953d521dc053",
+  "width": 688,
+  "height": 1290,
+  "quality": 84,
+  "sha256": "dcb031811d43679841430fe41cc96680d357e9772c1dce9099dde8189ab1be66"
+}

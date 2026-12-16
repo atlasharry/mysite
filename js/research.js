@@ -102,6 +102,7 @@
   const publications = [
     {
       id: 'ning2026revision',
+      slug: 'second-pass',
       record:
         'https://proceedings.colm.cc/paper_files/paper/2026/hash/bde5704ac61254698db5fcebf3a33f41-Abstract-Conference.html',
       doi: null,
@@ -112,6 +113,7 @@
     },
     {
       id: 'zhang2025comparable',
+      slug: 'election-ads',
       record: 'https://www.nature.com/articles/s41597-025-05228-w',
       doi: '10.1038/s41597-025-05228-w',
       source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12149306/pdf/',
@@ -124,6 +126,7 @@
     },
     {
       id: 'yu2026global',
+      slug: 'web-tracking',
       record: 'https://www.sciltp.com/journals/pc/articles/2603003347',
       doi: '10.53941/pc.2026.100005',
       source: 'https://media.sciltp.com/articles/2603003347/2603003347.pdf#page=16',
@@ -154,16 +157,29 @@
     );
   }
 
+  // A note has a stable, human-readable URL independent of list order.
+  // When a file is read locally we still support the fragment, but never
+  // offer to copy someone's filesystem path into a message.
+  const address = (i) => 'research/' + publications[i].slug;
+  const paperAt = (hash) => publications.findIndex((_, i) => hash === address(i));
   function credit(i) {
     const pub = publications[i];
+    const share =
+      window.location && ['http:', 'https:'].includes(location.protocol) && !window.personalAssets;
+    const permalink = share
+      ? `<a class="copy-note" href="?lang=${Print.lang()}#${address(i)}" aria-controls="note-url-${i}"
+      title="${say('复制这项研究的链接', 'Copy link to this research note')}">${icon('chain')}<span>${say('复制链接', 'Copy link')}</span></a>`
+      : '';
     return `<div class="credit-note">
       ${pub.work ? '<p>' + text(pub.work) + '</p>' : ''}
       <div class="source-line">
         <a href="${pub.source}" target="_blank" rel="noopener noreferrer">${text(pub.access)}${icon('open')}</a>
+        ${permalink}
         <button class="copy-reference" type="button" aria-controls="citation-${i}">
           ${icon('copy')}<span>${say('复制 BibTeX', 'Copy BibTeX')}</span>
         </button>
       </div>
+      ${share ? `<samp id="note-url-${i}" class="note-url" hidden tabindex="-1" lang="en"></samp>` : ''}
       <pre id="citation-${i}" hidden tabindex="-1" lang="en">${escape(bibtex(i))}</pre>
     </div>`;
   }
@@ -172,7 +188,13 @@
     const label = text.textContent;
     const source = document.getElementById(button.getAttribute('aria-controls'));
     let timer;
-    button.addEventListener('click', async () => {
+    const link = button.classList.contains('copy-note');
+    button.addEventListener('click', async (event) => {
+      if (link) {
+        if (!Print.isPrimary(event)) return;
+        event.preventDefault();
+        source.textContent = button.href;
+      }
       const done = say('已复制', 'Copied');
       const select = say('已选中，可手动复制', 'Selected for copying');
       clearTimeout(timer);
@@ -196,7 +218,9 @@
         choice?.addRange(range);
         try {
           copied = document.execCommand('copy');
-        } catch {}
+        } catch {
+          /* Leave the text selected for manual copying. */
+        }
         if (copied) {
           choice?.removeAllRanges();
           source.hidden = true;
@@ -204,7 +228,11 @@
       }
       if (!button.isConnected) return;
       Print.announce(copied ? done : select);
-      text.textContent = copied ? done : say('收起 BibTeX', 'Hide BibTeX');
+      text.textContent = copied
+        ? done
+        : link
+          ? say('收起链接', 'Hide link')
+          : say('收起 BibTeX', 'Hide BibTeX');
       if (copied)
         timer = setTimeout(() => {
           text.textContent = label;
@@ -225,7 +253,7 @@
     const visible = many
       ? [names[0], names[p.author], names.at(-1)].join(' <span class="omission">…</span> ')
       : names.join(', ');
-    return `<li id="study-${i}">
+    return `<li id="study-${i}" data-note="${publications[i].slug}">
        <details data-paper="${i}">
          <summary>
            <span class="citation" lang="en">${escape(p.title)}</span>
@@ -330,7 +358,16 @@
 
   const paperOrder = [0, 2, 1];
   function mount(root) {
-    root.innerHTML = `<div class="rail study-main">
+    const page = root.querySelector('.study-main[data-bound-page]');
+    if (page && page.dataset.boundPage === Print.lang()) {
+      // The visible list is already here. Keep its focus, selections
+      // and native disclosures when wiring in the adjacent controls.
+      for (const row of page.querySelectorAll('[data-paper]')) {
+        row.querySelector('.credit-note').outerHTML = credit(Number(row.dataset.paper));
+      }
+      page.removeAttribute('data-bound-page');
+    } else
+      root.innerHTML = `<div class="rail study-main">
       <h2 id="research-title">${say('研究与经历', 'Research and experience')}</h2>
       <div class="study-columns" id="study-list">
         <div class="publications">
@@ -346,7 +383,7 @@
         </div>
       </div>
     </div>`;
-    root.querySelectorAll('.copy-reference').forEach(bindCitation);
+    root.querySelectorAll('.copy-reference,.copy-note').forEach(bindCitation);
     rule = root.querySelector('.shore-rule path');
     lastAmount = -1;
   }
@@ -362,5 +399,56 @@
     list.classList.remove('at-rest');
   }
 
-  window.Research = { mount, paperOrder, studies, publications, bibtex, straighten, settle };
+  function current(hash = location.hash.slice(1)) {
+    const index = paperAt(hash);
+    return index < 0 ? null : document.getElementById('study-' + index);
+  }
+  function reveal() {
+    const item = current();
+    if (!item) return;
+    item.querySelector('details').open = true;
+    settle();
+  }
+  function follow(change) {
+    const root = document.getElementById('research');
+    const list = () =>
+      [...root.querySelectorAll('[data-paper][open]')].map((row) => Number(row.dataset.paper));
+    let recent = list();
+    // Listen for deliberate disclosure changes only. Rebuilding a
+    // translation or restoring history must not author a new address.
+    root.addEventListener('click', (event) => {
+      const summary = event.target.closest?.('[data-paper] > summary');
+      if (!summary || event.defaultPrevented) return;
+      const details = summary.parentElement;
+      const index = Number(details.dataset.paper);
+      const before = location.href;
+      details.addEventListener(
+        'toggle',
+        () => {
+          if (!details.isConnected || before !== location.href) return;
+          recent = recent.filter((i) => i !== index);
+          if (details.open) recent.push(index);
+          else if (paperAt(location.hash.slice(1)) !== index) return;
+          const visible = list();
+          change(recent.filter((i) => visible.includes(i)).at(-1) ?? visible.at(-1) ?? -1);
+        },
+        { once: true }
+      );
+    });
+    return recent.at(-1);
+  }
+  window.Research = {
+    mount,
+    address,
+    paperAt,
+    current,
+    reveal,
+    follow,
+    paperOrder,
+    studies,
+    publications,
+    bibtex,
+    straighten,
+    settle
+  };
 })();

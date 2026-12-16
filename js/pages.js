@@ -715,6 +715,16 @@
       .join('');
     return `<dl class="billed" aria-label="${say('海报署名选录', 'Selected poster credits')}">${rows}</dl>`;
   }
+  function screeningContact(entry) {
+    const recipient = Book.site.about.contact[0].url;
+    const address = escape(recipient.slice('mailto:'.length)).replace('@', '<wbr>@');
+    const subject = say('审片与放映咨询 · ', 'Screening enquiry · ') + t(entry.title);
+    return `<div class="screening-contact">
+       <a class="link" href="${escape(recipient)}?subject=${encodeURIComponent(subject)}">${say('审片与放映咨询', 'Screening enquiries')}${icon('open')}</a>
+       <span dir="ltr" data-mail-text>${address}</span>
+       ${Print.addressButton()}
+     </div>`;
+  }
   function printedFilm(entry) {
     const { id, poster, stills } = entry;
     const first = stills[0];
@@ -744,7 +754,7 @@
     return `<article class="programme${first ? ' with-stills' : ''}${filmPalette.includes(id) ? ' screening' : ''}" data-film="${id}">
       <div class="screening-note" data-place="film-heading">
         <span>${stills.length ? say('本页仅展示海报与剧照', 'Poster and stills only') : say('本页仅展示海报', 'Poster only')}</span>
-        <a class="link" href="${escape(Book.site.about.contact[0].url)}?subject=${encodeURIComponent(say('审片与放映咨询 · ', 'Screening enquiry · ') + t(entry.title))}">${say('审片与放映咨询', 'Screening enquiries')}${icon('open')}</a>
+        ${screeningContact(entry)}
       </div>
       <div class="programme-start" data-place="film-start">
         <hgroup class="heading-pair">
@@ -753,7 +763,7 @@
         </hgroup>
         <div class="film-meta">
           <p class="details">${filmFacts(entry)}</p>
-          <p class="roles-line">${text(entry.roles)}</p>
+          <p class="roles-line">${Print.roleLine(entry.roles)}</p>
           ${first ? `<button type="button" data-photo="1" aria-haspopup="dialog" class="link see-stills">${icon('expand')}${more}</button>` : ''}
         </div>
         ${honours(entry)}
@@ -898,9 +908,11 @@
     host.style.setProperty('--dye', pal[1]);
     host.classList.toggle('deep', dark);
     host.classList.toggle('print-page', isPrint);
-    host.innerHTML =
+    Print.setPage(
+      host,
       '<div id="reading-start"></div>' +
-      (film ? printedFilm(entry) : isPrint ? photoEssay(entry) : isSky ? skyEssay(entry) : journal(entry));
+        (film ? printedFilm(entry) : isPrint ? photoEssay(entry) : isSky ? skyEssay(entry) : journal(entry))
+    );
     host.setAttribute('aria-labelledby', 'story-name');
     for (const button of host.querySelectorAll('[data-photo]')) {
       button.addEventListener('click', () => showPicture(entry, button));
@@ -923,6 +935,8 @@
     });
     const stamp = host.querySelector('.letter-stamp');
     if (stamp) stamp.addEventListener('click', () => Light.stamps(entry, stamp));
+    const address = host.querySelector('.screening-contact');
+    const endContact = address && Print.useAddress(address);
     const poster = host.querySelector('.poster-sheet');
     const lower = poster ? window.Poster?.mount(poster, entry) : null;
     const next = host.querySelector('.to-start');
@@ -939,6 +953,7 @@
     const leaveShore =
       entry.id === 'newzealand' ? window.Tekapo?.letter?.expect(host.querySelector('.to-tekapo')) : null;
     cleanup = () => {
+      endContact?.();
       lower?.();
       closeTram?.();
       closeFold?.();
@@ -950,6 +965,7 @@
   function clear() {
     cleanup();
     host.replaceChildren();
+    host.removeAttribute('aria-labelledby');
   }
   window.Pages = { render, clear, showPicture };
 })();

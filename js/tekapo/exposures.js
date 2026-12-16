@@ -47,7 +47,10 @@
       revision = 0;
     let activeScene = null,
       swap = 0;
-    let contact = null;
+    let contact = null,
+      upgrade = 0;
+    const quick =
+      Print.html.hasAttribute('data-proof') && location.protocol !== 'file:' && !window.personalAssets;
     const cache = new Map();
     function negative(i) {
       if (cache.has(i)) return cache.get(i);
@@ -58,14 +61,61 @@
       image.draggable = false;
       image.style.objectPosition = item.position;
       const key = item.pic.src + '.webp';
-      image.src = T.local?.[key] || Print.imageURL(item.pic);
+      const large = T.local?.[key] || Print.imageURL(item.pic);
+      item.source = large;
+      item.sample = quick;
+      image.fetchPriority = 'high';
+      image.src = quick ? Print.imageURL(item.pic, true) : large;
       item.image = image;
       item.ready = image.decode().then(
         () => image,
-        () => null
+        async () => {
+          if (closed || window.personalAssets || navigator.connection?.saveData) return null;
+          item.sample = !quick;
+          image.src = quick ? large : Print.imageURL(item.pic, true);
+          return image.decode().then(
+            () => image,
+            () => null
+          );
+        }
       );
       cache.set(i, item);
+      // The two visible images also have texture slots. Retain at
+      // most two additional decoded pictures for a quick return.
+      for (const k of cache.keys()) {
+        if (cache.size <= 4) break;
+        if (k !== shown && k !== desired && k !== i) cache.delete(k);
+      }
       return item;
+    }
+    function develop(item) {
+      if (!item.sample || item.developing || navigator.connection?.saveData) return;
+      upgrade = setTimeout(async () => {
+        if (closed || item.index !== desired) return;
+        item.developing = true;
+        const large = new Image();
+        large.decoding = 'async';
+        large.alt = item.image.alt;
+        large.draggable = false;
+        large.style.objectPosition = item.position;
+        large.src = item.source;
+        try {
+          await large.decode();
+          if (closed) return;
+          item.image = large;
+          item.ready = Promise.resolve(large);
+          item.sample = false;
+          if (item.index !== shown || item.index !== desired) return;
+          print.replaceChildren(large);
+          if (activeScene && now?.index === shown) activeScene.place(now.slot, large);
+          revision++;
+          request();
+        } catch {
+          // The same photograph remains available as a small print.
+        } finally {
+          item.developing = false;
+        }
+      }, 315);
     }
     function display(i) {
       if (i === shown) return;
@@ -124,6 +174,8 @@
         now = { ...next, slot };
       }
       display(i);
+      clearTimeout(upgrade);
+      if (next) develop(next);
       const to = i ? 1 : 0;
       transition = { start: time, duration, begin: amount, to };
       if (instant) {
@@ -147,7 +199,6 @@
       const begin = (img) => {
         if (closed || id !== issued) return;
         if (!img) {
-          cache.delete(i);
           root.classList.add('missing-print');
           display(i);
           request();
@@ -256,6 +307,7 @@
       },
       close() {
         closed = true;
+        clearTimeout(upgrade);
         cache.clear();
       }
     };

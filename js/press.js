@@ -149,11 +149,13 @@
   // Only use plates that have already reached this reading surface.
   // An unavailable print never produces a broken-image icon on paper.
   const ready = (image) => image?.complete && image.naturalWidth > 0;
+  const mounts = [];
   function picture(image, caption = '') {
     if (!ready(image)) return '';
     const ratio = image.naturalWidth / image.naturalHeight;
+    const slot = mounts.push({ image }) - 1;
     return `<figure style="--ratio:${ratio}">
-      <img alt="${escape(image.alt)}" src="${escape(image.currentSrc || image.src)}" decoding="sync">
+      <span data-print-image="${slot}"></span>
       ${caption ? '<figcaption>' + escape(caption) + '</figcaption>' : ''}
     </figure>`;
   }
@@ -167,11 +169,13 @@
     const prints = order.filter((i) => ready(photo(i))).slice(0, 2);
     if (entry.id === 'neijiang' && prints.length === 2 && ready(photo(order[2]))) prints[1] = order[2];
     const frames = prints.map((i) => picture(photo(i), t(entry.prints[i].cap)));
+    const stamp = document.querySelector('#reader .letter-stamp img');
+    const postage = ready(stamp) ? picture(stamp) : '';
     return leaf(
       'letter',
       text(entry.text.date),
       `<div class="fp-${length}">
-        <h1>${text(entry.title)}</h1>
+        <div class="fp-postmark"><h1>${text(entry.title)}</h1>${postage}</div>
         <div class="fp-frames">${frames.join('')}</div>
         <div class="fp-writing">${lines.map((p) => '<p>' + escape(p) + '</p>').join('')}</div>
       </div>`,
@@ -295,6 +299,10 @@
   }
 
   function release() {
+    for (const { image, placeholder } of mounts) {
+      if (placeholder?.isConnected) placeholder.replaceWith(image);
+    }
+    mounts.length = 0;
     document.getElementById('print-edition')?.remove();
   }
   window.addEventListener('beforeprint', () => {
@@ -305,6 +313,16 @@
     edition.id = 'print-edition';
     edition.innerHTML = copy;
     document.body.append(edition);
+    // Print can start before even a cached URL has decoded again.
+    // Move each live print once, then put it back at precisely the same
+    // point in the article on close, including after cancellation.
+    for (const slot of edition.querySelectorAll('[data-print-image]')) {
+      const mount = mounts[Number(slot.dataset.printImage)];
+      if (!mount.image.isConnected) continue;
+      mount.placeholder = document.createComment('photo');
+      mount.image.replaceWith(mount.placeholder);
+      slot.replaceWith(mount.image);
+    }
   });
   window.addEventListener('afterprint', release);
 })();

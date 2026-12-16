@@ -1,0 +1,10 @@
+{
+  "prompt": "Compact resolution of lake computed from the same scene by tools/night-proof.cjs.",
+  "source": "art/light/lake.webp",
+  "credit": "Plate materials by Harry Yu. Numerical sky uses ESA/Gaia/DPAC, and Tycho-2 via Astrometry.net.",
+  "sourceSha256": "305172b755b1eaec0cb2e77feb986ee8b537e46b1830d34a1abee497b7ec1ec7",
+  "width": 1440,
+  "height": 864,
+  "quality": 83,
+  "sha256": "67850d3b187ae790cd31913be54b3c38e0b6a5d2c6e97f591d99df72647a18a0"
+}

@@ -298,7 +298,7 @@
         if (seen && present) setup();
         update();
       },
-      { rootMargin: '94% 0px' }
+      { rootMargin: document.documentElement.dataset.arrival === 'lake' ? '-115px 0px 144px' : '94% 0px' }
     );
     watcher.observe(gallery);
     listen(window, 'scroll', wake, { passive: true });
@@ -324,9 +324,34 @@
       },
       { capture: true, passive: true }
     );
+    // The wall is sticky and the desk passes it in the opposite
+    // direction. A browser can consider a focused frame on the wall
+    // to be in view while the entire desk still covers the frame.
+    // Seat the page first, then expose that same link to the keyboard.
+    function seat(page) {
+      stop();
+      page.scrollIntoView({ block: 'start', behavior: 'instant' });
+      cancelAnimationFrame(queued);
+      tick(performance.now());
+    }
+    listen(gallery, 'focusin', (e) => {
+      if (!present || !e.target.matches('a:focus-visible,button:focus-visible') || e.target.closest('dialog'))
+        return;
+      const edge = chart.getBoundingClientRect().top - Print.header.offsetHeight;
+      if (t > 0 || gallery.classList.contains('departing') || (rect && edge < rect.travel - 1)) seat(gallery);
+      if (!rect) return;
+      const box = e.target.getBoundingClientRect();
+      const gap = 8;
+      const top = box.top - rect.bar - gap;
+      const bottom = box.bottom - innerHeight + gap;
+      if (top >= 0 && bottom <= 0) return;
+      const roomStart = gallery.getBoundingClientRect().top - rect.bar;
+      const dy = clamp(top < 0 ? top : bottom, roomStart, roomStart + rect.extra);
+      if (Math.abs(dy) > 0.5) scrollBy({ top: dy, behavior: 'instant' });
+    });
     listen(chart, 'focusin', (e) => {
       if (!present || t > 0.98 || !e.target.matches(':focus-visible')) return;
-      chart.scrollIntoView({ block: 'start', behavior: 'instant' });
+      seat(chart);
     });
     mode();
     return () => {

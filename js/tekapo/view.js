@@ -54,6 +54,7 @@
   async function photograph(file, resolve) {
     const img = new Image();
     img.decoding = 'async';
+    img.fetchPriority = 'high';
     img.src = resolve(file);
     await img.decode();
     return img;
@@ -92,26 +93,46 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, profile ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR);
     return tex;
   }
-  async function create(canvas, resolve) {
+  async function create(canvas, resolve, options = {}) {
     const gl = canvas.getContext('webgl2', {
       alpha: false,
-      antialias: true,
+      // The actual scene is multisampled by the lens. The final
+      // context receives one full-screen resolve.
+      antialias: !T.lens,
       depth: true,
       stencil: false,
       premultipliedAlpha: true
     });
     if (!gl) return null;
+    const limit = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
+    // Archives can also run on hardware with a 2048-pixel limit.
+    // Resolve an oversized source once on such devices.
+    function fit(img) {
+      if (!img.width || !img.height || img.bytes || Math.max(img.width, img.height) <= limit) return img;
+      const scale = limit / Math.max(img.width, img.height);
+      const copy = document.createElement('canvas');
+      copy.width = Math.max(1, Math.round(img.width * scale));
+      copy.height = Math.max(1, Math.round(img.height * scale));
+      const c = copy.getContext('2d');
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(img, 0, 0, copy.width, copy.height);
+      return copy;
+    }
+    const compact = options.web && (limit < 4096 || options.compact);
+    const sky = compact ? 'art/proof/' : 'art/light/';
+    // Confirm a working context before transferring the telescope bake.
     const sources = await Promise.all([
       photograph('assets/astro/astro-02.webp', resolve),
       photograph(T.ridge.source, resolve),
-      photograph('art/light/m24.webp', resolve),
-      photograph('art/light/sky-dome.webp', resolve),
-      photograph(T.spur.source, resolve)
+      photograph(sky + 'm24.webp', resolve),
+      photograph(sky + 'sky-dome.webp', resolve),
+      photograph(T.spur.source, resolve),
+      options.lightMap?.(compact)
     ]);
     const plates = new Map();
     function plate(name, img, profile) {
       const number = plates.size,
-        map = texture(gl, number, img, profile);
+        map = texture(gl, number, profile ? img : fit(img), profile);
       plates.set(name, { number, map });
     }
     plate('stars', sources[0]);
@@ -125,6 +146,9 @@
     let width = 0,
       height = 0;
     function setSize(w, h, pixelRatio = 1) {
+      // Four samples of colour and depth are retained per pixel.
+      // Avoid large invisible buffers on ultra-wide and Retina screens.
+      pixelRatio = Math.min(pixelRatio, limit / Math.max(w, h), Math.sqrt(3380000 / (w * h)));
       width = Math.max(1, Math.round(w * pixelRatio));
       height = Math.max(1, Math.round(h * pixelRatio));
       if (canvas.width !== width || canvas.height !== height) {
@@ -159,7 +183,7 @@
     // Keep the mip levels so a rough casting, a polished bezel and an
     // out-of-focus reflection can integrate different solid angles.
     function hemisphere() {
-      const size = 2048,
+      const size = compact ? 1024 : 2048,
         number = plates.size;
       const map = gl.createTexture();
       const target = gl.createFramebuffer();
@@ -195,7 +219,7 @@
     const prints = [null, null];
     function place(slot, img) {
       if (prints[slot]?.src === img) return;
-      const map = texture(gl, 13 + slot, img);
+      const map = texture(gl, 13 + slot, fit(img));
       if (prints[slot]) gl.deleteTexture(prints[slot].map);
       prints[slot] = { map, src: img };
     }

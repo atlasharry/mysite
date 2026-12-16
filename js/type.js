@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const { labels, translate } = Book;
+  const { labelsByKey, translate } = Book;
   const html = document.documentElement;
   const readerOnly = document.body.dataset.page === 'travel';
   const byId = (id) => document.getElementById(id);
@@ -35,34 +35,17 @@
       (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[s]
     );
   const text = (v) => escape(t(v));
+  function roleLine(value) {
+    const fields = t(value).split(' / ');
+    if (fields.length !== 4) return text(value);
+    const pair = (at) => escape(fields.slice(at, at + 2).join(' / '));
+    return (
+      '<span class="role-pairs"><span>' + pair(0) + '</span><span><i> / </i>' + pair(2) + '</span></span>'
+    );
+  }
   const asset = (src) =>
     window.personalAssets ? window.personalAssets(src) : (readerOnly ? '../' : '') + src;
   const imageURL = (pic, thumb = false) => asset(pic.src + (thumb ? '-thumb' : '') + '.webp');
-  const labelsByKey = {
-    skip: labels('跳到正文', 'Skip to content'),
-    home: labels('余城宇，首页', 'Harry Yu, home'),
-    navigation: labels('网站目录', 'Site navigation'),
-    mainPage: labels('首页', 'Home'),
-    menu: labels('打开网站导航', 'Open site menu'),
-    closeMenu: labels('关闭目录', 'Close menu'),
-    films: labels('电影', 'Films'),
-    research: labels('研究', 'Research'),
-    travel: labels('手记', 'Journals'),
-    photographs: labels('摄影', 'Photography'),
-    astro: labels('星空', 'Night sky'),
-    about: labels('关于', 'About'),
-    all: labels('作品目录', 'Work index'),
-    seeAbout: labels('关于我，余城宇', 'About me, Harry Yu'),
-    aboutMe: labels('关于我', 'About me'),
-    filmControl: labels(
-      '左右拖动胶片，点画面在作品目录中找到这一项',
-      'Drag the film sideways. Select a frame to find it in the work index.'
-    ),
-    previousFrame: labels('上一格', 'Previous frame'),
-    nextFrame: labels('下一格', 'Next frame'),
-    pullOne: labels('左右拖动胶片，轻点试拨一格', 'Drag the film or tap for the next frame'),
-    roles: labels('导演 / AI 算法工程师 / 白日梦想家', 'Filmmaker / AI Researcher / Daydreamer')
-  };
   const paths = {
     back: 'M21 12H3m8-8-8 8 8 8',
     next: 'M3 12h18m-8-8 8 8-8 8',
@@ -82,6 +65,7 @@
     list: 'M3 5h18M3 12h18M3 19h18',
     check: 'M3 13 9 19 21 5',
     copy: 'M8 8h12v13H8zM4 16V3h12',
+    chain: 'M10 7l2-2a5 5 0 0 1 7 7l-2 2M14 17l-2 2a5 5 0 0 1-7-7l2-2M8.5 15.5l7-7',
     globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c-5.6 5-5.6 15 0 20 5.6-5 5.6-15 0-20Z',
     recenter: 'M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM12 2v5m0 10v5M2 12h5m10 0h5M12 11v2M11 12h2',
     play: 'M6 4v16l14-8z',
@@ -120,8 +104,18 @@
       priority = 'auto'
     } = options;
     const [w, h] = pic.ar.split('/').map(Number);
+    // A direct link to the observatory starts below both the wall
+    // and desk. Preserve their space without downloading all of those
+    // photographs until the reader actually turns back toward them.
+    const waiting =
+      options.chapter &&
+      html.dataset.arrival === 'lake' &&
+      !window.personalAssets &&
+      location.protocol !== 'file:' &&
+      window.IntersectionObserver &&
+      !byId(options.chapter)?.classList.contains('has-texture');
     return (
-      '<img src="' +
+      (waiting ? '<img data-print-src="' : '<img src="') +
       imageURL(pic, thumb) +
       '" width="' +
       w +
@@ -139,6 +133,56 @@
     );
   }
 
+  // Reset the language or direction of a page without reloading
+  // unchanged photographs. Match original sources one to one so a
+  // repeated print (such as a cover and its stamp) cannot steal a slot.
+  function setPage(root, markup) {
+    const mounted = root.querySelectorAll('img[src]');
+    const arriving = (root.id === 'reader' || root.id === 'all') && window.arrivingPrints;
+    if (!mounted.length && !arriving?.size) {
+      root.innerHTML = markup;
+      return;
+    }
+    const previous = new Map();
+    for (const image of mounted) {
+      if (image.complete && !image.naturalWidth) continue;
+      const url = image.dataset.originalPrint || image.getAttribute('src');
+      if (!previous.has(url)) previous.set(url, []);
+      previous.get(url).push(image);
+    }
+    if (arriving?.size) {
+      for (const [path, image] of arriving) {
+        const key = path + '.webp';
+        if (!previous.has(key) && !(image.complete && !image.naturalWidth)) previous.set(key, [image]);
+      }
+      arriving.clear();
+    }
+    const draft = document.createElement('template');
+    draft.innerHTML = markup;
+    const kept = [];
+    for (const next of draft.content.querySelectorAll('img[src]')) {
+      const original = previous.get(next.getAttribute('src'))?.shift();
+      if (!original) continue;
+      const place = document.createComment('');
+      next.replaceWith(place);
+      kept.push({ place, original, next });
+    }
+    // Adopt the template first, so a loaded image never changes owner
+    // document and never briefly loses its decoded pixels.
+    const page = document.createDocumentFragment();
+    page.append(draft.content);
+    for (const { place, original, next } of kept) {
+      for (const attr of [...original.attributes]) {
+        if (attr.name !== 'data-original-print' && !next.hasAttribute(attr.name))
+          original.removeAttribute(attr.name);
+      }
+      for (const { name, value } of next.attributes) {
+        if (name !== 'src' && original.getAttribute(name) !== value) original.setAttribute(name, value);
+      }
+      place.replaceWith(original);
+    }
+    root.replaceChildren(page);
+  }
   // getBoundingClientRect includes the corners of a rotated mat. Undo just
   // that expansion so both the projection and the viewer meet the ink at
   // the actual edge, even when a vertical print sits on its side.
@@ -234,6 +278,7 @@
             : say('查看摄影作品', 'View photograph');
     link.setAttribute('aria-label', [action, t(entry.title), note].join(say('，', ', ')));
     link.setAttribute('aria-description', t(entry.picture.alt));
+    link.title = action;
     link.innerHTML = '<strong>' + text(entry.title) + '</strong>';
     const info = link.closest('.frame-readout');
     // In a narrow measure the date or place can leave the visible caption.
@@ -247,6 +292,67 @@
       label.append(where);
     }
   }
+  // The profile, closing page and film programmes all offer the
+  // same public address, including when a reader has no email app.
+  function addressButton() {
+    const copy = say('复制邮箱', 'Copy email');
+    return `<button type="button" class="icon-key copy-address" aria-label="${copy}">
+        <span class="confirm-icon">${icon('copy')}</span>
+        <span class="copy-result" aria-hidden="true">${copy}</span>
+      </button>`;
+  }
+  function useAddress(place) {
+    let disposed = false;
+    const copy = place.querySelector('.copy-address');
+    const description = copy.querySelector('.copy-result');
+    const pictogram = copy.querySelector('.confirm-icon');
+    const copyText = description.textContent;
+    let feedback = 0;
+    function confirm(did) {
+      if (disposed) return;
+      const result = did ? say('已复制', 'Copied') : say('邮箱已选中', 'Email selected');
+      announce(result);
+      description.textContent = result;
+      copy.classList.add('just-copied');
+      pictogram.innerHTML = icon(did ? 'check' : 'copy');
+      clearTimeout(feedback);
+      feedback = setTimeout(() => {
+        copy.classList.remove('just-copied');
+        pictogram.innerHTML = icon('copy');
+        description.textContent = copyText;
+      }, 1970);
+    }
+    async function printAddress() {
+      const line = place.querySelector('[data-mail-text]');
+      try {
+        await navigator.clipboard.writeText(line.textContent);
+        confirm(true);
+      } catch {
+        if (disposed) return;
+        // The address remains selectable in a file or a restricted browser.
+        const chosen = window.getSelection();
+        if (!chosen) return;
+        const range = document.createRange();
+        range.selectNodeContents(line);
+        chosen.removeAllRanges();
+        chosen.addRange(range);
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          /* The selection is enough for manual copy. */
+        }
+        if (copied) chosen.removeAllRanges();
+        confirm(copied);
+      }
+    }
+    copy.addEventListener('click', printAddress);
+    return () => {
+      disposed = true;
+      clearTimeout(feedback);
+      copy.removeEventListener('click', printAddress);
+    };
+  }
   const footerLabel = () => say('© 2026 余城宇', '© 2026 Chengyu Yu');
   const external = (url, body, cls = '') =>
     '<a href="' +
@@ -258,9 +364,9 @@
     '>' +
     body +
     '</a>';
-  const announce = (message) => {
+  function announce(message) {
     document.querySelector('.announce').textContent = message;
-  };
+  }
   const themeButton = byId('palette'),
     langButton = byId('lang'),
     menu = byId('menu');
@@ -300,7 +406,7 @@
     const dark = value === 'dark';
     html.dataset.theme = value;
     surround();
-    const label = dark ? say('切换到浅色', 'Switch to light') : say('切换到深色', 'Switch to dark');
+    const label = t(dark ? labelsByKey.toLight : labelsByKey.toDark);
     themeButton.setAttribute('aria-label', label);
     themeButton.title = label;
   }
@@ -335,7 +441,7 @@
     });
     langButton.lang = say('en', 'zh-CN');
     langButton.textContent = say('EN', '中');
-    langButton.title = say('Read in English', '切换为中文');
+    langButton.title = t(labelsByKey.otherLanguage);
     langButton.setAttribute('aria-label', langButton.title);
     langButton.setAttribute('aria-description', say('切换为英文', 'Read this page in Chinese'));
     if (readerOnly) {
@@ -344,7 +450,7 @@
       nav.querySelectorAll('a').forEach((a) => (a.href = home(a.hash.slice(1))));
     }
     applyTheme(theme());
-    toggleMenu(false);
+    toggleMenu(!document.body.dataset.mode && header.classList.contains('open'));
   }
   function frameWay(entry) {
     const el = header.querySelector('.way');
@@ -401,7 +507,7 @@
       '" title="' +
       escape(name) +
       '">' +
-      (fromIndex ? '' : icon('grid')) +
+      icon('grid') +
       '<span class="way-name">' +
       label +
       '</span><span class="way-number">' +
@@ -434,13 +540,46 @@
   function updateParameter(key, value) {
     try {
       const url = new URL(location.href);
-      if (url.searchParams.has(key)) {
+      if (url.searchParams.has(key) || (key === 'lang' && url.protocol !== 'file:')) {
         url.searchParams.set(key, value);
         history.replaceState(history.state, '', url);
       }
     } catch {
       /* Some local origins do not permit changing the query. */
     }
+  }
+  // Once the new controls can be seen, a compositor snapshot must
+  // not swallow the first tap. Stop the visual interpolation on actual
+  // input. A brief hold at the start protects the outgoing view against
+  // a second tap landing on an as-yet invisible destination.
+  let projection = 0;
+  function makeInteractive(view, delay = 0) {
+    const token = String(++projection);
+    const event = new AbortController();
+    let timer;
+    const reveal = () => {
+      if (event.signal.aborted || token !== String(projection)) return;
+      html.dataset.touchThrough = token;
+      const accept = () => view.skipTransition();
+      for (const type of ['pointerdown', 'keydown', 'wheel']) {
+        window.addEventListener(type, accept, {
+          capture: true,
+          passive: true,
+          once: true,
+          signal: event.signal
+        });
+      }
+    };
+    const finish = () => {
+      clearTimeout(timer);
+      event.abort();
+      if (html.dataset.touchThrough === token) delete html.dataset.touchThrough;
+    };
+    view.ready.then(() => {
+      if (delay) timer = setTimeout(reveal, delay);
+      else reveal();
+    }, finish);
+    view.finished.then(finish, finish);
   }
   const isPrimary = (e) =>
     !e.defaultPrevented && e.button === 0 && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey;
@@ -482,9 +621,13 @@
       });
       dispatchEvent(new CustomEvent('paperchange', { detail: value }));
     };
-    if (document.startViewTransition && !prefers.matches) {
+    // A document snapshot makes the entire moving film temporarily
+    // untouchable. The cover changes its own paper and ink underneath
+    // a continuously interactive strip.
+    const onCover = document.body.dataset.mode === 'book' && scrollY < (byId('top')?.offsetHeight || 0);
+    if (!onCover && document.startViewTransition && !prefers.matches) {
       const tr = document.startViewTransition(update);
-      tr.ready.catch(() => {});
+      makeInteractive(tr);
     } else update();
   });
   langButton.addEventListener('click', () => {
@@ -510,7 +653,9 @@
     escape,
     asset,
     imageURL,
+    roleLine,
     image,
+    setPage,
     pictureBox,
     icon,
     button,
@@ -522,6 +667,8 @@
     info,
     caption,
     footerLabel,
+    addressButton,
+    useAddress,
     surround,
     external,
     announce,
@@ -531,6 +678,7 @@
     frameWay,
     menu: toggleMenu,
     isPrimary,
+    makeInteractive,
     labelsByKey,
     localise
   };

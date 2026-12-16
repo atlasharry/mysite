@@ -10,42 +10,42 @@
   --ground: 73.85714%;
 }
 .museum .title-plaque {
-  --centre: 172;
-  --axis: 245;
-  --sight: 222;
-  --high: 236;
+  --centre: 194;
+  --axis: 248;
+  --sight: 266;
+  --high: 348;
 }
 .museum .plate-1 {
-  --centre: 388;
-  --axis: 178;
-  --sight: 85;
-  --lip: 9.831;
+  --centre: 431;
+  --axis: 171;
+  --sight: 87;
+  --lip: 9.99;
 }
 .museum .plate-2 {
-  --centre: 816;
-  --axis: 174;
-  --sight: 168;
+  --centre: 846;
+  --axis: 171;
+  --sight: 171;
   --lip: 15.507;
 }
 .museum .plate-3 {
-  --centre: 593;
-  --axis: 176;
-  --sight: 178;
+  --centre: 615;
+  --axis: 171;
+  --sight: 176;
   --lip: 15.507;
 }
 .museum .plate-4 {
-  --centre: 715;
-  --axis: 339;
-  --sight: 73;
-  --lip: 8.875;
+  --centre: 764;
+  --axis: 337;
+  --sight: 82;
+  --lip: 9.592;
 }
 .museum .plate-5 {
-  --centre: 509;
-  --axis: 338;
-  --sight: 154;
-  --lip: 15.325;
+  --centre: 563;
+  --axis: 337;
+  --sight: 172;
+  --lip: 15.507;
 }
-@media (max-width: 686px),
+@media (max-width: 559px),
   (max-width: 945px) and (max-aspect-ratio: 7/5),
   (max-width: 1110px) and (max-aspect-ratio: 6/5) {
   .museum {
@@ -58,10 +58,10 @@
     --ground: 76.23077%;
   }
   .museum .title-plaque {
-    --centre: 223;
-    --axis: 292;
-    --sight: 302;
-    --high: 276;
+    --centre: 218;
+    --axis: 293;
+    --sight: 278;
+    --high: 364;
   }
   .museum .plate-1 {
     --centre: 831;
@@ -107,10 +107,10 @@
     --ground: 78.5%;
   }
   .museum .title-plaque {
-    --centre: 323;
-    --axis: 350;
-    --sight: 462;
-    --high: 348;
+    --centre: 316;
+    --axis: 344;
+    --sight: 348;
+    --high: 444;
   }
   .museum .plate-1 {
     --centre: 744;

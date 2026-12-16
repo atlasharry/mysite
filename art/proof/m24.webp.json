@@ -1,0 +1,10 @@
+{
+  "prompt": "Compact resolution of m24 computed from the same scene by tools/night-proof.cjs.",
+  "source": "art/light/m24.webp",
+  "credit": "Data from ESA/Gaia/DPAC, Gaia Data Release 3. Optical simulation for the Lake Tekapo chapter.",
+  "sourceSha256": "3279df19662d8a55c93dca96db1e1148231261a6612548e01b82e55c590ee6b1",
+  "width": 1296,
+  "height": 1296,
+  "quality": 97,
+  "sha256": "2a4c8cdffc67d9e0d4f34024d1172ee383857ff45b6366a0c1879726d857b659"
+}

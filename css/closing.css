@@ -80,7 +80,7 @@ html[data-theme='dark'] section.chapter.portrait {
 }
 .print-paper {
   position: absolute;
-  left: 52.88%;
+  left: 59.44%;
   top: 47.71%;
   width: 74.74%;
   padding: 3.28cqw 3.28cqw 12cqw;
@@ -280,6 +280,9 @@ html[data-theme='dark'] section.chapter.portrait {
 .bio {
   min-width: 0;
   max-width: 40rem;
+}
+html[lang='en'] .artist-credit span[lang='zh-CN'] {
+  font-family: Name, Song, serif;
 }
 .artist-credit {
   display: flex;
@@ -739,5 +742,78 @@ html[data-theme='dark'] section.chapter.portrait {
   .end .return-address {
     justify-self: stretch;
     justify-content: space-between;
+  }
+}
+
+/* Two pinned felt pennants share the window light with the print.
+   Both names are already in the biography. This pair has no hit area. */
+.campus-flags {
+  position: absolute;
+  top: 9%;
+  left: -22.7%;
+  width: 44%;
+  display: grid;
+  row-gap: 2.68cqw;
+  pointer-events: none;
+  user-select: none;
+}
+.campus-flags > span {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 0.347;
+  background: center / contain no-repeat;
+  filter: drop-shadow(-0.09cqw 0.25cqw 0.17cqw #2413064a) drop-shadow(-0.4cqw 0.9cqw 0.74cqw #23150933);
+  transform-origin: 6% 24%;
+}
+.campus-flags .cmu {
+  transform: rotate(-3.3deg);
+}
+.campus-flags .wesleyan {
+  width: 98%;
+  transform: translateX(1.1%) rotate(1.46deg);
+}
+.portrait.has-texture .campus-flags .cmu {
+  background-image: url(../art/light/campus-cmu.webp);
+}
+.portrait.has-texture .campus-flags .wesleyan {
+  background-image: url(../art/light/campus-wesleyan.webp);
+}
+:root[data-theme='dark'] .campus-flags {
+  filter: brightness(0.96);
+}
+@media (max-width: 1160px) {
+  .campus-flags {
+    left: -13.33%;
+    width: 37.9%;
+  }
+  .print-paper {
+    left: 64%;
+  }
+}
+@media (min-width: 646px) and (max-width: 840px) {
+  .campus-flags {
+    left: -3.76%;
+    width: 38.7%;
+  }
+  .print-paper {
+    left: 70.5%;
+    width: 68.3%;
+  }
+  .sleeve {
+    left: 7%;
+  }
+}
+@media (max-width: 645px) {
+  .campus-flags {
+    top: 10%;
+    left: -19.7%;
+    width: 54.4%;
+    row-gap: 2.24cqw;
+  }
+  .print-paper {
+    left: 73.2%;
+  }
+  .sleeve {
+    left: 2%;
   }
 }

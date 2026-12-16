@@ -39,17 +39,12 @@
       .slice(1)
       .map(({ url, label }) => external(url, text(label) + icon('open'), 'elsewhere'))
       .join('');
-    const copy = say('复制邮箱', 'Copy email');
+    const copyButton = Print.addressButton();
     const mail = (footer) => `<div class="address-line ${footer ? 'return-address' : 'calling-card'}">
-      <a class="${footer ? 'last-word' : 'email'}" href="${escape(email)}"><span>${mailLabel}</span>${icon('open')}</a>
-      <button type="button" class="icon-key copy-address" aria-label="${copy}">
-        <span class="confirm-icon">${icon('copy')}</span>
-        <span class="copy-result" aria-hidden="true">${copy}</span>
-      </button>
+      <a class="${footer ? 'last-word' : 'email'}" href="${escape(email)}"><span data-mail-text>${mailLabel}</span>${icon('open')}</a>
+      ${copyButton}
     </div>`;
-    root.innerHTML = `<div class="portrait-page">
-        <div class="bio">
-          <div class="artist-credit">
+    const biography = `<div class="artist-credit">
             <h2 id="about-title">${say('关于', 'About')}</h2>
             <span lang="${say('en', 'zh-CN')}">${say('Chengyu (Harry) Yu', '余城宇')}</span>
           </div>
@@ -57,9 +52,29 @@
           <div class="get-in-touch">
             ${mail(false)}
             <div class="social">${contact}</div>
-          </div>
-        </div>
+          </div>`;
+    const previous = root.querySelector('.bio');
+    if (previous) {
+      // Keep both exposed photographs, the signature and the pennants
+      // mounted while the language changes. Even an uncached image must
+      // stay in its paper window throughout a translation.
+      const page = previous.closest('[data-bound-page]');
+      if (page && page.dataset.boundPage === Print.lang()) {
+        previous.querySelector('.address-line').insertAdjacentHTML('beforeend', copyButton);
+        page.removeAttribute('data-bound-page');
+      } else previous.innerHTML = biography;
+      root.querySelector('.print-paper img').alt = Print.t(face.alt);
+      const sleeve = root.querySelector('.sleeve');
+      sleeve.setAttribute('href', Print.route(link));
+      sleeve.setAttribute('aria-label', opening);
+    } else {
+      root.innerHTML = `<div class="portrait-page">
+        <div class="bio">${biography}</div>
         <div class="contact-print">
+          <div class="campus-flags" aria-hidden="true">
+            <span class="cmu"></span>
+            <span class="wesleyan"></span>
+          </div>
           <figure class="print-paper">
             <span class="paper-window">${image(face)}<span class="emulsion" aria-hidden="true"></span></span>
             <figcaption><svg class="wordmark" aria-hidden="true" viewBox="-4 -5 416 148"><use href="#pen"></use></svg><span class="sr">Harry Yu</span></figcaption>
@@ -73,6 +88,7 @@
           </a>
         </div>
       </div>`;
+    }
     byId('closing').innerHTML = `<div class="end-line">
       ${mail(true)}
       <p>${footerLabel()}</p>
@@ -165,56 +181,7 @@
       available = false,
       disposed = false,
       last = -1;
-    function useAddress(place) {
-      const copy = place.querySelector('.copy-address');
-      const description = copy.querySelector('.copy-result');
-      const pictogram = copy.querySelector('.confirm-icon');
-      const copyText = description.textContent;
-      let feedback = 0;
-      function confirm(did) {
-        if (disposed) return;
-        const result = did ? say('已复制', 'Copied') : say('邮箱已选中', 'Email selected');
-        Print.announce(result);
-        description.textContent = result;
-        copy.classList.add('just-copied');
-        pictogram.innerHTML = icon(did ? 'check' : 'copy');
-        clearTimeout(feedback);
-        feedback = setTimeout(() => {
-          copy.classList.remove('just-copied');
-          pictogram.innerHTML = icon('copy');
-          description.textContent = copyText;
-        }, 1970);
-      }
-      async function printAddress() {
-        const line = place.querySelector('a span');
-        try {
-          await navigator.clipboard.writeText(line.textContent);
-          confirm(true);
-        } catch {
-          if (disposed) return;
-          // The address remains selectable in a file or a restricted browser.
-          const chosen = window.getSelection();
-          if (!chosen) return;
-          const range = document.createRange();
-          range.selectNodeContents(line);
-          chosen.removeAllRanges();
-          chosen.addRange(range);
-          let copied = false;
-          try {
-            copied = document.execCommand('copy');
-          } catch {
-            /* The selection is enough for manual copy. */
-          }
-          if (copied) chosen.removeAllRanges();
-          confirm(copied);
-        }
-      }
-      copy.addEventListener('click', printAddress);
-      return () => {
-        clearTimeout(feedback);
-        copy.removeEventListener('click', printAddress);
-      };
-    }
+    const { useAddress } = Print;
     const releaseCallingCard = useAddress(q('.address-line'));
     const releaseFooter = useAddress(byId('closing').querySelector('.address-line'));
 
@@ -292,5 +259,5 @@
       finish();
     };
   }
-  window.Colophon = { mount };
+  window.Colophon = { mount, render };
 })();

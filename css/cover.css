@@ -11,15 +11,39 @@
   isolation: isolate;
   overflow: hidden;
   --night-pen: #24448b;
+  color: var(--ink);
   background:
-    linear-gradient(to bottom, transparent 83%, var(--page) 100%),
+    linear-gradient(to bottom, transparent 83%, #f7f8f6 100%),
     radial-gradient(ellipse farthest-corner at 43% 28%, #fcfdfa 0%, #f4f6f4 35%, #e7eceb 80%, #dae1e3);
 }
 :root[data-theme='dark'] .front {
   --night-pen: #e8d7b4;
+}
+.front::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
   background:
-    linear-gradient(to bottom, transparent 81%, var(--page) 100%),
+    linear-gradient(to bottom, transparent 81%, #141413 100%),
     radial-gradient(ellipse at 32% 31%, #302d28 0%, #1d1c19 44%, #100f0e 89%);
+  opacity: 0;
+}
+:root[data-theme='dark'] .front::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .front::before {
+    transition: opacity 0.34s var(--curve);
+  }
+  .front,
+  .front .roles,
+  .front .personal,
+  .front .frame-readout small,
+  .front .drag-cue {
+    transition: color 0.34s var(--curve);
+  }
 }
 .credit {
   position: absolute;
@@ -116,6 +140,133 @@
   container: light-table/size;
   --unit: min(27.6cqw, 39.6cqh);
 }
+/* Dark glass under the leader. The inks and the lamp follow a shared
+   shaft time. No obstruction covers the roll or any navigation control. */
+.front::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 64% 50% at 53% 56%, #222326 3%, #111214 60%, transparent 99%),
+    linear-gradient(171deg, #0d1011, #07090b 89%);
+  opacity: 0;
+}
+:root[data-leader] .front::after {
+  opacity: var(--room-weight, 1);
+}
+/* Hold the far side of the white desk in penumbra for a beat.
+   A fixed gradient lets the compositor vary just its opacity. */
+:root[data-leader][data-theme='light'] .front::before {
+  background: radial-gradient(
+    ellipse 83% 108% at 23% 20%,
+    #ffedce08 8%,
+    #48331f0f 21%,
+    #241b1452 51%,
+    #1413118e 77%,
+    #100e0da0
+  );
+  opacity: var(--paper-shadow, 0);
+  transition: none;
+}
+:root[data-leader]:not(.day-desk) .front {
+  --ink: #f9f6f1;
+  --inkblue: #f1d6ac;
+  --muted: #e2e0dc;
+  --night-pen: #ddbd86;
+  color: #f4f2ea;
+}
+:root[data-leader]:not(.day-desk) .masthead:not(.solid):not(.reading):not(.open) {
+  --theme-ink: #f3f2ed;
+  color: #f3f2ed;
+}
+:root[data-leader] .masthead:not(.open):not(.reading):not(.solid)::before {
+  height: calc(100% + 11svh);
+  background: linear-gradient(#090c10d9, #090b0ec1 34%, transparent);
+  opacity: var(--shade-weight, 0.43);
+}
+.screen::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: min(147vw, 141cqh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse 49% 43%, #ffecd1 0%, #edc784de 32%, #ca874331 65%, #ce702000 89%);
+}
+:root[data-leader] .screen::before {
+  opacity: var(--bloom, 0.098);
+}
+:root[data-leader] .screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 84% 69% at 51% 45%, transparent 49%, #080a0c50 82%, #07090be0 100%),
+    linear-gradient(transparent 80%, #080909b5 99%);
+  opacity: var(--take-light, 0.19);
+}
+:root[data-leader] .front .credit {
+  --from: 0.769;
+  --up: 4.6cqh;
+  transform: translateY(calc((var(--name-in, 0) - 1) * var(--up)))
+    scale(calc(var(--from) + var(--name-in, 0) * (1 - var(--from))));
+  transform-origin: 0 0;
+  opacity: 1;
+  transition: none;
+}
+:root[data-leader] .front .roles {
+  opacity: var(--role-in, 0);
+}
+:root[data-leader] .front.at-lens .credit {
+  pointer-events: none;
+}
+:root[data-leader] .front .gate {
+  opacity: calc(1 - var(--player-lift, 0) * 0.393);
+  transition: none;
+}
+:root[data-leader] .front .gate:focus-within,
+:root[data-leader] .front .gate:hover {
+  opacity: 1;
+}
+@container front (aspect-ratio < 4/5) {
+  :root[data-leader] .front .credit {
+    --from: 0.889;
+    --up: 1.33cqh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .front::after,
+  .screen::before {
+    transition: opacity 0.4s ease-out;
+  }
+  .front .credit {
+    transform-origin: 0 0;
+    transition:
+      opacity 0.3s,
+      transform 0.495s var(--curve);
+  }
+  .front .roles {
+    transition:
+      opacity 0.463s ease,
+      color 0.4s;
+  }
+  :root[data-leader] .front::after,
+  :root[data-leader] .masthead::before,
+  :root[data-leader] .screen::before {
+    transition: none;
+  }
+  :root[data-leader] .front,
+  :root[data-leader] .masthead:not(.solid):not(.reading):not(.open),
+  :root[data-leader] .front :is(.frame-readout small, .drag-cue, .personal, .roles) {
+    transition: color 0.091s ease;
+  }
+}
 .ribbon {
   touch-action: pan-y pinch-zoom;
   user-select: none;
@@ -152,8 +303,63 @@
     background-image: url(../art/first-wide-dark.webp);
   }
 }
+/* Pre-hydration print and moving mesh are projections of the same pose.
+   Load only the appropriate exposure for this orientation and palette. */
+:root[data-leader] .first {
+  left: 44.9%;
+  top: 59.7%;
+  transform: translate(-44.9%, -59.7%);
+  transform-origin: 44.9% 59.7%;
+  background-image: url(../art/leader.webp);
+}
+:root[data-leader][data-theme='dark'] .first {
+  background-image: url(../art/leader-dark.webp);
+}
+@container light-table (aspect-ratio > 56/25) {
+  :root[data-leader] .first {
+    transform: translate(-44.9%, -59.7%) rotate(calc(var(--roll) - 0.074rad));
+    background-image: url(../art/leader-wide.webp);
+  }
+  :root[data-leader][data-theme='dark'] .first {
+    background-image: url(../art/leader-wide-dark.webp);
+  }
+}
+@container light-table (aspect-ratio < 4/5) {
+  :root[data-leader] .first {
+    top: 56.7%;
+    left: calc(53.3% - 0.818 * var(--unit));
+    transform: translate(-28.82657445%, -56.7%);
+    transform-origin: 28.82657445% 56.7%;
+    background-image: url(../art/leader-small.webp);
+  }
+  :root[data-leader][data-theme='dark'] .first {
+    background-image: url(../art/leader-small-dark.webp);
+  }
+}
+.front.away .first,
+:root[data-arrival] body:not([data-mode]) .first,
+body[data-mode='entry'] .front .first {
+  background-image: none !important;
+}
+.front.awaiting-print:not(.has-surface) .first {
+  opacity: 0.67;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .front:not(.has-surface) .first {
+    translate: var(--first-pull, 0px);
+    transition:
+      translate 350ms cubic-bezier(0.2, 0.79, 0.3, 1),
+      opacity 210ms ease-out;
+  }
+  .front.pulling:not(.has-surface) .first {
+    transition: none;
+  }
+}
 .has-surface .first {
   opacity: 0;
+}
+.front.has-surface.fed:not(.resting) .first {
+  display: none;
 }
 .front:not(.has-surface) .ribbon {
   opacity: 0;
@@ -200,6 +406,11 @@
 }
 .gate :is(a, button) {
   pointer-events: auto;
+}
+/* On a streamed response the first link can arrive a packet before
+   the label and arrows. Show the complete row in its final position. */
+.front .gate:not(:has(> .all [data-copy='all'])) {
+  display: none;
 }
 .gate .mark {
   stroke-width: 1.28;
@@ -288,6 +499,18 @@
   letter-spacing: 0.043em;
   white-space: nowrap;
 }
+.index-request {
+  display: none;
+}
+body:not([data-mode]) .frame-readout small:has(.index-request) > :is(.roll-kind, .drag-cue) {
+  display: none;
+}
+body:not([data-mode]) .index-request {
+  display: block;
+  color: var(--inkblue);
+  white-space: normal;
+  text-wrap: balance;
+}
 .frame-readout small:lang(en) {
   letter-spacing: 0.003em;
 }
@@ -334,6 +557,28 @@
   }
   .frame-readout .coarse {
     display: inline;
+  }
+}
+/* Keep the caption space during setup, even on a slow first visit. */
+:root[data-leader='ready'] .gate .frame-link {
+  visibility: hidden;
+}
+:root[data-leader='ready'] .frame-readout .roll-kind,
+:root[data-leader='ready'] .frame-readout .drag-cue::before {
+  display: none;
+}
+:root[data-leader='ready'] .frame-readout small {
+  transform: translateY(-1.19em);
+}
+:root[data-leader='gate'] .drag-cue::before {
+  animation: ink-on-leader 440ms 95ms ease-out backwards;
+}
+@keyframes ink-on-leader {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 .without-surface .frame-readout .drag-cue {
@@ -1221,7 +1466,22 @@ html:has(.carrying) .masthead.solid::before {
 .first-work .exposure img {
   object-fit: contain;
 }
-.proofs[data-group='travel'] .first-work:not(.across) .exposure img {
+.proofs .first-work .exposure.developing {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.first-work .developing > :is(img, canvas) {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: var(--gate-position, 50% 50%);
+  transform: scale(1.001);
+}
+.first-work .developing img {
+  opacity: 0;
+}
+.proofs[data-group='travel'] .first-work:not(.across) .exposure :is(img, canvas) {
   object-fit: cover;
 }
 .proofs[data-group='films'] .first-work .exposure img {
@@ -1377,6 +1637,13 @@ html:has(.carrying) .masthead.solid::before {
   }
   .work-note small {
     grid-area: meta;
+    overflow-wrap: anywhere;
+  }
+  .work-format {
+    display: block;
+  }
+  .work-format > span {
+    display: none;
   }
   .first-action {
     grid-area: link;
@@ -1570,6 +1837,11 @@ html:has(.carrying) .masthead.solid::before {
 
 /* Text enlargement leaves less room for the labels than the viewport
    alone would suggest. Measure the space between the arrows in type. */
+@container legend (width < 19.2em) {
+  .drag-cue:lang(en)::before {
+    margin-inline-end: 0.62em;
+  }
+}
 @container legend (width < 18.2em) {
   .roll-kind:lang(en) .roll-place {
     display: none;
@@ -1588,6 +1860,10 @@ html:has(.carrying) .masthead.solid::before {
   }
 }
 @container front (width < 19rem) {
+  /* Keep the shortcut with the last few characters at large text sizes. */
+  .frame-link {
+    text-wrap: balance;
+  }
   .credit {
     right: 6%;
   }
@@ -1601,6 +1877,12 @@ html:has(.carrying) .masthead.solid::before {
   }
 }
 @container front (width < 16.6rem) {
+  .frame-link:lang(zh) {
+    padding-inline: 0;
+  }
+  .frame-link:lang(zh) strong::after {
+    margin-left: 0.22em;
+  }
   .roles > span:last-child {
     flex-basis: 100%;
   }
@@ -1701,4 +1983,431 @@ html:has(.carrying) .masthead.solid::before {
 .film-subtitle.exposed {
   opacity: 1;
   transition-duration: 0.31s;
+}
+
+/* A single beam from above the light table. Its centre follows the actual
+   language and theme keys, excluding the menu at small widths. */
+.switch-light {
+  --sun: #fffef8;
+  --ray: #fffff8e8;
+  --flag: #334c633b;
+  position: absolute;
+  z-index: -1;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  color: var(--inkblue);
+  opacity: 1;
+  transition: opacity 0.34s ease-out;
+}
+:root[data-theme='dark'] .switch-light {
+  --sun: #ffdaa725;
+  --ray: #f9d7a537;
+  --flag: #0706046e;
+}
+.switch-light::before {
+  content: '';
+  position: absolute;
+  inset: -47px -25px -24px;
+  background:
+    radial-gradient(ellipse 33% 24% at 50% 52%, var(--sun) 18%, transparent 95%),
+    conic-gradient(at 69% 0%, transparent 169deg, var(--ray) 181deg 219deg, transparent 233deg),
+    radial-gradient(ellipse 53% 47% at 50% 52%, var(--flag), transparent 93%);
+  mask-image: radial-gradient(ellipse 49% 60% at 50% 31%, #000 43%, transparent 95%);
+  transform-origin: 69% 0;
+}
+.switch-light::after {
+  content: '';
+  position: absolute;
+  inset: auto 9% max(5px, calc(28px - var(--down, 22px)));
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor 26% 74%, transparent);
+  opacity: 0.44;
+}
+.switch-light > span {
+  position: absolute;
+  top: calc(50% + var(--down));
+  left: 50%;
+  width: max-content;
+  transform: translateX(calc(-50% - var(--shift, 0px)));
+  font: 446 clamp(0.756rem, 1vw, 0.88rem) / 1.31 var(--sans);
+  white-space: nowrap;
+  text-shadow: 0 1px 4px var(--page);
+}
+.switch-light > span:lang(zh) {
+  font: 476 0.865rem/1.22 var(--sans);
+  letter-spacing: 0.05em;
+}
+@media (max-height: 700px), (max-width: 840px) {
+  .switch-light > span:lang(en) {
+    font-size: clamp(11.75px, 3.19vw, 13px);
+  }
+  .switch-light > span:lang(zh) {
+    font-size: clamp(13px, min(4vw, 2.24svh), 0.88rem);
+  }
+}
+.switch-light.beside > span {
+  left: auto;
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+:root[data-invite='visible'] :is(#palette, #lang) {
+  color: var(--inkblue);
+}
+:root[data-leader] .switch-light {
+  --sun: #ffd29c28;
+  --ray: #ffd59c33;
+  --flag: #21120c51;
+  color: #ddd0bc;
+}
+:root[data-leader][data-invite='visible'] :is(#palette, #lang) {
+  color: #f2d6aa;
+}
+:root[data-leader] .switch-light > span {
+  text-shadow: 0 1px 4px rgb(0 0 0 / 60%);
+}
+@container front (aspect-ratio<4/5) and (height < 685px) {
+  :root[data-leader] .front .credit {
+    --up: 0.2cqh;
+  }
+}
+.switch-light.spent {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .switch-light::before {
+    animation: switch-spot 0.626s cubic-bezier(0.21, 0.77, 0.31, 1) both;
+  }
+  .switch-light::after {
+    animation: switch-rule 0.56s 0.09s var(--curve) both;
+  }
+  .switch-light > span {
+    animation: switch-caption 0.345s 0.044s ease-out both;
+  }
+  @keyframes switch-spot {
+    from {
+      opacity: 0;
+      transform: rotate(-10deg) scaleX(0.84);
+    }
+    49% {
+      opacity: 0.72;
+    }
+    to {
+      opacity: 0.6;
+      transform: none;
+    }
+  }
+  @keyframes switch-rule {
+    from {
+      opacity: 0;
+      transform: scaleX(0.06);
+    }
+    to {
+      opacity: 0.42;
+      transform: none;
+    }
+  }
+  @keyframes switch-caption {
+    from {
+      opacity: 0;
+      translate: 0 -3px;
+    }
+    to {
+      opacity: 1;
+      translate: none;
+    }
+  }
+}
+@media print {
+  .switch-light {
+    display: none;
+  }
+}
+
+/* The arc runs out on the last exposure. It lives in the unoccupied
+   part of the masthead and never pushes the academic links away. */
+.projector-key {
+  position: absolute;
+  left: var(--key-left);
+  min-width: min(44px, var(--key-space));
+  max-width: var(--key-space);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 0.69em;
+  min-height: 44px;
+  color: inherit;
+  font: 454 max(0.788rem, 0.88em) / 1.34 var(--sans);
+  letter-spacing: 0.008em;
+  white-space: nowrap;
+  opacity: 0.84;
+  transition:
+    color 0.28s,
+    opacity 0.25s;
+}
+.projector-key svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.projector-key:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+.projector-key:lang(zh) {
+  letter-spacing: 0.062em;
+}
+.projector-key.word svg {
+  display: none;
+}
+.projector-key.word::after {
+  font-size: var(--key-size, 1em);
+}
+.projector-key.short.symbol.word::after,
+.projector-key.short:not(.symbol)::after {
+  content: attr(data-brief);
+}
+.projector-key.short span,
+.projector-key.running .rewind,
+.projector-key:not(.running) .forward,
+.projector-key.tight,
+.projector-key[hidden],
+.masthead:is(.reading, .solid, .open) .projector-key,
+body:is([data-mode='sheet'], [data-mode='entry'], .contact-transition) .projector-key {
+  display: none;
+}
+:root[data-leader]:not(.day-desk) .projector-key {
+  color: #f3dab0;
+}
+:root[data-leader] .front.opening-sheet :is(.gate, .credit) {
+  opacity: 0;
+  transition: opacity 0.17s ease;
+}
+:root[data-leader]:not(.day-desk) .masthead.solid:not(.open, .reading) {
+  --theme-ink: #eff0f2;
+  --theme-paper: #111214;
+  color: var(--theme-ink);
+}
+:root[data-leader] .masthead.solid:not(.open, .reading)::before {
+  opacity: calc(0.37 + var(--shade-weight, 0) * 0.62);
+  height: calc(100% + 7svh);
+  background: linear-gradient(var(--theme-paper) 7%, transparent);
+}
+:root[data-leader][data-theme='light'] .front::before,
+:root[data-leader] .front::after,
+:root[data-leader] .front .screen::after {
+  mask-image: linear-gradient(
+    to top,
+    transparent var(--board-edge, -25%),
+    black calc(var(--board-edge, -25%) + 25%)
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .projector-key.pending svg {
+    animation: relace 1.9s infinite linear;
+  }
+  .projector-key .rewind {
+    transform-origin: center;
+    transition: transform 0.48s var(--curve);
+  }
+  .projector-key:is(:hover, :focus-visible) .rewind {
+    transform: rotate(-30deg);
+  }
+  @keyframes relace {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .front .screen {
+    transition: opacity 0.189s ease-out;
+  }
+  .front.threading .screen {
+    opacity: 0.04;
+    transition: opacity 0.161s ease-in;
+  }
+  .front.threading::after {
+    opacity: 1;
+    transition: opacity 0.164s ease;
+  }
+  .front.threading .credit {
+    opacity: 0;
+    transition: opacity 0.142s ease-in;
+  }
+}
+
+/* Give the projected shot an uninterrupted centre. Until the motor
+   starts, a slow first visit can still use all of the printed controls. */
+:root[data-leader='ready'] .front .roll-controls {
+  opacity: 0;
+  visibility: hidden;
+}
+:root[data-leader='ready'] .front:not(.winding, .fed) .roll-controls {
+  animation: early-grip 0.245s 0.781s both;
+}
+:root[data-leader='ready'] .front .gate:focus-within .roll-controls {
+  animation: none;
+  visibility: visible;
+  opacity: 1;
+}
+@keyframes early-grip {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+:root[data-leader] .masthead:not(.open, .solid, .reading) :is(.tools, #links) {
+  opacity: calc(1 - var(--shade-weight, 0) * 0.243);
+}
+:root[data-leader] .masthead:not(.open, .solid, .reading) :is(.tools, #links):is(:hover, :focus-within) {
+  opacity: 1;
+}
+
+/* The image leads to its place in the index. An arrow of its own
+   marks the title as the shortcut into the work. */
+.frame-link strong::after {
+  content: '';
+  display: inline-block;
+  vertical-align: 0.139em;
+  margin-left: 0.393em;
+  height: 0.409em;
+  width: 0.409em;
+  background: currentColor;
+  clip-path: polygon(9% 0, 100% 0, 100% 91%, 88% 91%, 88% 20%, 8% 100%, 0 92%, 80% 12%, 9% 12%);
+  opacity: 0.77;
+  transition: transform 0.29s var(--curve);
+}
+.frame-link:is(:hover, :focus-visible) strong::after {
+  transform: translate(0.144em, -0.144em);
+}
+
+:root[data-leader] .front .roles {
+  transition: color 0.125s;
+}
+
+:root[data-leader] .front .credit :is(.zh-name, .en-name) {
+  opacity: var(--name-weight, 1);
+}
+:root[data-leader] .front .credit .personal {
+  opacity: var(--trace, 0);
+  transition: none;
+}
+/* On a tall phone a title is a direct link. A frame opens the
+   collection. Both gesture labels accept a tap or a horizontal pull. */
+.frame-readout .frame-index-cue {
+  display: none;
+}
+@media (pointer: coarse) {
+  @container front (aspect-ratio < 4/5) and (height >= 34rem) {
+    /* Reserve the caption before its JS and text arrive, even if an
+       early visitor has already taken hold of the strip. */
+    .roll-controls {
+      min-height: clamp(5.5rem, 23cqw, 7.1rem);
+    }
+    :root[data-leader='ready'] .front .frame-link::before {
+      content: ' ';
+      margin-bottom: 0.4em;
+      line-height: 1.31;
+      display: block;
+      min-height: 1rem;
+    }
+    :root[data-leader='ready'] .gate .roll-controls [data-turn] {
+      align-self: center;
+      margin-bottom: 0;
+    }
+    :root[data-leader='ready'] .front .roll-controls small {
+      margin-top: 0;
+    }
+    .front:not(.without-surface) .frame-link[data-program]::before {
+      content: attr(data-program);
+      display: block;
+      font: 454 clamp(0.71rem, 2.91cqw, 0.88rem) / 1.31 var(--sans);
+      color: var(--muted);
+      letter-spacing: 0.106em;
+      text-transform: uppercase;
+      margin-bottom: clamp(0.19rem, 0.558cqh, 0.431rem);
+      text-wrap: balance;
+    }
+    .frame-link[data-program] strong {
+      display: block;
+      text-wrap: balance;
+    }
+    .frame-link[data-program]:lang(en) strong {
+      font-size: clamp(1.03rem, 4.708cqw, 1.64rem);
+    }
+    .roll-controls:has(.frame-index-cue) [data-turn] {
+      align-self: end;
+      margin-bottom: clamp(1.26rem, 6.26cqw, 2.19rem);
+    }
+    .front:not(.without-surface) .frame-readout:has(.frame-index-cue) small {
+      margin-top: clamp(0.15rem, 0.757cqh, 0.584rem);
+      gap: 0;
+    }
+    .front:not(.without-surface) .frame-readout:has(.frame-index-cue) .roll-kind,
+    .frame-readout:has(.frame-index-cue) .drag-cue::before {
+      display: none;
+    }
+    @container legend (width > 16.85em) {
+      :root:not([data-leader='ready'])
+        .front:not(.without-surface)
+        small:not(:has(.index-request))
+        .frame-index-cue {
+        display: inline-flex;
+        align-items: center;
+        min-height: 34px;
+        margin-block: -0.45em;
+        font: inherit;
+        letter-spacing: inherit;
+        color: var(--inkblue);
+        touch-action: pan-y pinch-zoom;
+      }
+      .frame-readout small .drag-cue {
+        min-height: 34px;
+        margin-block: -0.45em;
+        min-width: 44px;
+        justify-content: center;
+      }
+      .frame-index-cue::before {
+        content: '';
+        display: block;
+        width: 1px;
+        height: 0.88em;
+        margin-inline: 0.715em;
+        background: color-mix(in srgb, var(--ink) 28%, transparent);
+      }
+      .frame-readout :is(.frame-index-cue, .drag-cue):active {
+        color: var(--ink);
+      }
+    }
+    @container legend (16.85em < width < 20.34em) {
+      :root:not([data-leader='ready'])
+        .front:not(.without-surface)
+        .frame-readout:lang(en)
+        .drag-cue
+        .coarse {
+        display: none;
+      }
+      :root:not([data-leader='ready']) .front:not(.without-surface) .frame-readout:lang(en) .drag-cue::after {
+        content: 'Swipe';
+      }
+    }
+  }
+}
+/* Keep both words legible beside the research link on a 320 px phone.
+   The three controls retain their button sizes. */
+@media (max-width: 346px) {
+  .js .masthead:has(.projector-key):not(.open, .reading) {
+    gap: 0.25rem;
+  }
+  .js .masthead:has(.projector-key):not(.open, .reading) .tools {
+    gap: 0;
+    margin-right: -14px;
+  }
 }

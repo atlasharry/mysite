@@ -14,6 +14,7 @@
 @font-face {
   font-family: Song;
   src: url(../art/fonts/song.woff2) format('woff2');
+  unicode-range: U+3000-9FFF, U+FF00-FFEF;
   font-weight: 200 900;
   font-display: swap;
 }
@@ -107,6 +108,22 @@ html[data-low-light] {
    requested page is being assembled, even if a later script is slow. */
 html[data-arrival] body:not([data-mode]) :is(#mainContent, #links, .tools, .way) {
   visibility: hidden;
+}
+/* The first plate of a direct visit to the night sky is also the
+   back of the live scene. Only the correct orientation is requested. */
+:root {
+  --view-shore: var(--quick-shore, url(../art/light/lake.webp));
+}
+@media (max-aspect-ratio: 7/8) {
+  :root {
+    --view-shore: var(--quick-upright, url(../art/light/lake-upright.webp));
+  }
+}
+html[data-arrival='lake'] body:not([data-mode])::before {
+  content: '';
+  position: fixed;
+  inset: var(--bar) 0 0;
+  background: #090d11 var(--view-shore) center 48% / cover no-repeat;
 }
 html[data-low-light] body:not([data-mode]) .masthead {
   --theme-ink: #f4f5f1;
@@ -360,6 +377,11 @@ body:has(dialog[open]) {
 }
 
 /* The masthead doubles as a return address when a single work is open. */
+/* A packet ending inside the navigation must not display the links
+   at the right edge before their neighbouring controls arrive. */
+.masthead:not(:has(#menu)) {
+  visibility: hidden;
+}
 .masthead {
   position: fixed;
   top: 0;
@@ -461,7 +483,7 @@ body:has(dialog[open]) {
   min-width: 0;
   gap: 0.76em;
   max-width: 65%;
-  padding-block: 0.5rem;
+  padding-block: clamp(0px, calc((var(--bar) - env(safe-area-inset-top) - 1.6em) * 0.25), 0.5rem);
 }
 .return .mark {
   width: 1.33rem;
@@ -530,6 +552,14 @@ body:has(dialog[open]) {
 }
 ::view-transition-group(root) {
   animation-duration: 0.38s;
+}
+/* The incoming page owns real input while the print settles. */
+:root[data-touch-through]::view-transition,
+:root[data-touch-through]::view-transition-group(*),
+:root[data-touch-through]::view-transition-image-pair(*),
+:root[data-touch-through]::view-transition-old(*),
+:root[data-touch-through]::view-transition-new(*) {
+  pointer-events: none;
 }
 @media (hover: hover) {
   .masthead nav a:hover::after {
@@ -671,6 +701,13 @@ body:has(dialog[open]) {
   }
 }
 
+/* When a page-length jump misses the entire twilight passage, swap
+   the header paper and its ink together, with no pale frame in between. */
+.masthead.page-jump,
+.masthead.page-jump nav a::after,
+.masthead.page-jump::before {
+  transition: none;
+}
 .masthead[data-surface='paper'] {
   --theme-paper: var(--paper);
 }
@@ -753,6 +790,9 @@ body[data-mode='entry'] .masthead.reading::before {
   font-variant-numeric: tabular-nums;
   opacity: 0.78;
 }
+.way-current.from-index .mark-grid {
+  display: none;
+}
 .way-current .mark-grid {
   width: 1.21em;
   height: 1.21em;
@@ -792,6 +832,10 @@ body[data-mode='entry'] .masthead.reading.open {
       calc(clamp(0.91rem, 3.35svh, 2.24rem) + env(safe-area-inset-bottom));
   }
   .masthead.open nav a {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    flex-shrink: 0;
     min-height: clamp(43px, 8.75svh, 61px);
     font-size: clamp(1.18rem, 3.73svh, 1.5rem);
   }
@@ -1253,7 +1297,7 @@ html[data-join] .film-shot:has([data-transfer]) {
     display: none;
   }
   .js .masthead:not(.open, .reading) nav [href='#research'] {
-    font: 462 clamp(0.826rem, 3.49vw, 0.934rem) / 1.45 var(--sans);
+    font: 462 min(clamp(0.826rem, 3.49vw, 0.934rem), max(13px, (100vw - 247px) / 4.93)) / 1.45 var(--sans);
     letter-spacing: 0.027em;
     min-width: 44px;
     min-height: 44px;
@@ -1280,5 +1324,113 @@ html[data-join] .film-shot:has([data-transfer]) {
 @media (max-width: 313px) {
   .masthead:not(.reading) .tools button {
     width: 38px;
+  }
+}
+
+/* When a reader enlarges text, the entire navigation can cease to fit
+   even on a wide device. Use the existing research shortcut and menu. */
+.js .masthead {
+  container: navigation / inline-size;
+}
+@media (min-width: 841px) {
+  @container navigation (width < 39rem) {
+    .js .masthead #menu {
+      display: grid;
+    }
+    .js .masthead:not(.open) nav a:not([href='#research']) {
+      display: none;
+    }
+    .js .masthead.open nav,
+    .js body[data-mode='entry'] .masthead.open nav {
+      display: grid;
+      position: absolute;
+      top: 100%;
+      inset-inline: 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      gap: 0.32rem 1.15rem;
+      max-height: calc(100dvh - var(--bar));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0.48rem var(--edge-x) 1rem;
+      color: var(--ink);
+      background: var(--page);
+      animation: menu-in 0.34s var(--curve);
+    }
+    .js .masthead.open nav a {
+      justify-content: start;
+      font: 430 1.2rem / 1.32 var(--serif);
+      white-space: normal;
+    }
+    .js .masthead.open nav a::after {
+      display: none;
+    }
+    .js .masthead.open nav a[aria-current] {
+      color: var(--inkblue);
+    }
+  }
+}
+
+/* At text zoom the return label, work index and three preferences
+   share the same narrow bar. Keep the full names for assistive readers. */
+@media (max-width: 840px) {
+  @container navigation (width < 15.5rem) {
+    .masthead.open nav a .nav-full {
+      display: none;
+    }
+    .masthead.open nav a .nav-short {
+      display: inline;
+    }
+  }
+}
+@media (max-width: 840px) and (max-height: 432px) {
+  @container navigation (width < 33rem) {
+    .masthead.open nav a .nav-full {
+      display: none;
+    }
+    .masthead.open nav a .nav-short {
+      display: inline;
+    }
+  }
+  @container navigation (width < 22rem) {
+    .masthead.open nav {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+@media (min-width: 761px) {
+  @container navigation (width < 33.25rem) {
+    body[data-mode='entry'] .masthead.reading .return {
+      max-width: 23vw;
+    }
+    .way .way-current {
+      padding-inline: 0;
+      gap: 0.45em;
+    }
+    .way .way-number {
+      display: none;
+    }
+  }
+}
+@media (max-width: 760px) {
+  @container navigation (width < 19rem) {
+    .way-current.from-index .way-name {
+      display: none;
+    }
+  }
+  @container navigation (width < 17rem) {
+    body[data-mode='entry'] .way-current .mark-grid {
+      display: block;
+    }
+    .way-current .way-number,
+    .way-current .way-name {
+      display: none;
+    }
+    .masthead.reading .return .mark {
+      width: clamp(20px, 1rem, 28px);
+    }
+    body[data-mode='entry'] .return .return-name {
+      max-width: none;
+    }
   }
 }
