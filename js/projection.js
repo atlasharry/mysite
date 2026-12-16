@@ -233,9 +233,9 @@
       cx * cy
     ];
   }
-  // Five existing photographs. Match the constant deceleration of
+  // Three existing photographs. Match the constant deceleration of
   // the short opening, with even light and no simulated shutter pulses.
-  const duration = 1640, travel = 4;
+  const duration = 1000, travel = 2;
   function leader(initial, t) {
     const remaining = 1 - clamp(t, 0, 1);
     const speed = (2 * travel * remaining) / (duration / 1000);
