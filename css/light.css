@@ -169,11 +169,33 @@ html.viewing body {
 .picture-well.holding {
   cursor: grabbing;
 }
+.picture-loading {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.44em 0.8em;
+  background: #080d10db;
+  color: var(--light);
+  font-size: var(--fine);
+  pointer-events: none;
+  animation: picture-wait 0.18s 0.18s both;
+}
+@keyframes picture-wait {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 .retry {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+  padding: 0.5em 0.85em;
+  background: #080d10db;
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }

@@ -449,6 +449,21 @@
     if (T.details) T.details(m);
     return m.finish();
   }
+  async function prepareModel() {
+    const m = new T.Model();
+    let since = performance.now();
+    for (const name of ['reflector', 'stand', 'shore', 'details']) {
+      if (T[name + 'Steps']) {
+        for (const step of T[name + 'Steps'](m)) {
+          if (performance.now() - since < 5) continue;
+          await T.yieldFrame();
+          since = performance.now();
+        }
+      } else if (T[name]) T[name](m);
+    }
+    await T.yieldFrame();
+    return m.finish();
+  }
 
   async function unpack(s) {
     const compressed =
@@ -495,7 +510,8 @@
 
   T.fabricate = async ({ gl, plate, compile, use }) => {
     const shader = compile(vertex, fragment);
-    const data = makeModel();
+    const data = await prepareModel();
+    await T.yieldFrame();
     const vao = gl.createVertexArray();
     const arrays = [];
     gl.bindVertexArray(vao);
@@ -530,6 +546,7 @@
     plate('footLight', cast?.lamp || { width: 1, height: 1, mono: true, bytes: new Uint8Array([166]) });
     plate('indexMark', indices());
     plate('focalMark', engraving());
+    await shader.ready;
     const u = shader.u;
     gl.useProgram(shader.program);
     gl.uniform4fv(u['pigment[0]'], pigment);

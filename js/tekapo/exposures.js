@@ -48,7 +48,23 @@
     let activeScene = null,
       swap = 0;
     let contact = null,
-      upgrade = 0;
+      upgrade = 0,
+      preparing = null,
+      paused = false;
+    function pause() {
+      paused = true;
+      clearTimeout(upgrade);
+      if (!activeScene || !preparing) return;
+      preparing.abort();
+      preparing = null;
+      issued++;
+      activeScene = undefined;
+    }
+    function resume() {
+      if (!paused) return;
+      paused = false;
+      if (shown) develop(negative(shown));
+    }
     const quick =
       Print.html.hasAttribute('data-proof') && location.protocol !== 'file:' && !window.personalAssets;
     const cache = new Map();
@@ -91,7 +107,7 @@
     function develop(item) {
       if (!item.sample || item.developing || navigator.connection?.saveData) return;
       upgrade = setTimeout(async () => {
-        if (closed || item.index !== desired) return;
+        if (closed || paused || item.index !== desired) return;
         item.developing = true;
         const large = new Image();
         large.decoding = 'async';
@@ -99,21 +115,34 @@
         large.draggable = false;
         large.style.objectPosition = item.position;
         large.src = item.source;
+        let controller = null;
         try {
           await large.decode();
-          if (closed) return;
+          if (closed || paused || item.index !== desired) return;
+          const scene = activeScene;
+          if (scene) controller = preparing = new AbortController();
+          const prepared = scene ? await scene.prepare(large, controller.signal) : large;
+          if (closed || controller?.signal.aborted) {
+            if (prepared !== large) prepared.close?.();
+            return;
+          }
           item.image = large;
           item.ready = Promise.resolve(large);
           item.sample = false;
-          if (item.index !== shown || item.index !== desired) return;
-          print.replaceChildren(large);
-          if (activeScene && now?.index === shown) activeScene.place(now.slot, large);
-          revision++;
-          request();
+          try {
+            if (item.index !== shown || item.index !== desired || scene !== activeScene) return;
+            print.replaceChildren(large);
+            if (activeScene && now?.index === shown) activeScene.place(now.slot, large, prepared);
+            revision++;
+            request();
+          } finally {
+            if (prepared !== large) prepared.close?.();
+          }
         } catch {
           // The same photograph remains available as a small print.
         } finally {
           item.developing = false;
+          if (controller && preparing === controller) preparing = null;
         }
       }, 315);
     }
@@ -161,7 +190,7 @@
           (index.contains(focus) && !toPhoto));
       if (replace) (toPhoto ? print : advance).focus({ preventScroll: true });
     }
-    function seat(i, scene, instant) {
+    function seat(i, scene, instant, prepared) {
       const next = i ? negative(i) : null;
       const duration = instant ? 0 : !i || !shown ? 726 : 470;
       const time = performance.now();
@@ -169,7 +198,7 @@
         // A change never allocates over the more visible of the old slots.
         const keep = swap < 0.5 && other ? other : now;
         const slot = keep?.slot === 0 ? 1 : 0;
-        scene.place(slot, next.image);
+        scene.place(slot, next.image, prepared);
         other = keep;
         now = { ...next, slot };
       }
@@ -187,7 +216,11 @@
       request();
     }
     function show(i, scene, instant = false) {
+      paused = false;
       if (i === desired && activeScene === scene) return;
+      preparing?.abort();
+      preparing = null;
+      clearTimeout(upgrade);
       activeScene = scene;
       desired = i;
       const id = ++issued;
@@ -195,22 +228,30 @@
         if (shown || amount > 0) seat(0, scene, instant);
         return;
       }
+      const controller = scene ? new AbortController() : null;
+      preparing = controller;
       const item = negative(i);
-      const begin = (img) => {
+      const begin = async (img) => {
         if (closed || id !== issued) return;
         if (!img) {
+          if (preparing === controller) preparing = null;
           root.classList.add('missing-print');
           display(i);
           request();
           return;
         }
         root.classList.remove('missing-print');
+        const prepared = scene ? await scene.prepare(img, controller.signal) : img;
         try {
-          seat(i, scene, instant);
+          if (closed || id !== issued) return;
+          seat(i, scene, instant, prepared);
         } catch {
           root.classList.add('missing-print');
           display(i);
           request();
+        } finally {
+          if (prepared !== img) prepared.close?.();
+          if (preparing === controller) preparing = null;
         }
       };
       if (item.image.complete && item.image.naturalWidth) begin(item.image);
@@ -302,11 +343,15 @@
     return {
       show,
       frame,
+      pause,
+      resume,
       get current() {
         return desired;
       },
       close() {
         closed = true;
+        preparing?.abort();
+        preparing = null;
         clearTimeout(upgrade);
         cache.clear();
       }

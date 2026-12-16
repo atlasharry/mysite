@@ -240,6 +240,7 @@
       </div>
       <div class="picture-well" tabindex="0" role="group" aria-label="${say('点画面或空白处关闭。双指缩放。左右切换，放大后用方向键平移。按 0 还原。', 'Tap to close. Pinch or press plus to zoom. Arrows change the picture. When zoomed, use arrows to pan and 0 to fit.')}">
         ${image(items[options.index || 0], { className: 'big-print', loading: 'eager' })}
+        <span class="picture-loading" hidden>${say('正在加载照片…', 'Loading photograph…')}</span>
         <button type="button" hidden class="retry">${say('重新加载照片', 'Reload image')}</button>
       </div>
       ${
@@ -343,6 +344,7 @@
     // direction the neighbour must change, too. Never narrow a portrait
     // to match the photo on the other side.
     let neighbour,
+      waitingPrint,
       relax,
       dy = 0;
     const translate = (offset) => 'translate3d(' + offset + 'px,0,0)';
@@ -386,10 +388,10 @@
         }
       }
     }
-    function changeOver(which, swipe) {
+    function changeOver(which, swipe, old, previous, start) {
       still();
       if (
-        index < 0 ||
+        !old ||
         prefers.matches ||
         photo.style.visibility ||
         !photo.naturalWidth ||
@@ -397,11 +399,10 @@
         !retry.hidden
       )
         return;
-      const old = aside(index);
-      const direction = which > index ? 1 : -1;
+      const direction = which > previous ? 1 : -1;
       const travel = swipe ? pitch() : Math.min(42, holder.clientWidth * 0.065);
       const offset = direction * travel;
-      const start = swipe ? dx : 0;
+      start = swipe ? start : 0;
       const duration = swipe ? clamp(104 + 302 * (1 - abs(start) / travel), 164, 358) : 292;
       const timing = { duration, easing: 'cubic-bezier(.22,.64,.27,1)', fill: 'both' };
       const fade = old.animate(
@@ -545,8 +546,21 @@
       const i = ((which % n) + n) % n;
       if (index === i && !force) return;
       settle();
+      still();
       const show = index !== -1;
-      const changing = changeOver(which, swipe);
+      const start = dx;
+      const canSlide = zoom <= 1.001;
+      // Keep a single decoded print while a cold request is pending.
+      // Starting the outgoing animation now would leave an empty well
+      // whenever the download takes longer than its 292 ms duration.
+      if (!waitingPrint && show && photo.naturalWidth && !photo.style.visibility) {
+        waitingPrint = aside(index);
+        waitingPrint.index = index;
+        waitingPrint.style.width = photo.style.width;
+        waitingPrint.style.height = photo.style.height;
+        waitingPrint.style.transform = photo.style.transform;
+      }
+      const held = waitingPrint;
       const token = ++version;
       index = i;
       bookmark.options.index = i;
@@ -560,6 +574,8 @@
       photo.classList.remove('gentle');
       photo.alt = alt;
       retry.hidden = true;
+      holder.setAttribute('aria-busy', 'true');
+      q('.picture-loading').hidden = false;
       if (show) photo.style.visibility = 'hidden';
       const heading = t(pic.cap) || t(pic.title) || '';
       q('.view-title').textContent = pic.place && heading ? heading : label;
@@ -596,9 +612,18 @@
       measure();
       syncRow();
       const url = imageURL(pic);
-      photo.onload = () => {
+      let loaded = false;
+      photo.onload = async () => {
+        if (loaded || token !== version || dead) return;
+        loaded = true;
+        await photo.decode().catch(() => {});
         if (token !== version || dead) return;
         photo.style.visibility = '';
+        holder.removeAttribute('aria-busy');
+        q('.picture-loading').hidden = true;
+        if (waitingPrint === held) waitingPrint = null;
+        const changing = canSlide && changeOver(which, swipe, held, held?.index, start);
+        if (!changing) held?.remove();
         if (!prefers.matches && !changing && (show || !lifted))
           anim = photo.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
         if (n > 1)
@@ -613,6 +638,8 @@
         if (token !== version || dead) return;
         settle();
         still();
+        holder.removeAttribute('aria-busy');
+        q('.picture-loading').hidden = true;
         retry.hidden = false;
         photo.style.visibility = 'hidden';
       };
@@ -620,7 +647,7 @@
       // changed. Clear only that failed request on an explicit retry.
       if (force) photo.removeAttribute('src');
       photo.src = url;
-      if (photo.complete && photo.naturalWidth) photo.style.visibility = '';
+      if (photo.complete && photo.naturalWidth) photo.onload();
       onIndex?.(i);
     }
     function step(by, swipe = false) {
@@ -652,6 +679,8 @@
       cancelAnimationFrame(raf);
       cancelAnimationFrame(frame);
       still();
+      waitingPrint?.remove();
+      waitingPrint = null;
       photo.onload = photo.onerror = null;
       root.close();
       root.replaceChildren();

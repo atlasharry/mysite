@@ -4,6 +4,7 @@
 (() => {
   'use strict';
   const T = (window.Tekapo = {});
+  T.graphics = window.StudioGraphics;
   const { min, max, cos, sin, atan2, asin, abs, PI } = Math;
   const radians = PI / 180;
   const tau = PI * 2;

@@ -10,7 +10,7 @@
     const exhibit = site.exhibition;
     const title = lang() === 'zh' ? exhibit.titleZh : exhibit.titleEn;
     const alt = lang() === 'zh' ? exhibit.titleEn : exhibit.titleZh;
-    const first = say('展览序言', 'Foreword');
+    const first = say('放大阅读', 'Read closer');
     const list = world.map((entry, index) => {
       const pic = entry.picture;
       const caption = `<span>${text(pic.title)}</span><small>${text(pic.place)}${say('，', ', ')}${entry.year}</small>`;
@@ -38,8 +38,8 @@
             </div>
             <div class="wall-text">${words}</div>
             <span class="byline">${text(exhibit.credit).replace(' – ', '–')}</span>
-            <button type="button" class="open-foreword" aria-haspopup="dialog" aria-controls="foreword">
-              <span>${first}</span>${icon('plus')}
+            <button type="button" class="open-foreword" aria-haspopup="dialog" aria-controls="foreword" aria-expanded="false">
+              <span>${first}</span>${icon('expand')}
             </button>
           </div>
         </div>
@@ -135,10 +135,9 @@
       q('#album-title'),
       q('.plaque-heading i'),
       q('.title-plaque .byline'),
-      more.querySelector('span')
+      more
     ];
-    const label = more.textContent.trim();
-    const closer = say('单独阅读展览序言', 'Read the foreword separately');
+    more.setAttribute('aria-label', say('放大阅读展览序言', 'Read the foreword in a larger view'));
 
     // The board has a physical edge. Try the actual paragraphs, including
     // the current font metrics, instead of cutting a paragraph to fit.
@@ -151,19 +150,13 @@
         return sheet.scrollHeight <= space + 0.4 && sheet.scrollWidth <= sheet.clientWidth + 1;
       };
       const full = (room === 'wide' || room === 'book') && chamber.clientWidth >= 962;
-      plaque.classList.remove('condensed', 'single-line', 'narrow-plate', 'short-label');
+      plaque.classList.remove('compact-heading', 'short-label');
       plaque.classList.toggle('lettered', full);
       if (full && !fits()) {
-        plaque.classList.add('condensed');
-        if (!fits()) {
-          // Keep all three paragraphs on short notebooks by omitting
-          // the secondary title before offering a separate reading view.
-          plaque.classList.add('single-line');
-          if (!fits()) {
-            plaque.classList.add('narrow-plate');
-            if (!fits()) plaque.classList.remove('lettered', 'condensed', 'single-line', 'narrow-plate');
-          }
-        }
+        // On a short notebook only the two titles share a line. Never
+        // tighten the paragraphs to make them fill the physical board.
+        plaque.classList.add('compact-heading');
+        if (!fits()) plaque.classList.remove('lettered', 'compact-heading');
       }
       const inline = plaque.classList.contains('lettered');
       if (!inline) {
@@ -180,7 +173,6 @@
         });
         plaque.classList.toggle('short-label', outside);
       }
-      more.setAttribute('aria-label', inline ? closer : label);
     }
     // Larger type can reflow all the chapters above an open label,
     // even when the viewport itself did not resize. Recover the actual
@@ -462,6 +454,7 @@
       }
       openedAt = window.scrollY + root.getBoundingClientRect().top;
       note.showModal();
+      more.setAttribute('aria-expanded', 'true');
       note.scrollTop = 0;
       statement.scrollTop = 0;
       measureNote();
@@ -481,6 +474,7 @@
         busy.onfinish = settle;
       }
       note.close();
+      more.setAttribute('aria-expanded', 'false');
       more.focus({ preventScroll: true });
       rest();
       if (!revisit && page && history.state?.foreword) {
@@ -493,6 +487,7 @@
         if (note.open) {
           settle();
           note.close();
+          more.setAttribute('aria-expanded', 'false');
         }
         return false;
       }
@@ -529,6 +524,7 @@
     listen(window, 'hashchange', () => {
       settle();
       if (note.open) note.close();
+      more.setAttribute('aria-expanded', 'false');
     });
     listen(prefers, 'change', () => {
       if (prefers.matches && busy) busy.finish();

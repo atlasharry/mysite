@@ -235,7 +235,7 @@
     const onChart = say('数字表示邻近的地点数', 'Numbers group nearby places');
     Print.setPage(
       root,
-      `<div class="travel-table${alreadyOpen ? ' unfolded' : ''}" id="${id}">
+      `<div class="desk-track"><div class="desk-stage"><div class="travel-table${alreadyOpen ? ' unfolded' : ''}" id="${id}">
       <div class="atlas-pair">
         <div class="atlas-dock">
         <div class="travel-centre">
@@ -272,7 +272,7 @@
         </div>
         ${worktable()}
       </div>
-    </div>`
+    </div></div></div>`
     );
 
     const q = (s) => root.querySelector(s);

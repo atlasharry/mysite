@@ -62,6 +62,21 @@
   height: auto;
   user-select: none;
 }
+.page-flight {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  overflow: hidden;
+  pointer-events: none;
+}
+.page-flight .flying-print {
+  position: absolute;
+  display: block;
+  max-width: none;
+  object-fit: cover;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
 .corner {
   position: absolute;
   display: grid;

@@ -739,6 +739,7 @@
   // A cut follows one real photograph or poster. Remember the exact
   // source in this page's history; avoid projecting a neighbouring work.
   let currentCut;
+  let endFlight;
   let printTicket = 0;
   const carries = new WeakMap();
   function visiblePrint(el) {
@@ -811,6 +812,99 @@
     if (exposure != null) return reader.querySelector('.sky-frame [data-photo="' + exposure + '"] img');
     const area = poster ? '.poster-sheet' : entry.type === 'film' ? '.film-shot img' : '.lead img';
     return reader.querySelector(area);
+  }
+  // On touch screens a document snapshot cannot yield before the next
+  // press is hit-tested. Carry just the visible photograph over the live
+  // page instead; the inert layer never owns a tap, swipe or browser Back.
+  function prepareLiveJoin(entry, reference, backward) {
+    if (!reference || reference.poster || reference.exposure != null) return null;
+    const old = backward ? heroInReader(entry, false) : reference.surface;
+    if (!old?.matches('img') || !old.naturalWidth || !visiblePrint(old)) return null;
+    const [a, b] = entry.picture.ar.split('/').map(Number);
+    const start = Print.pictureBox(old);
+    if (Math.abs(Math.log(start.width / start.height / (a / b))) > 0.08) return null;
+    const layer = document.createElement('div');
+    layer.className = 'page-flight';
+    layer.inert = true;
+    layer.setAttribute('aria-hidden', 'true');
+    const image = old.cloneNode();
+    image.removeAttribute('id');
+    image.className = 'flying-print';
+    image.alt = '';
+    image.loading = 'eager';
+    layer.append(image);
+    let target, visibility, trip, events;
+    let ended = false;
+    function finish() {
+      if (ended) return;
+      ended = true;
+      events?.abort();
+      trip?.cancel();
+      layer.remove();
+      if (visibility !== undefined && target?.style.visibility === 'hidden')
+        target.style.visibility = visibility;
+      if (endFlight === finish) endFlight = null;
+    }
+    function complete() {
+      target = backward
+        ? reference.again
+          ? reader.querySelector(reference.again)
+          : reference.surface
+        : heroInReader(entry, false);
+      if (!target?.matches('img') || !visiblePrint(target)) return finish();
+      const end = Print.pictureBox(target);
+      if (Math.abs(Math.log(end.width / end.height / (a / b))) > 0.08) return finish();
+      const x = start.left + start.width / 2 - end.left - end.width / 2;
+      const y = start.top + start.height / 2 - end.top - end.height / 2;
+      Object.assign(image.style, {
+        left: end.left + 'px',
+        top: end.top + 'px',
+        width: end.width + 'px',
+        height: end.height + 'px',
+        objectPosition: getComputedStyle(target).objectPosition
+      });
+      visibility = target.style.visibility;
+      target.loading = 'eager';
+      target.style.visibility = 'hidden';
+      document.body.append(layer);
+      trip = image.animate(
+        [
+          {
+            transform: `translate3d(${x}px,${y}px,0) rotate(${(start.angle * 180) / Math.PI}deg) scale(${start.width / end.width})`
+          },
+          { transform: `rotate(${(end.angle * 180) / Math.PI}deg)` }
+        ],
+        { duration: 360, easing: 'cubic-bezier(.23,.65,.18,1)', fill: 'both' }
+      );
+      endFlight = finish;
+      events = new AbortController();
+      const landingY = scrollY;
+      addEventListener(
+        'scroll',
+        () => {
+          if (Math.abs(scrollY - landingY) > 1.5) finish();
+        },
+        { signal: events.signal, passive: true }
+      );
+      for (const type of [
+        'pointerdown',
+        'wheel',
+        'keydown',
+        'resize',
+        'popstate',
+        'hashchange',
+        'beforetranslation',
+        'paperchange',
+        'pagehide'
+      ])
+        addEventListener(type, finish, { signal: events.signal, capture: true, passive: true });
+      prefers.addEventListener('change', finish, { signal: events.signal });
+      document.addEventListener('visibilitychange', finish, { signal: events.signal });
+      // A cached thumbnail can stay in the final position until the full
+      // photograph is decoded, without preventing any new interaction.
+      Promise.allSettled([trip.finished, target.decode()]).then(finish);
+    }
+    return { complete, finish };
   }
   function prepareJoin(entry, reference, backward) {
     if (!entry || (!reference?.surface?.isConnected && !(backward && reference?.again))) return null;
@@ -951,6 +1045,7 @@
   }
   async function render(k, options = {}) {
     pageTurn?.abort();
+    endFlight?.();
     // The address may also have been typed/pasted into an existing tab.
     // Give that browser-created entry the same return semantics.
     if (!history.state?.pageId || history.state.tag !== 'yu') {
@@ -1136,25 +1231,30 @@
       await showGrid(false, token);
     }
     if (token !== switching) return;
+    const touchInput = Print.pointerType === 'touch' || matchMedia('(pointer: coarse)').matches;
     const activeCut =
       !matched &&
       !readerOnly &&
       !first &&
       !prefers.matches &&
       !document.hidden &&
-      document.startViewTransition &&
+      (touchInput || document.startViewTransition) &&
       !options.flip;
+    const joinPrint = touchInput ? prepareLiveJoin : prepareJoin;
     const backward = pop && oldMode === 'entry';
     let join = null;
     if (activeCut && !backward && options.source && entry) {
       const ref = candidate(options.source, entry);
-      join = prepareJoin(entry, ref, false);
+      join = joinPrint(entry, ref, false);
       if (join && options.source.isConnected) carries.set(options.source, { ...ref, key: entry.key });
     } else if (activeCut && backward && saved?.source && activeEntry) {
       const ref = carries.get(saved.source);
-      if (ref?.key === activeEntry.key) join = prepareJoin(activeEntry, ref, true);
+      if (ref?.key === activeEntry.key) join = joinPrint(activeEntry, ref, true);
     }
-    if (!matched && !readerOnly && (fade || join) && document.startViewTransition) {
+    // Reserve document snapshots for a photograph that actually crosses
+    // between pages. An ordinary chapter cut has no shared surface and
+    // must leave the persistent navigation available to a second tap.
+    if (!matched && !readerOnly && join && !touchInput && document.startViewTransition) {
       let update = false;
       const change = () => {
         if (!update && token === switching) {
@@ -1171,8 +1271,7 @@
           if (currentCut === view) currentCut = null;
         };
         view.finished.then(clean, clean);
-        const page = document.documentElement;
-        Print.makeInteractive(view, page.dataset.wall ? 287 : join ? 191 : 107);
+        Print.makeInteractive(view);
         if (join) view.finished.then(join.finish, join.finish);
         await view.updateCallbackDone;
       } catch {
@@ -1181,8 +1280,14 @@
       }
     } else {
       switchPage();
-      if (fade && !matched && !jump)
-        reader.animate([{ opacity: 0.48 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' });
+      if (touchInput) join?.complete();
+      if ((fade || (touchInput && join)) && !matched) {
+        const surface = next === 'entry' ? reader : readingTarget(k) || main;
+        surface?.animate([{ opacity: jump ? 0.76 : 0.54 }, { opacity: 1 }], {
+          duration: jump ? 216 : 300,
+          easing: 'ease-out'
+        });
+      }
     }
     if (first && !keepReading && next === 'book' && k !== 'top') settleFragment(k, token, !sized());
     if (oldKey !== k && next === 'entry' && !first) Print.announce(t(entry.title));

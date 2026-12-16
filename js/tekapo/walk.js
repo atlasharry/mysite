@@ -511,7 +511,11 @@
       if (ride && w && Math.abs(stage.getBoundingClientRect().width - w) > 1) stop();
       turn();
     });
-    listen(document, 'visibilitychange', turn);
+    listen(document, 'visibilitychange', () => {
+      if (document.hidden) plates.pause();
+      else if (active) plates.resume();
+      turn();
+    });
     listen(window, 'paperchange', turn);
     listen(reduced, 'change', respond);
     const resize = new ResizeObserver(turn);
@@ -522,9 +526,11 @@
         if (signal.aborted) return;
         active = entry.isIntersecting;
         if (active) {
+          plates.resume();
           start();
           turn();
         } else {
+          plates.pause();
           tide.rest();
           eye.stop(true);
           stop();

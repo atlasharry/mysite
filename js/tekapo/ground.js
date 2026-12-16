@@ -56,7 +56,7 @@
     }
     return y;
   };
-  function floorMesh(m) {
+  function* floorMesh(m) {
     m.start('Shingle');
     const n = 156,
       k = 53;
@@ -73,6 +73,7 @@
         m.vertex(world(x, z, h), normal, x, z, soil, 0, 0.648 + 0.09 * cos(3 * x + 7 * z), edge(x) - z);
       }
       if (j) m.join(first - n - 1, first, n);
+      yield;
     }
   }
 
@@ -132,7 +133,7 @@
     }
     return { pos, tris };
   }
-  function shingle(m, rand) {
+  function* shingle(m, rand) {
     m.start('Lake stones');
     const cache = [0, 1, 2].map(stoneForm);
     const nudge = () => rand() - 0.5;
@@ -214,6 +215,7 @@
     for (let i = 0; i < 152; i++) {
       const x = mix(-1.88, 3.62, rand());
       place(x, edge(x) - 0.225 * rand(), 0.045 + rand() ** 2 * 0.083, mix(0.29, 1.22, rand()));
+      if (i % 32 === 31) yield;
     }
     for (let j = 0; j < 4; j++) {
       const count = [223, 842, 2791, 5420][j];
@@ -222,12 +224,13 @@
         const z = mix(-1.36, min(edge(x), 2.67), rand());
         const size = [0.056, 0.027, 0.012, 0.005][j] * mix(0.85, 1.94, rand());
         place(x, z, size, 0.179 + 1.13 * rand() ** 1.16);
+        if (i % 64 === 63) yield;
       }
     }
   }
-  function blades(m, rand) {
+  function* blades(m, rand) {
     m.start('Tussocks');
-    const patch = (x, z, h, count, type) => {
+    function* patch(x, z, h, count, type) {
       const o = world(x, z, land(x, z) - 0.024);
       const lean = rotate(X, Y, -0.28 + rand() * 0.4);
       for (let j = 0; j < count; j++) {
@@ -277,8 +280,9 @@
           if (i) m.quad(first - 2, first - 1, first + 1, first);
         }
         m.gain = 1;
+        if (j % 24 === 23) yield;
       }
-    };
+    }
     const patches = [
       [-1.04, -0.413, 0.164, 175, 1],
       [-0.946, -0.303, 0.109, 117, 0],
@@ -301,12 +305,12 @@
       [2.117, 1.766, 0.222, 316, 0],
       [2.46, 1.946, 0.195, 173, 1]
     ];
-    for (const params of patches) patch(...params);
+    for (const params of patches) yield* patch(...params);
     for (let i = 0; i < 56; i++) {
       const x = mix(-1.72, 2.72, rand()),
         z = mix(-1.24, edge(x) - 0.31, rand());
       if (hypot(x, z) < 0.49) continue;
-      patch(x, z, 0.042 + rand() * 0.069, 18 + floor(rand() * 28), rand() > 0.5);
+      yield* patch(x, z, 0.042 + rand() * 0.069, 18 + floor(rand() * 28), rand() > 0.5);
     }
   }
   // Hooded field lamp with a low cylindrical diffuser, rubber bottom,
@@ -357,11 +361,17 @@
       steel
     );
   }
-  T.shore = (m) => {
+  T.shoreSteps = function* (m) {
     const rand = RNG(198771);
-    floorMesh(m);
-    shingle(m, rand);
-    blades(m, rand);
+    yield* floorMesh(m);
+    yield* shingle(m, rand);
+    yield* blades(m, rand);
     nightLight(m);
+    yield;
+  };
+  T.shore = (m) => {
+    for (const step of T.shoreSteps(m)) {
+      /* Identical geometry for the still renders. */
+    }
   };
 })();

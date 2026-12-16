@@ -300,10 +300,17 @@
     const front = unit([-0.85, 0.1, 0.48]);
     m.knob(move(move(G, D, 0.014), front, 0.037), front, 0.031, 0.0099, steel, 18);
   }
-  T.stand = (m) => {
+  T.standSteps = function* (m) {
     footmarks.length = 0;
     tripod(m);
+    yield;
     mount(m);
+    yield;
+  };
+  T.stand = (m) => {
+    for (const step of T.standSteps(m)) {
+      /* Keep the same vertex order in the bake. */
+    }
   };
   T.feet = footmarks;
 })();

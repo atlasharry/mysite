@@ -30,6 +30,7 @@
   function dusk(root, listen, wake) {
     const bar = Print.header;
     const table = document.getElementById('travel');
+    const stage = root.querySelector('.lake-stage');
     const members = [table, bar, root];
     let last = -1;
     function rest() {
@@ -50,7 +51,13 @@
         '--paper-chrome'
       ])
         table.style.removeProperty(name);
-      for (const name of ['--slide', '--dark', '--late-print', '--print-veil'])
+      for (const name of [
+        '--shore-top',
+        '--shore-height',
+        '--dark',
+        '--late-print',
+        '--print-veil'
+      ])
         root.style.removeProperty(name);
       for (const name of ['--twilight', '--sundown']) bar.style.removeProperty(name);
     }
@@ -60,6 +67,9 @@
         return 0;
       }
       const target = 1 + distance / h;
+      // Keep the still layout's document height while its stage crosses
+      // the page edge. The moving version already has an explicit rail.
+      if (still) set(root, '--shore-height', px(stage.getBoundingClientRect().height));
       if (last < 0) for (const el of members) el.classList.add('twilight');
       const jump = abs(target - last);
       let p = target;
@@ -93,7 +103,15 @@
       set(bar, '--sundown', paper.ink);
       root.classList.toggle('ashore', p > 0.767);
       root.classList.toggle('approachable', p > 0.606);
-      set(root, '--slide', px(distance * mix(0.325, 1, smooth(0.317, 0.818, p))));
+      // One viewport position, rather than a scrolling position plus an
+      // inverse transform. WebKit can composite the former scroll offset
+      // before JS updates the latter, producing a visible one-frame bounce.
+      const origin = still ? bar.getBoundingClientRect().bottom : bar.offsetHeight;
+      set(
+        root,
+        '--shore-top',
+        px(origin - distance * (1 - mix(0.325, 1, smooth(0.317, 0.818, p))))
+      );
       set(root, '--dark', String(smooth(0.639, 0.897, p)));
       // The still version uses the published image itself while the
       // moving scene uses that same negative in the landscape shader.

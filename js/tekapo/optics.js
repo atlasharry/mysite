@@ -1246,11 +1246,16 @@
       fit
     );
   }
+  T.reflectorSteps = function* (m) {
+    for (const part of [tube, finder, focuser, ocular]) {
+      part(m);
+      yield;
+    }
+  };
   T.reflector = (m) => {
-    tube(m);
-    finder(m);
-    focuser(m);
-    ocular(m);
+    for (const step of T.reflectorSteps(m)) {
+      /* The print/bake tools are synchronous. */
+    }
   };
 })();
 ;
@@ -1557,10 +1562,17 @@
     const front = unit([-0.85, 0.1, 0.48]);
     m.knob(move(move(G, D, 0.014), front, 0.037), front, 0.031, 0.0099, steel, 18);
   }
-  T.stand = (m) => {
+  T.standSteps = function* (m) {
     footmarks.length = 0;
     tripod(m);
+    yield;
     mount(m);
+    yield;
+  };
+  T.stand = (m) => {
+    for (const step of T.standSteps(m)) {
+      /* Keep the same vertex order in the bake. */
+    }
   };
   T.feet = footmarks;
 })();
@@ -1624,7 +1636,7 @@
     }
     return y;
   };
-  function floorMesh(m) {
+  function* floorMesh(m) {
     m.start('Shingle');
     const n = 156,
       k = 53;
@@ -1641,6 +1653,7 @@
         m.vertex(world(x, z, h), normal, x, z, soil, 0, 0.648 + 0.09 * cos(3 * x + 7 * z), edge(x) - z);
       }
       if (j) m.join(first - n - 1, first, n);
+      yield;
     }
   }
 
@@ -1700,7 +1713,7 @@
     }
     return { pos, tris };
   }
-  function shingle(m, rand) {
+  function* shingle(m, rand) {
     m.start('Lake stones');
     const cache = [0, 1, 2].map(stoneForm);
     const nudge = () => rand() - 0.5;
@@ -1782,6 +1795,7 @@
     for (let i = 0; i < 152; i++) {
       const x = mix(-1.88, 3.62, rand());
       place(x, edge(x) - 0.225 * rand(), 0.045 + rand() ** 2 * 0.083, mix(0.29, 1.22, rand()));
+      if (i % 32 === 31) yield;
     }
     for (let j = 0; j < 4; j++) {
       const count = [223, 842, 2791, 5420][j];
@@ -1790,12 +1804,13 @@
         const z = mix(-1.36, min(edge(x), 2.67), rand());
         const size = [0.056, 0.027, 0.012, 0.005][j] * mix(0.85, 1.94, rand());
         place(x, z, size, 0.179 + 1.13 * rand() ** 1.16);
+        if (i % 64 === 63) yield;
       }
     }
   }
-  function blades(m, rand) {
+  function* blades(m, rand) {
     m.start('Tussocks');
-    const patch = (x, z, h, count, type) => {
+    function* patch(x, z, h, count, type) {
       const o = world(x, z, land(x, z) - 0.024);
       const lean = rotate(X, Y, -0.28 + rand() * 0.4);
       for (let j = 0; j < count; j++) {
@@ -1845,8 +1860,9 @@
           if (i) m.quad(first - 2, first - 1, first + 1, first);
         }
         m.gain = 1;
+        if (j % 24 === 23) yield;
       }
-    };
+    }
     const patches = [
       [-1.04, -0.413, 0.164, 175, 1],
       [-0.946, -0.303, 0.109, 117, 0],
@@ -1869,12 +1885,12 @@
       [2.117, 1.766, 0.222, 316, 0],
       [2.46, 1.946, 0.195, 173, 1]
     ];
-    for (const params of patches) patch(...params);
+    for (const params of patches) yield* patch(...params);
     for (let i = 0; i < 56; i++) {
       const x = mix(-1.72, 2.72, rand()),
         z = mix(-1.24, edge(x) - 0.31, rand());
       if (hypot(x, z) < 0.49) continue;
-      patch(x, z, 0.042 + rand() * 0.069, 18 + floor(rand() * 28), rand() > 0.5);
+      yield* patch(x, z, 0.042 + rand() * 0.069, 18 + floor(rand() * 28), rand() > 0.5);
     }
   }
   // Hooded field lamp with a low cylindrical diffuser, rubber bottom,
@@ -1925,12 +1941,18 @@
       steel
     );
   }
-  T.shore = (m) => {
+  T.shoreSteps = function* (m) {
     const rand = RNG(198771);
-    floorMesh(m);
-    shingle(m, rand);
-    blades(m, rand);
+    yield* floorMesh(m);
+    yield* shingle(m, rand);
+    yield* blades(m, rand);
     nightLight(m);
+    yield;
+  };
+  T.shore = (m) => {
+    for (const step of T.shoreSteps(m)) {
+      /* Identical geometry for the still renders. */
+    }
   };
 })();
 ;
@@ -2386,6 +2408,21 @@
     if (T.details) T.details(m);
     return m.finish();
   }
+  async function prepareModel() {
+    const m = new T.Model();
+    let since = performance.now();
+    for (const name of ['reflector', 'stand', 'shore', 'details']) {
+      if (T[name + 'Steps']) {
+        for (const step of T[name + 'Steps'](m)) {
+          if (performance.now() - since < 5) continue;
+          await T.yieldFrame();
+          since = performance.now();
+        }
+      } else if (T[name]) T[name](m);
+    }
+    await T.yieldFrame();
+    return m.finish();
+  }
 
   async function unpack(s) {
     const compressed =
@@ -2432,7 +2469,8 @@
 
   T.fabricate = async ({ gl, plate, compile, use }) => {
     const shader = compile(vertex, fragment);
-    const data = makeModel();
+    const data = await prepareModel();
+    await T.yieldFrame();
     const vao = gl.createVertexArray();
     const arrays = [];
     gl.bindVertexArray(vao);
@@ -2467,6 +2505,7 @@
     plate('footLight', cast?.lamp || { width: 1, height: 1, mono: true, bytes: new Uint8Array([166]) });
     plate('indexMark', indices());
     plate('focalMark', engraving());
+    await shader.ready;
     const u = shader.u;
     gl.useProgram(shader.program);
     gl.uniform4fv(u['pigment[0]'], pigment);
@@ -2708,7 +2747,7 @@
       gl.deleteRenderbuffer(depth);
       program.clear();
     }
-    return { begin, end, close };
+    return { begin, end, close, ready: program.ready };
   }
   T.lens = lens;
 })();
@@ -2719,6 +2758,14 @@
 (() => {
   'use strict';
   const T = window.Tekapo;
+  // Resume after a paint, so preparation cannot monopolise the first
+  // wheel gesture. A hidden document must still be able to finish loading.
+  const yieldFrame = () =>
+    new Promise((resolve) => {
+      if (document.hidden) setTimeout(resolve, 0);
+      else requestAnimationFrame(() => setTimeout(resolve, 0));
+    });
+  T.yieldFrame = yieldFrame;
   const fullScreen = `#version 300 es
     precision highp float;
     out vec2 uv;
@@ -2728,8 +2775,9 @@
     }
   `;
 
-  function build(gl, vertex, fragment) {
+  function build(gl, vertex, fragment, parallel) {
     const program = gl.createProgram();
+    const shaders = [];
     for (const [kind, src] of [
       [gl.VERTEX_SHADER, vertex],
       [gl.FRAGMENT_SHADER, fragment]
@@ -2737,37 +2785,170 @@
       const s = gl.createShader(kind);
       gl.shaderSource(s, src);
       gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-        const message = gl.getShaderInfoLog(s);
-        gl.deleteShader(s);
-        gl.deleteProgram(program);
-        throw Error('Lake scene: ' + message);
-      }
       gl.attachShader(program, s);
-      gl.deleteShader(s);
+      shaders.push(s);
     }
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      const message = gl.getProgramInfoLog(program);
-      gl.deleteProgram(program);
-      throw Error('Lake program: ' + message);
-    }
     const u = {};
-    const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
-    for (let i = 0; i < count; i++) {
-      const name = gl.getActiveUniform(program, i).name;
-      u[name] = gl.getUniformLocation(program, name);
-    }
+    const ready = (async () => {
+      await yieldFrame();
+      // Query link status only after the driver has finished. Reading a
+      // shader's COMPILE_STATUS immediately forces a synchronous wait.
+      if (parallel) {
+        while (!gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+          if (gl.isContextLost()) throw Error('Lake context was lost');
+          await yieldFrame();
+        }
+      }
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        const message =
+          gl.getProgramInfoLog(program) || shaders.map((s) => gl.getShaderInfoLog(s)).join('\n');
+        gl.deleteProgram(program);
+        throw Error('Lake program: ' + message);
+      }
+      const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+      for (let i = 0; i < count; i++) {
+        const name = gl.getActiveUniform(program, i).name;
+        u[name] = gl.getUniformLocation(program, name);
+      }
+    })().finally(() => shaders.forEach((s) => gl.deleteShader(s)));
+    // A later phase owns the rejection, including context loss while
+    // textures are decoding in parallel.
+    ready.catch(() => {});
     return {
       program,
       u,
+      ready,
       clear() {
         gl.deleteProgram(program);
       }
     };
   }
 
-  async function photograph(file, resolve) {
+  let pixelWorkerUnavailable = false;
+  function pixelDecoder(limit) {
+    // WebKit still converts a decoded ImageBitmap synchronously during a
+    // DOM-source texture upload. Do that exact RGBA conversion off-thread;
+    // the ordinary byte-buffer upload below then stays short during a swipe.
+    const ua = navigator.userAgent;
+    if (
+      pixelWorkerUnavailable ||
+      !/AppleWebKit/.test(ua) ||
+      /(?:Chrome|Chromium|Edg)\//.test(ua) ||
+      !window.Worker ||
+      !window.OffscreenCanvas ||
+      !window.createImageBitmap
+    )
+      return null;
+    let worker,
+      url,
+      serial = 0,
+      closed = false,
+      watchdog;
+    // Slow image transfers do not spend this budget. Only time actual
+    // conversion requests, and fall back if the worker stops answering.
+    const rearm = () => {
+      clearTimeout(watchdog);
+      if (!closed && pending.size)
+        watchdog = setTimeout(() => {
+          pixelWorkerUnavailable = true;
+          close();
+        }, 2200);
+    };
+    const pending = new Map();
+    function close() {
+      if (closed) return;
+      closed = true;
+      clearTimeout(watchdog);
+      worker?.terminate();
+      if (url) URL.revokeObjectURL(url);
+      for (const resolve of pending.values()) resolve(null);
+      pending.clear();
+    }
+    try {
+      url = URL.createObjectURL(
+        new Blob(
+          [
+            `onmessage = async ({data}) => {
+        let image;
+        try {
+          image = await createImageBitmap(data.blob);
+          const scale = Math.min(1, data.limit / Math.max(image.width, image.height));
+          const width = Math.max(1, Math.round(image.width * scale));
+          const height = Math.max(1, Math.round(image.height * scale));
+          const canvas = new OffscreenCanvas(width, height);
+          const context = canvas.getContext('2d', {willReadFrequently: true});
+          context.imageSmoothingQuality = 'high';
+          context.drawImage(image, 0, 0, width, height);
+          const pixels = context.getImageData(0, 0, width, height);
+          canvas.width = canvas.height = 1;
+          postMessage({id: data.id, width, height, bytes: pixels.data}, [pixels.data.buffer]);
+        } catch { postMessage({id: data.id}); }
+        finally { image?.close(); }
+      };`
+          ],
+          { type: 'text/javascript' }
+        )
+      );
+      worker = new Worker(url);
+      worker.onmessage = ({ data }) => {
+        const resolve = pending.get(data.id);
+        if (!resolve) return;
+        pending.delete(data.id);
+        rearm();
+        resolve(
+          data.bytes
+            ? {
+                width: data.width,
+                height: data.height,
+                bytes: data.bytes,
+                close() {
+                  this.bytes = null;
+                }
+              }
+            : null
+        );
+      };
+      worker.onmessageerror = worker.onerror = (event) => {
+        event.preventDefault();
+        pixelWorkerUnavailable = true;
+        close();
+      };
+    } catch {
+      pixelWorkerUnavailable = true;
+      close();
+      return null;
+    }
+    return {
+      read(blob) {
+        if (closed) return Promise.resolve(null);
+        return new Promise((resolve) => {
+          const id = ++serial;
+          pending.set(id, resolve);
+          try {
+            worker.postMessage({ id, blob, limit });
+            if (pending.size === 1) rearm();
+          } catch {
+            pending.delete(id);
+            resolve(null);
+          }
+        });
+      },
+      close
+    };
+  }
+  async function photograph(file, resolve, decoder) {
+    if (window.createImageBitmap) {
+      try {
+        const response = await fetch(resolve(file));
+        if (!response.ok) throw Error('Missing lake photograph');
+        const blob = await response.blob();
+        const pixels = await decoder?.read(blob);
+        return pixels || (await createImageBitmap(blob));
+      } catch {
+        // A local browser can disallow fetch for file URLs.
+      }
+    }
     const img = new Image();
     img.decoding = 'async';
     img.fetchPriority = 'high';
@@ -2810,8 +2991,13 @@
     return tex;
   }
   async function create(canvas, resolve, options = {}) {
+    if (await T.graphics?.probe()) {
+      T.report = { photographic: true, reason: 'software-renderer' };
+      return null;
+    }
     const gl = canvas.getContext('webgl2', {
       alpha: false,
+      failIfMajorPerformanceCaveat: true,
       // The actual scene is multisampled by the lens. The final
       // context receives one full-screen resolve.
       antialias: !T.lens,
@@ -2820,6 +3006,15 @@
       premultipliedAlpha: true
     });
     if (!gl) return null;
+    // CPU rasterisers can expose WebGL 2 yet take seconds per optical
+    // frame. Keep the real lake, rendered M24 eyepiece and all photographs
+    // available through the existing still path instead of blocking scroll.
+    if (T.graphics?.remember(gl)) {
+      T.report = { photographic: true, reason: 'software-renderer' };
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return null;
+    }
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
     const limit = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
     // Archives can also run on hardware with a 2048-pixel limit.
     // Resolve an oversized source once on such devices.
@@ -2837,27 +3032,53 @@
     const compact = options.web && (limit < 4096 || options.compact);
     const sky = compact ? 'art/proof/' : 'art/light/';
     // Confirm a working context before transferring the telescope bake.
-    const sources = await Promise.all([
-      photograph('assets/astro/astro-02.webp', resolve),
-      photograph(T.ridge.source, resolve),
-      photograph(sky + 'm24.webp', resolve),
-      photograph(sky + 'sky-dome.webp', resolve),
-      photograph(T.spur.source, resolve),
+    const decoder = pixelDecoder(limit);
+    let sources = [
+      photograph('assets/astro/astro-02.webp', resolve, decoder),
+      photograph(T.ridge.source, resolve, decoder),
+      photograph(sky + 'm24.webp', resolve, decoder),
+      photograph(sky + 'sky-dome.webp', resolve, decoder),
+      photograph(T.spur.source, resolve, decoder),
       options.lightMap?.(compact)
-    ]);
+    ];
+    const ready = Promise.all(sources);
+    ready.catch(() => {}); // Each source is awaited below, including failures.
+    if (!decoder) sources = await ready;
     const plates = new Map();
     function plate(name, img, profile) {
       const number = plates.size,
         map = texture(gl, number, profile ? img : fit(img), profile);
       plates.set(name, { number, map });
     }
-    plate('stars', sources[0]);
-    plate('rangePlate', sources[1]);
-    plate('edgeOfSnow', T.ridge, true);
-    plate('cluster', sources[2]);
-    plate('nightDome', sources[3]);
-    plate('spurPlate', sources[4]);
-    plate('edgeOfSpur', T.spur, true);
+    try {
+      // Keep the same texture units, but transfer early decoded plates
+      // while the worker prepares the larger sky and M24 images.
+      for (const [name, pending, profile] of [
+        ['stars', sources[0]],
+        ['rangePlate', sources[1]],
+        ['edgeOfSnow', T.ridge, true],
+        ['cluster', sources[2]],
+        ['nightDome', sources[3]],
+        ['spurPlate', sources[4]],
+        ['edgeOfSpur', T.spur, true]
+      ]) {
+        const source = await pending;
+        try {
+          plate(name, source, profile);
+        } finally {
+          source?.close?.();
+        }
+        await yieldFrame();
+      }
+      await ready;
+    } catch (error) {
+      for (const { map } of plates.values()) gl.deleteTexture(map);
+      throw error;
+    } finally {
+      // This worker belongs only to the five landscape / optical plates.
+      // No worker or additional decoded image remains after preparation.
+      decoder?.close();
+    }
 
     let width = 0,
       height = 0;
@@ -2894,16 +3115,17 @@
         gl.uniform1i(u[name], number);
       }
     }
-    const compile = (vertex, fragment) => build(gl, vertex, fragment);
+    const compile = (vertex, fragment) => build(gl, vertex, fragment, parallel);
     // A filtered reflection of the very sky seen through this camera.
     // Keep the mip levels so a rough casting, a polished bezel and an
     // out-of-focus reflection can integrate different solid angles.
-    function hemisphere() {
+    async function hemisphere() {
       const size = compact ? 1024 : 2048,
         number = plates.size;
       const map = gl.createTexture();
       const target = gl.createFramebuffer();
       const light = compile(fullScreen, T.panorama);
+      await light.ready;
       gl.activeTexture(gl.TEXTURE0 + number);
       gl.bindTexture(gl.TEXTURE_2D, map);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, size, size / 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -2929,13 +3151,49 @@
       light.clear();
       plates.set('panorama', { number, map });
     }
-    hemisphere();
+    await hemisphere();
     // Two physical slots, current and incoming. Only swap in decoded
     // prints. The active textures are distinct from the simulation.
     const prints = [null, null];
-    function place(slot, img) {
+    const printDecoders = new Set();
+    let released = false;
+    async function prepare(img, signal) {
+      if (!window.createImageBitmap || released || signal?.aborted) return img;
+      try {
+        const response = await fetch(img.currentSrc || img.src);
+        if (!response.ok) return img;
+        const blob = await response.blob();
+        if (released || signal?.aborted) return img;
+        // Small previews already upload within a frame; do not start a
+        // conversion worker until the full-resolution photograph arrives.
+        const pixelCount = (img.naturalWidth || img.width) * (img.naturalHeight || img.height);
+        if (pixelCount <= 1048576) return await createImageBitmap(blob);
+        const decoder = pixelDecoder(limit);
+        if (!decoder) return await createImageBitmap(blob);
+        const cancel = () => decoder.close();
+        printDecoders.add(decoder);
+        signal?.addEventListener('abort', cancel, { once: true });
+        try {
+          const pixels = await decoder.read(blob);
+          if (released || signal?.aborted) {
+            pixels?.close();
+            return img;
+          }
+          return pixels || (await createImageBitmap(blob));
+        } finally {
+          // The selection signal also ends conversion when a new picture
+          // wins or the observer leaves. No worker or RGBA cache is kept.
+          signal?.removeEventListener('abort', cancel);
+          decoder.close();
+          printDecoders.delete(decoder);
+        }
+      } catch {
+        return img;
+      }
+    }
+    function place(slot, img, prepared = img) {
       if (prints[slot]?.src === img) return;
-      const map = texture(gl, 13 + slot, fit(img));
+      const map = texture(gl, 13 + slot, fit(prepared));
       if (prints[slot]) gl.deleteTexture(prints[slot].map);
       prints[slot] = { map, src: img };
     }
@@ -2961,6 +3219,7 @@
     const context = { gl, plate, compile, use, resolve, fullScreen, loadPrints };
     if (T.fabricate) layers.push(await T.fabricate(context));
     const lens = T.lens?.(context);
+    await Promise.all([horizon.ready, lens?.ready]);
     function expose(cam) {
       lens?.begin(width, height);
       gl.viewport(0, 0, width, height);
@@ -2985,6 +3244,9 @@
       return cam;
     }
     function close() {
+      released = true;
+      for (const decoder of printDecoders) decoder.close();
+      printDecoders.clear();
       for (const layer of layers) layer.close();
       for (const slide of prints) if (slide) gl.deleteTexture(slide.map);
       for (const { map } of plates.values()) gl.deleteTexture(map);
@@ -2992,7 +3254,7 @@
       horizon.clear();
       canvas.width = canvas.height = 1;
     }
-    return { setSize, draw, expose, place, close };
+    return { setSize, draw, expose, prepare, place, close };
   }
   T.create = create;
 })();

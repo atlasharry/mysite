@@ -22,6 +22,8 @@
   uniform highp int instrument;
   uniform float curve;
   uniform highp sampler2D atlas;
+  uniform highp sampler2D previous;
+  uniform float refinement;
   uniform highp int pass;
   uniform float exaggeration;
   out vec2 uv;
@@ -106,6 +108,7 @@
     vec2 k=cos(ll*bend),s=sin(ll*bend);
     vec3 unit=vec3(s.x*k.y,s.y,k.x*k.y);
     float h=textureLod(atlas,uv,1.4).r;
+    if(refinement<1.)h=mix(textureLod(previous,uv,1.4).r,h,refinement);
     float relief=max(0.,(h-.651)*2.95);
     float lift=exaggeration*curve*(.0027*smoothstep(.48,.65,h)+.0147*relief*relief);
     vec3 point=(unit-vec3(0.,0.,1.))/a+vec3(0.,0.,a);
@@ -120,6 +123,8 @@
   const fragment = `#version 300 es
   precision highp float;
   uniform highp sampler2D atlas;
+  uniform highp sampler2D previous;
+  uniform float refinement;
   uniform highp int pass,instrument;
   uniform float curve,stroke,night,exaggeration,gloss,coverage,etch;
   uniform vec4 stage;
@@ -148,6 +153,11 @@
     return (1.-smoothstep(-.5*soft,.5*soft,dist))*smoothstep(-.44,.12,r.z);
   }
   float surface(float f){return max(0.,(f-.634)*2.72)+smoothstep(.43,.68,f)*.073;}
+  float heightAt(vec2 p){
+    float h=texture(atlas,p).r;
+    if(refinement<1.)h=mix(texture(previous,p).r,h,refinement);
+    return h;
+  }
   void main(){
     if(pass==0){
       vec2 p=(uv*2.-1.-stage.xy)/stage.zw;
@@ -199,11 +209,11 @@
 
     float pressed=1.-smoothstep(.014,.26,curve);
     vec2 scale=clamp(max(abs(dFdx(uv)),abs(dFdy(uv))),pixel,3.25*pixel);
-    float h=texture(atlas,uv).r;
-    float west=texture(atlas,uv-vec2(scale.x,0.)).r;
-    float eastward=texture(atlas,uv+vec2(scale.x,0.)).r;
-    float north=texture(atlas,uv-vec2(0.,scale.y)).r;
-    float south=texture(atlas,uv+vec2(0.,scale.y)).r;
+    float h=heightAt(uv);
+    float west=heightAt(uv-vec2(scale.x,0.));
+    float eastward=heightAt(uv+vec2(scale.x,0.));
+    float north=heightAt(uv-vec2(0.,scale.y));
+    float south=heightAt(uv+vec2(0.,scale.y));
     float feather=clamp(fwidth(h)*.63,.013,.072);
     float ground=smoothstep(.50-feather,.50+feather,h);
     float shore=max(0.,1.-abs(.5-h)*4.8);
@@ -336,13 +346,20 @@
     return { x: view.cx + k * X, y: view.cy - k * Y, z: Z, visible: Z > 1 / eye };
   }
   function make(canvas, field) {
+    const graphics = window.StudioGraphics;
+    if (graphics?.software) return null;
     const gl = canvas.getContext('webgl2', {
       alpha: true,
       premultipliedAlpha: true,
       antialias: true,
+      failIfMajorPerformanceCaveat: true,
       powerPreference: 'low-power'
     });
     if (!gl || field.width > gl.getParameter(gl.MAX_TEXTURE_SIZE)) return null;
+    if (graphics?.remember(gl)) {
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return null;
+    }
     const program = gl.createProgram();
     for (const [kind, code] of [
       [gl.VERTEX_SHADER, vertex],
@@ -360,6 +377,8 @@
     gl.useProgram(program);
     const names = [
       'atlas',
+      'previous',
+      'refinement',
       'stage',
       'rotation',
       'curve',
@@ -376,28 +395,47 @@
       'instrumentRotation'
     ];
     const u = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(program, n)]));
-    const key = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, key);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(
-      gl.TEXTURE_2D,
-      0,
-      gl.R8,
-      field.width,
-      field.height,
-      0,
-      gl.RED,
-      gl.UNSIGNED_BYTE,
-      field.data
-    );
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.generateMipmap(gl.TEXTURE_2D);
+    let key = gl.createTexture(),
+      previous = null,
+      changedAt = 0;
+    let pixel = [1 / field.width, 1 / field.height],
+      oldPixel = pixel;
+    function terrain(field, soften = false) {
+      if (field.width > gl.getParameter(gl.MAX_TEXTURE_SIZE)) return false;
+      if (previous) gl.deleteTexture(previous);
+      previous = null;
+      if (soften) {
+        previous = key;
+        oldPixel = pixel;
+        key = gl.createTexture();
+        changedAt = performance.now();
+      }
+      pixel = [1 / field.width, 1 / field.height];
+      gl.useProgram(program);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, key);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.R8,
+        field.width,
+        field.height,
+        0,
+        gl.RED,
+        gl.UNSIGNED_BYTE,
+        field.data
+      );
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      return true;
+    }
+    terrain(field);
     gl.uniform1i(u.atlas, 0);
-    gl.uniform2f(u.pixel, 1 / field.width, 1 / field.height);
+    gl.uniform1i(u.previous, 3);
     gl.clearColor(0, 0, 0, 0);
     let factor = 1,
       w = 1,
@@ -417,10 +455,19 @@
     function draw(state) {
       const view = layout(w, h, state);
       const { curve, cx, cy, r, rotation } = view;
+      const refinement = previous ? smooth(0, 1, (performance.now() - changedAt) / 240) : 1;
+      if (previous && refinement === 1) {
+        gl.deleteTexture(previous);
+        previous = null;
+      }
       gl.useProgram(program);
       gl.bindVertexArray(null);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, key);
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, previous || key);
+      gl.uniform1f(u.refinement, refinement);
+      gl.uniform2f(u.pixel, mix(oldPixel[0], pixel[0], refinement), mix(oldPixel[1], pixel[1], refinement));
       gl.clear(state.overlay ? gl.DEPTH_BUFFER_BIT : gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (state.overlay) {
         gl.enable(gl.BLEND);
@@ -464,10 +511,19 @@
     }
     function dispose() {
       gl.deleteTexture(key);
+      if (previous) gl.deleteTexture(previous);
       gl.deleteProgram(program);
       canvas.width = canvas.height = 1;
     }
-    return { draw, resize, dispose };
+    return {
+      draw,
+      resize,
+      dispose,
+      terrain,
+      get refining() {
+        return !!previous;
+      }
+    };
   }
 
   // The raw array is independent of the page's language. Both the rendering
@@ -526,6 +582,7 @@
     let width = 0,
       height = 0;
     let surface,
+      firstCanvas,
       observer,
       step = 0,
       last = 0,
@@ -736,7 +793,14 @@
       surface.resize(width, height);
       const view = surface.draw(state);
       if (progress === 1) plot(view);
-      if (waiting) rise();
+      // Leave the vector sheet and its buttons in place until the first
+      // actual globe and its pins can replace them in the same paint.
+      if (firstCanvas) {
+        map.prepend(firstCanvas);
+        firstCanvas = null;
+        reflect();
+      }
+      if (waiting || surface.refining) rise();
       else last = 0;
     }
     function reflect() {
@@ -824,7 +888,8 @@
         return;
       starting = true;
       try {
-        const field = await getTerrain();
+        const preview = window.Pocket?.terrain?.();
+        const field = preview || (await getTerrain());
         if (destroyed) return;
         if (shared && !shared.rig.software && shared.canvas.getContext('webgl2')?.isContextLost())
           shared = null;
@@ -846,12 +911,12 @@
           }
           canvas.className = 'earth';
           canvas.setAttribute('aria-hidden', 'true');
-          shared = { canvas, rig };
+          shared = { canvas, rig, detailed: !preview };
         }
         const { canvas, rig } = shared;
         surface = rig;
         watch(canvas, 'webglcontextlost', loss, { once: true });
-        map.prepend(canvas);
+        firstCanvas = canvas;
         ready = true;
         progress = saved.mode === 'sheet' || actions.engaged() ? 0 : 1;
         desired = !!progress;
@@ -860,8 +925,26 @@
           width = map.clientWidth;
           height = map.clientHeight;
         }
-        reflect();
         rise();
+        // The live instrument starts with exactly the field carried by
+        // the folded programme. Refine only its terrain; selected place,
+        // rotation, pointer state and projection remain untouched.
+        const active = shared;
+        if (!active.detailed)
+          getTerrain()
+            .then((field) => {
+              if (destroyed || shared !== active || active.detailed) return;
+              if (active.rig.terrain) {
+                active.rig.terrain(field, !prefers.matches);
+              } else {
+                // The software renderer keeps the same canvas and state.
+                const detailed = window.PaperGlobe?.build(canvas, field, { layout, orbit, eye });
+                if (detailed) surface = active.rig = detailed;
+              }
+              active.detailed = true;
+              rise();
+            })
+            .catch(() => {});
       } catch {
         if (!destroyed) loss();
       }
@@ -1018,10 +1101,28 @@
   }
 
   // Both incarnations use the same terrain, projection, light and rotation.
-  async function imprint(canvas) {
-    const field = await getTerrain();
+  async function imprint(canvas, preview) {
+    // The small, registered field is enough to lift a printed programme.
+    // Network latency must not decide whether its first movement exists.
+    const field = preview || (await getTerrain());
     const rig = make(canvas, field);
     if (!rig) return null;
+    let detail = null;
+    if (preview)
+      getTerrain()
+        .then((field) => {
+          detail = field;
+        })
+        .catch(() => {});
+    // Apply detail only while the cover still conceals the map. A late
+    // field waits for the next pass; the existing final dissolve joins
+    // the preview to the detailed, live globe without an angle change.
+    function refine() {
+      if (!detail) return false;
+      const changed = rig.terrain(detail);
+      detail = null;
+      return changed;
+    }
     const state = () => ({
       lon: wrapped(atlasState.lon ?? 0),
       lat: atlasState.lat ?? 0,
@@ -1035,7 +1136,7 @@
       gloss: Print.theme() === 'dark' ? 0.91 : 0.78,
       dark: Print.theme() === 'dark'
     });
-    return { rig, state, layout };
+    return { rig, state, layout, refine };
   }
   window.Globe = { attach, imprint };
 })();

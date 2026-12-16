@@ -548,37 +548,58 @@
       /* Some local origins do not permit changing the query. */
     }
   }
-  // Once the new controls can be seen, a compositor snapshot must
-  // not swallow the first tap. Stop the visual interpolation on actual
-  // input. A brief hold at the start protects the outgoing view against
-  // a second tap landing on an as-yet invisible destination.
+  // A shared photograph yields as soon as the visitor acts again.
+  // Captured elements themselves cannot be hit-tested by the browser,
+  // so ordinary chapter and theme changes do not use this snapshot.
   let projection = 0;
-  function makeInteractive(view, delay = 0) {
+  let mouseX,
+    mouseY,
+    pointerType = '';
+  const rememberPointer = (input) => {
+    pointerType = input.pointerType;
+    if (input.pointerType !== 'mouse') return;
+    mouseX = input.clientX;
+    mouseY = input.clientY;
+  };
+  for (const type of ['pointerdown', 'pointermove'])
+    window.addEventListener(type, rememberPointer, { capture: true, passive: true });
+  function makeInteractive(view) {
     const token = String(++projection);
     const event = new AbortController();
-    let timer;
-    const reveal = () => {
-      if (event.signal.aborted || token !== String(projection)) return;
-      html.dataset.touchThrough = token;
-      const accept = () => view.skipTransition();
-      for (const type of ['pointerdown', 'keydown', 'wheel']) {
-        window.addEventListener(type, accept, {
-          capture: true,
-          passive: true,
-          once: true,
-          signal: event.signal
-        });
-      }
-    };
+    html.dataset.touchThrough = token;
+    const accept = () => view.skipTransition();
+    for (const type of ['pointerdown', 'keydown', 'wheel']) {
+      window.addEventListener(type, accept, {
+        capture: true,
+        passive: true,
+        once: true,
+        signal: event.signal
+      });
+    }
+    // End the snapshot while the mouse travels to its next control,
+    // before hit-testing the following press. Do not synthesize clicks
+    // or mistake a touch gesture or a few pixels of jitter for a choice.
+    let distance = 0,
+      fromX = mouseX,
+      fromY = mouseY;
+    window.addEventListener(
+      'pointermove',
+      (input) => {
+        if (input.pointerType !== 'mouse') return;
+        // WebKit may report zero movementX/Y on an absolute mouse move.
+        if (fromX !== undefined && fromY !== undefined)
+          distance += Math.hypot(input.clientX - fromX, input.clientY - fromY);
+        fromX = input.clientX;
+        fromY = input.clientY;
+        if (distance > 8) view.skipTransition();
+      },
+      { capture: true, passive: true, signal: event.signal }
+    );
     const finish = () => {
-      clearTimeout(timer);
       event.abort();
       if (html.dataset.touchThrough === token) delete html.dataset.touchThrough;
     };
-    view.ready.then(() => {
-      if (delay) timer = setTimeout(reveal, delay);
-      else reveal();
-    }, finish);
+    view.ready.catch(finish);
     view.finished.then(finish, finish);
   }
   const isPrimary = (e) =>
@@ -621,14 +642,15 @@
       });
       dispatchEvent(new CustomEvent('paperchange', { detail: value }));
     };
-    // A document snapshot makes the entire moving film temporarily
-    // untouchable. The cover changes its own paper and ink underneath
-    // a continuously interactive strip.
+    // Recolour the live page. A document snapshot would also freeze the
+    // language and navigation controls throughout a simple theme change.
     const onCover = document.body.dataset.mode === 'book' && scrollY < (byId('top')?.offsetHeight || 0);
-    if (!onCover && document.startViewTransition && !prefers.matches) {
-      const tr = document.startViewTransition(update);
-      makeInteractive(tr);
-    } else update();
+    update();
+    if (!onCover && !prefers.matches) {
+      const current = nav.querySelector('[aria-current]')?.hash.slice(1);
+      const content = byId(document.body.dataset.mode === 'entry' ? 'reader' : current || 'mainContent');
+      content?.animate([{ opacity: 0.86 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+    }
   });
   langButton.addEventListener('click', () => {
     const value = lang() === 'zh' ? 'en' : 'zh';
@@ -648,6 +670,9 @@
     t,
     say,
     prefers,
+    get pointerType() {
+      return pointerType;
+    },
     theme,
     text,
     escape,

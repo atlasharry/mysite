@@ -37,45 +37,45 @@
   // BEGIN NEGATIVE WINDOWS
   // prettier-ignore
   const windows = [
-    [420,110,442,300], [390,320,528,148], [448,316,428,326], [430,224,466,202], [408,86,446,326], [392,308,526,184],
-    [450,306,436,356], [436,256,456,270], [400,76,436,312], [390,68,448,330], [396,284,488,260], [436,306,424,370],
-    [426,302,424,328], [402,194,426,300], [380,58,378,360], [372,52,380,372], [362,136,420,312], [370,270,426,304],
-    [384,314,402,346], [388,310,380,382], [384,306,372,374], [372,292,380,334], [356,246,392,296], [346,200,386,234],
-    [344,166,366,220], [352,114,340,272], [360,116,336,270], [364,126,342,262], [368,174,336,240], [374,248,302,298],
-    [382,296,296,348], [390,296,298,386], [400,280,298,394], [410,234,300,398], [422,188,300,390], [436,136,298,390],
-    [450,96,294,390], [464,94,290,390], [480,116,286,392], [494,152,284,384], [510,190,278,376], [524,230,272,356],
-    [538,260,264,332], [550,282,270,308], [552,280,286,290], [548,268,302,270], [540,250,314,246], [528,218,324,224],
-    [510,186,336,206], [498,176,344,210], [486,190,358,192], [474,230,378,146], [466,292,388,110], [468,286,374,162],
-    [472,276,348,194], [478,266,318,206], [480,254,296,188], [470,244,300,142], [450,220,314,100], [430,178,322,112],
-    [420,138,314,144], [414,116,304,158], [392,126,314,144], [366,156,326,106], [342,188,324,86], [326,182,312,116],
-    [310,174,302,126], [296,162,292,130], [282,142,284,132], [264,124,282,134], [244,110,278,138], [222,102,274,144],
-    [200,96,268,150], [178,90,260,156], [154,86,254,158], [128,84,248,160], [102,82,242,164], [74,82,236,164],
-    [44,80,232,166], [14,80,228,168], [-6,80,212,168], [-6,96,176,152], [-6,122,138,128], [-6,152,98,98],
-    [-6,188,58,62], [-6,232,16,20], [0,0,0,0], [0,0,0,0], [0,0,0,0], [0,0,0,0]
+    [420,110,442,300], [390,320,528,148], [448,316,428,326], [430,224,466,202], [408,86,446,326], [392,310,526,184],
+    [452,306,434,354], [434,240,456,262], [406,50,414,340], [392,130,464,270], [428,306,442,312], [444,306,400,330],
+    [416,198,408,278], [396,60,358,352], [384,152,406,290], [408,334,396,300], [420,324,362,356], [398,250,378,322],
+    [374,114,348,286], [364,48,324,354], [356,150,370,310], [372,312,364,298], [376,304,342,336], [362,270,358,262],
+    [356,184,342,200], [360,126,320,262], [352,234,348,156], [354,298,314,256], [370,292,280,332], [384,238,290,304],
+    [390,112,290,286], [400,48,278,336], [410,128,278,394], [420,250,278,380], [432,254,280,376], [444,190,278,368],
+    [460,112,274,366], [474,120,270,376], [488,176,270,380], [504,230,266,358], [518,250,260,330], [530,212,258,322],
+    [544,178,250,306], [550,198,254,300], [552,250,276,288], [552,294,292,264], [552,284,302,254], [536,244,318,228],
+    [514,188,328,204], [498,206,352,182], [496,298,368,172], [510,296,342,228], [514,284,326,206], [488,226,346,140],
+    [468,156,338,184], [450,186,360,152], [432,260,376,94], [444,248,330,174], [458,234,290,162], [434,190,316,102],
+    [422,124,310,158], [398,146,328,134], [370,206,336,102], [362,196,306,152], [360,184,288,138], [342,138,300,118],
+    [326,110,302,122], [302,126,302,118], [278,142,296,124], [260,132,286,134], [244,114,278,140], [222,102,274,144],
+    [200,96,268,150], [176,90,264,156], [152,86,256,158], [128,84,250,160], [100,82,246,164], [72,82,240,164],
+    [44,80,234,166], [12,80,232,168], [-6,80,214,168], [-6,96,176,152], [-6,120,138,130], [-6,152,100,98],
+    [-6,186,60,64], [-6,230,18,20], [0,0,0,0], [0,0,0,0], [0,0,0,0], [0,0,0,0]
   ];
 
   // prettier-ignore
   const plateSizes = [
-    [2040,1804], [1528,1756], [1628,652]
+    [1956,1792], [2008,1280], [1792,608]
   ];
 
   // prettier-ignore
   const tileOrigins = [
-    [1228,996], [1592,1584], [4,340], [776,1576], [412,340], [1184,1584],
-    [820,340], [1580,1304], [1132,676], [1228,340], [752,1308], [1636,340],
-    [4,676], [1636,996], [384,4], [772,4], [1540,676], [820,996],
-    [412,676], [1160,4], [4,4], [1548,4], [4,1012], [4,1564],
-    [400,1576], [404,1292], [404,1012], [1228,1304], [4,1316], [820,676],
-    [312,340], [4,4], [312,4], [620,4], [928,4], [4,340],
-    [616,340], [920,340], [1236,4], [1220,340], [4,676], [292,676],
-    [572,676], [1140,676], [844,676], [844,992], [1156,992], [356,1012],
-    [4,1232], [4,1012], [348,1244], [1044,1452], [692,1608], [4,1448],
-    [1156,1248], [716,1272], [388,1444], [1088,1608], [336,1640], [4,1620],
-    [672,4], [1320,4], [996,4], [4,4], [340,4], [340,100],
-    [4,120], [660,156], [1252,172], [960,156], [316,224], [4,256],
-    [604,296], [880,300], [1148,312], [288,372], [4,408], [544,456],
-    [788,464], [1028,480], [1412,312], [1264,488], [1448,488], [256,540],
-    [364,540], [1596,488], [4,4], [4,4], [4,4], [4,4]
+    [1204,996], [412,1592], [4,340], [4,1584], [412,340], [820,1584],
+    [820,340], [4,1312], [1228,340], [820,1304], [1180,676], [4,676],
+    [412,1304], [976,4], [4,1012], [800,996], [1344,4], [412,676],
+    [412,1008], [292,4], [800,676], [1588,676], [624,4], [1228,1304],
+    [1596,1520], [1612,984], [1228,1576], [1612,1256], [4,4], [1636,340],
+    [4,4], [304,4], [592,4], [880,4], [1168,4], [1456,4],
+    [4,300], [572,340], [852,340], [1132,340], [1744,4], [1708,340],
+    [1672,672], [1408,612], [288,340], [1408,340], [4,636], [316,676],
+    [996,892], [4,912], [4,1104], [644,676], [996,676], [748,1104],
+    [364,912], [380,1104], [1428,1160], [1332,920], [1672,988], [1104,1104],
+    [1216,4], [864,336], [316,484], [712,176], [280,332], [1168,480],
+    [4,480], [1476,480], [864,480], [1480,336], [576,336], [280,180],
+    [4,180], [1480,172], [1216,172], [1536,4], [712,4], [968,4],
+    [4,4], [248,4], [488,4], [1028,176], [4,340], [660,484],
+    [768,484], [836,484], [4,4], [4,4], [4,4], [4,4]
   ];
   // END NEGATIVE WINDOWS
 
@@ -380,344 +380,310 @@
       cx * cy
     ];
   }
-  // The motor makes four passes through the 25 catalogue positions.
-  // Positions are measured in full image pitches, time in seconds.
-  // The four leader frames are upstream of the initial aperture.
+  // One continuously fed negative. A four-slot disc is geared to the
+  // perforated drum. A slot aligns every three holes (one full image).
+  // Both the gate and the exposed edge read this single material address.
+  const mechanism = 'rotary';
+  const turn = 2 * Math.PI;
   const speed = 24;
-  const acceleration = 2;
-  // The drive travels 100 pitches, 22 through the acceleration
-  // and a shorter controlled braking interval once the gull has gone.
-  const brakePrints = 10;
-  const steady = (100 - 22 - brakePrints) / speed;
+  const disc = Object.freeze({
+    slots: 4,
+    pitchMM: gauge.step * gauge.holes,
+    rate: speed,
+    // Half-width of a slot and radius of the source, in frame pitches.
+    slot: 0.00136,
+    pupil: 0.00036,
+    // Angular integration points across a finite slot.
+    samples: 16,
+    persistence: 0.0201,
+    rise: 0.0018
+  });
+  const acceleration = 1.25;
+  const travelUp = 15;
+  const brakePrints = 6;
+  const steady = (100 - travelUp - brakePrints) / speed;
   const braking = (2 * brakePrints) / speed;
   const stopTime = acceleration + steady + braking;
-  const duration = round(1000 * stopTime) + 1979;
+  const duration = round(stopTime * 1000) + 1820;
   const lastPrint = 104;
-  // The display can sample a print many times, but a single update must
-  // never wind past a whole image. A late frame (cold driver, first
-  // texture upload) should not make the film lurch to catch the clock.
-  // At a lower sustained refresh rate we let the *entire* machine slow
-  // down, including the lamp, the carriage and the pen.
+
   function advanceClock(clock, now) {
     if (clock.previous == null) {
       clock.period = 1000 / 60;
-      clock.elapsed = 0;
+      clock.elapsed = clock.reserve = 0;
+      clock.track = rimTrack(clock.period);
+      clock.promote = 0;
+      clock.intervals = [];
     } else {
-      const pitchTime = 1000 / speed;
-      const gap = max(0, now - clock.previous);
-      const average = clock.period;
-      const missed = gap > max(pitchTime + 1, 2.4 * average);
-      clock.elapsed += min(pitchTime, missed ? 1.25 * average : gap);
-      const next = clamp(min(pitchTime, gap), average * 0.55, average * 1.72);
-      clock.period = max(1000 / 240, average + 0.28 * (next - average));
+      const dt = max(0, now - clock.previous);
+      const longest = 1000 / speed;
+      if (dt > 0 && (dt < 100 || clock.intervals.length < 2)) {
+        // One long paint must not change the inspection light. Measure
+        // sustained cadence independently from the material's travel.
+        clock.intervals.push(clamp(dt, 1000 / 240, longest));
+        if (clock.intervals.length > 7) clock.intervals.shift();
+        const history = clock.intervals.slice().sort((a, b) => a - b);
+        clock.period = history[floor((history.length - 1) / 2)];
+      }
+      const requested = dt > 85 ? clock.period : dt + clock.reserve;
+      let requestedTrack = rimTrack(clock.period);
+      if (!clock.elapsed) clock.track = requestedTrack;
+      if (requestedTrack < clock.track) {
+        // Short bursts of fast callbacks between two slow ones should
+        // not shuttle the illuminator back and forth.
+        clock.promote += dt;
+        if (clock.promote < 620) requestedTrack = clock.track;
+      } else clock.promote = 0;
+      // Keep a long display hold below half an apparent hole pitch.
+      // A change in refresh rate must not make a perforation jump.
+      const ceiling = clock.track === 9 ? 22.55 : clock.track === 10 ? 35.86 : longest;
+      const used = min(ceiling, clock.period * 1.112, requested);
+      if (requestedTrack !== clock.track) {
+        const a = motor(clock.elapsed * 0.001)[0];
+        const b = motor((clock.elapsed + used) * 0.001)[0];
+        const step = rimPosition(b, requestedTrack) - rimPosition(a, clock.track);
+        const delta = step - round(step);
+        // Cross to another row only where the two readings agree on
+        // forward motion. An individual missed refresh cannot trigger it.
+        if (b < 0.174 || b === 100 || (delta > 0.056 && delta < 0.438)) clock.track = requestedTrack;
+      }
+      clock.reserve = min(longest, requested - used);
+      clock.elapsed += used;
     }
     clock.previous = now;
     return min(1, clock.elapsed / duration);
   }
+
   function ramp(a, b, x) {
-    const t = clamp((x - a) / (b - a), 0, 1);
-    return t * t * (3 - 2 * t);
+    const u = clamp((x - a) / (b - a), 0, 1);
+    return u * u * (3 - 2 * u);
   }
   function motor(time) {
     if (time < acceleration) {
-      const v = 0.39,
-        t = clamp(time / acceleration, 0, 1);
-      // Integrate a blend of two accelerations. The integral must be
-      // exactly 22 pitches regardless of the initial threading speed.
-      const a = 10 * ((11 - v) / (speed - v) - 0.4);
-      const r = t * t * (3 - 2 * t),
-        q = t ** 3 * (4 - 3 * t);
-      const d = t ** 3 * (1 - 0.5 * t),
-        e = t ** 4 * (1 - 0.6 * t);
-      return [
-        acceleration * (v * t + (speed - v) * (a * d + (1 - a) * e)),
-        v + (speed - v) * (a * r + (1 - a) * q)
-      ];
+      const v = 0.81,
+        q = clamp(time / acceleration, 0, 1);
+      const a = 10 * ((travelUp / acceleration - v) / (speed - v) - 0.4);
+      const rise = a * q * q * (3 - 2 * q) + (1 - a) * q ** 3 * (4 - 3 * q);
+      const travel = a * q ** 3 * (1 - 0.5 * q) + (1 - a) * q ** 4 * (1 - 0.6 * q);
+      return [acceleration * (v * q + (speed - v) * travel), v + (speed - v) * rise];
     }
-    if (time < acceleration + steady) return [22 + (time - acceleration) * speed, speed];
+    if (time < acceleration + steady) return [travelUp + speed * (time - acceleration), speed];
     if (time >= stopTime) return [100, 0];
-    const t = (time - acceleration - steady) / braking;
+    const q = (time - acceleration - steady) / braking;
     return [
-      100 - brakePrints + speed * braking * (t - t ** 3 + 0.5 * t ** 4),
-      speed * (1 - t * t * (3 - 2 * t))
+      100 - brakePrints + speed * braking * (q - q ** 3 + 0.5 * q ** 4),
+      speed * (1 - q * q * (3 - 2 * q))
     ];
   }
-  // Drive, light and retained exposure all use the same film coordinates.
-  // A frame line is halfway between two integer addresses. The pressure
-  // plate sees a succession of prints as each triple of holes passes.
-  const mechanism = 'scanner';
-  const pulses = gauge.holes;
-  const turn = 2 * Math.PI;
-
-  // Time-of-flight from the leading print. This map converts physical
-  // perforation positions to exact emission times, including acceleration.
-  const timecode = new Float64Array(301);
-  function sensorTime(perf) {
-    if (perf <= 0) return 0;
-    if (perf >= 300) return stopTime;
-    if (timecode[perf]) return timecode[perf];
-    let low = 0,
-      high = stopTime;
-    for (let i = 0; i < 32; i++) {
-      const mid = (low + high) * 0.5;
-      if (motor(mid)[0] * gauge.holes < perf) low = mid;
-      else high = mid;
+  function timeAt(input) {
+    if (input <= 0) return 0;
+    if (input >= 100) return stopTime;
+    let l = 0,
+      h = stopTime;
+    for (let k = 0; k < 37; k++) {
+      const m = 0.5 * (l + h);
+      if (motor(m)[0] < input) l = m;
+      else h = m;
     }
-    return (timecode[perf] = (low + high) * 0.5);
+    return 0.5 * (l + h);
   }
-  const sensorTravel = (perforation) => motor(sensorTime(perforation))[0];
-  // A matched pair of ideal f-theta maps straddles a plane mirror.
-  // The drawing uses a 42 mm reference triangle for a one-hole throw.
-  // It sets the sweep, not the physical object distance of the triplet.
-  const relayDistance = 42;
-  const mirror = Math.atan(gauge.step / relayDistance) * 0.5;
-  const scanScale = gauge.step / (2 * mirror);
-  function mirrorAngle(displacementMM) {
-    return displacementMM / (2 * scanScale);
+  const sensorTime = (hole) => timeAt(hole / gauge.holes);
+  const discAngle = (shaft) => (shaft * turn) / disc.slots;
+  const rimTrack = (ms) => (ms > 35.8 ? 11 : ms > 19.45 ? 10 : 9);
+
+  // Intersection area of a straight slot edge with a circular source.
+  // The pupil is completely covered on either side of the opening.
+  function discOpen(input, offset = 0) {
+    const q = input + offset;
+    const z = (disc.slot - abs(q - round(q))) / disc.pupil;
+    if (z <= -1) return 0;
+    if (z >= 1) return 1;
+    return (Math.acos(-z) + z * sqrt(1 - z * z)) / Math.PI;
   }
-  function foldedField(xMM, tilt) {
-    // Film x becomes the incoming azimuth. Reflect in the 45° fold,
-    // then recover position at the intermediate image, in mm. The
-    // mirror normal has no vertical component, so elevation is invariant.
-    const incidence = xMM / scanScale;
-    const x = sin(incidence),
-      z = cos(incidence);
-    const plane = Math.PI / 4 - tilt;
-    const nx = -sin(plane),
-      nz = cos(plane);
-    const twice = 2 * (x * nx + z * nz);
-    return scanScale * Math.atan2(z - twice * nz, x - twice * nx);
+  // A second concentric track masks grazing light along both margins.
+  // Its shutter width is angular (one pitch of travel). Pulse energy
+  // scales with shaft speed, so integration can use angle instead of time.
+  // The slower tracks are available to long-hold displays.
+  const releasePoint = 0.082;
+  const edgeOffset = (count) =>
+    (count / disc.slots) * releasePoint - (gauge.holes - count / disc.slots) * 0.504;
+  function edgeLight(shaft, count) {
+    const phase = edgeOffset(count);
+    const aperture = 0.5 + 0.5 * cos(discAngle(shaft) * count + phase * turn);
+    const t = aperture * aperture;
+    return 0.001 + (t * t) ** 2;
   }
-  // At the three sensor phases the fold is a field-independent
-  // translation. Compute it once, before the first display update.
-  const throws = [-1, 0, 1].map((i) => (i === 0 ? 0 : -foldedField(0, i * mirror) / frameMM));
-  function relay(perf) {
-    const phase = perf - gauge.holes * round(perf / gauge.holes);
-    return Number.isInteger(phase) ? throws[phase + 1] : -foldedField(0, phase * mirror) / frameMM;
+  const metering = Array.from({ length: 64 }, (_, i) => {
+    const u = (i + 0.5) / 64,
+      x = (u - 0.5) * 6.25;
+    const distance = u * 1.008;
+    const phase = turn * gauge.holes * distance;
+    const c = cos(phase),
+      s = sin(phase);
+    return { distance, kernel: exp(-0.5 * x * x), c, s };
+  });
+  // Fourier moments of actual illuminated positions. The rounded die is
+  // reconstructed from these on the strip and in its reflection.
+  function edgeDose(position, teeth) {
+    let x = 0,
+      y = 0,
+      z = 0,
+      w = 0,
+      weight = 0;
+    for (const { distance, kernel, c, s } of metering) {
+      const amount = kernel * edgeLight(position - distance, teeth);
+      x += amount * c;
+      y += amount * s;
+      z += amount * (2 * c * c - 1);
+      w += amount * 2 * s * c;
+      weight += amount;
+    }
+    return [x / weight, y / weight, z / weight, w / weight];
+  }
+  function rimPosition(position, count) {
+    const [x, y] = edgeDose(position, count);
+    const opening = engage(position, count);
+    return gauge.holes * position - Math.atan2(y * opening, x * opening + 1 - opening) / turn;
+  }
+  function engage(shaft, count) {
+    const from = disc.slots / count - releasePoint;
+    const to = 100 - releasePoint;
+    return ramp(from - 0.103, from + 0.103, shaft) * (1 - ramp(to - 0.071, to + 0.071, shaft));
   }
 
-  // Causal temporal summation for a display. It is an observer model,
-  // not a claim that every eye or monitor has the same response.
-  // The three brief illuminations are accumulated in linear light before
-  // the screen samples them. No white/black video frames are inserted.
-  function developed(
-    time,
+  // The light path is evaluated at the angle where the film actually
+  // received light, even when the browser sampled *between* openings.
+  // At 24 fps an opening lasts only 143 microseconds. Cache motor
+  // crossings, not frames. A manual brake has its own monotone trajectory.
+  const rim = disc.slot + disc.pupil;
+  const knots = new Map();
+  function crossing(mark, now, track) {
+    if (track === motor) {
+      if (mark >= travelUp && mark <= 100 - brakePrints) return acceleration + (mark - travelUp) / speed;
+      if (!knots.has(mark)) knots.set(mark, timeAt(mark));
+      return knots.get(mark);
+    }
+    let a = 0,
+      b = now;
+    for (let i = 0; i < 28; i++) {
+      const mid = (a + b) * 0.5;
+      if (track(mid)[0] < mark) a = mid;
+      else b = mid;
+    }
+    return 0.5 * (a + b);
+  }
+  function gateSample(n, seconds, position, track) {
+    const end = min(position, n + rim),
+      start = n - rim;
+    if (end <= start) return [0, n];
+    const middle = 0.5 * (start + end);
+    const at = crossing(middle, seconds, track);
+    const v = max(0.015, track(at)[1]);
+    const pitch = (end - start) / disc.samples;
+    let energy = 0,
+      distance = 0;
+    for (let k = 0; k < disc.samples; k++) {
+      const u = start + (k + 0.5) * pitch;
+      const age = max(0, seconds - at + (middle - u) / v);
+      const response = exp(-age / disc.persistence) * (1 - exp(-age / disc.rise));
+      const light = discOpen(u) * response;
+      energy += light;
+      distance += light * u;
+    }
+    const dose = (energy * pitch) / (disc.slot * 2);
+    return [dose, energy > 1e-18 ? distance / energy : n];
+  }
+  // A time-integrated response, limited in amplitude on an emissive
+  // screen. Two successive openings contribute almost all of the light.
+  // This model is illustrative. It is not a calibration of human vision.
+  function pass(
+    seconds,
     position,
     rate,
+    holdMS = 1000 / 60,
     track = motor,
-    passage = sensorTime,
-    holdMS = 0,
-    radiometry = false
+    release = 0,
+    teeth = rimTrack(holdMS)
   ) {
-    if (position < 2.75 || position >= 100) return [0, 0, 0, 1];
-    // At the last perforation the discharge relay hands off to the
-    // still lamp. Keep its throw in the film plane until the shaft
-    // has coasted through the remaining third of a print.
-    if (position * pulses >= 299) {
-      const residual = position - sensorTravel(299);
-      const throwMM = relay(299) * frameMM + residual * frameMM;
-      const offset = -foldedField(0, mirrorAngle(throwMM)) / frameMM;
-      return [offset, offset, 0, 1];
+    const limited = ramp(18, 33, holdMS);
+    const lit = ramp(2.26, 9.4, position) * (1 - ramp(95.55, 99.82, position)) * (1 - release);
+    const fade = lit * (1 - 0.93 * limited) * 0.648;
+    const time = clamp(0.00048 * holdMS - 0.00435, 0.00309, 0.0141);
+    const span = clamp(position - track(max(0, seconds - time))[0], 0, 0.999);
+    const beam = [0, 0, 0, 1];
+    const wheel = [0, engage(position, teeth) * (1 - release), 0, fade];
+    if (position > 1 && position < 100) {
+      const n = floor(position + rim);
+      const [e0, x0] = gateSample(n, seconds, position, track);
+      const [e1, x1] = gateSample(n - 1, seconds, position, track);
+      const total = e0 + e1;
+      beam[0] = position - x0;
+      beam[1] = position - x1;
+      beam[2] = total > 1e-12 ? 1 - ramp(0.12, 0.72, e0 / total) : 0;
+      if (limited > 0.97) beam[2] = +(e0 < e1);
+      beam[3] = total;
+      wheel[0] = Math.tanh(4 * (total - 0.382)) * fade;
     }
-    const sigma = clamp(0.122 / max(rate, 0.5), 0.005083, 0.0164);
-    const delay = 2.93 * sigma;
-    const centre = time - delay;
-    const weights = [0, 0],
-      detail = [0, 0];
-    // Account for the display holding a sample for one refresh. The
-    // variance of a box of width h is h²/12. Spend only the remaining
-    // temporal blur on detail. This is a display fit, not physiology.
-    // Keep ALL of the radiant dose, even when two frames coincide.
-    const variance = 3.68 ** 2 - holdMS ** 2 / 12;
-    const sharpSigma = 0.001 * clamp(sqrt(max(0, variance)), 2.21, 3.1);
-    let logScale = -Infinity;
-    const kDetail = 0.5 * ((sigma / sharpSigma) ** 2 - 1);
-    const travel = [0, 0];
-    let white = 0,
-      anchor;
-    function meter(position, energy, age) {
-      if (energy < 1e-12) return;
-      if (anchor === undefined) anchor = position;
-      const k = abs(anchor - position) < 0.489 ? 0 : 1;
-      weights[k] += energy;
-      // Change the exponent origin as we encounter the brightest pulse.
-      // At low speed even the nearest reading can be deep in the tail.
-      const power = -kDetail * age * age;
-      if (power > logScale) {
-        const factor = exp(logScale - power);
-        detail[0] *= factor;
-        detail[1] *= factor;
-        logScale = power;
-      }
-      detail[k] += energy * exp(power - logScale);
-      travel[k] += energy * position;
-    }
-    // Solve for every perforation in the response window.
-    const perFrame = pulses;
-    const middle = track(centre)[0] * perFrame;
-    const count = ceil(3.1 * sigma * (rate + 3) * perFrame) + 1;
-    white = max(1e-6, rate * perFrame * sigma * sqrt(2 * Math.PI));
-    for (let j = floor(middle) - count; j <= ceil(middle) + count; j++) {
-      const tooth = j;
-      if (tooth < 0 || tooth > 300) continue;
-      const at = passage(tooth);
-      if (at > time) continue;
-      const ray = relay(tooth);
-      const age = (at - centre) / sigma;
-      if (abs(age) > 3) continue;
-      // Integrate the finite pulse. A 90 microsecond discharge moves
-      // the emulsion about 0.049 mm at the top transport speed.
-      for (const d of [-0.00003486, 0, 0.00003486]) {
-        if (at + d > time) continue;
-        const s = track(at + d)[0] - ray;
-        const u = age + d / sigma;
-        const dose = exp(-0.5 * u * u) * (d === 0 ? 4 / 9 : 5 / 18);
-        meter(s, dose, u);
-      }
-    }
-    const w = weights[0] + weights[1];
-    const actual = position;
-    if (w < 1e-8) {
-      // Slow cranking can leave no new pulse inside the short display
-      // window. Use the last *illuminated* sample in that interval's tail.
-      const tooth = floor(position * pulses);
-      const received = sensorTravel(tooth) - relay(tooth);
-      return [actual - received, actual - received, 0, 1];
-    }
-    const a = weights[0] ? actual - travel[0] / weights[0] : 0;
-    const b = weights[1] ? actual - travel[1] / weights[1] : a;
-    // The two exposed pieces can overlap in the temporal response.
-    // Combine energy, never interpolate the two addresses of the stock.
-    const fine = detail[0] + detail[1];
-    const transfer = detail[1] / fine;
-    // A display close to film speed can otherwise hold a partial double
-    // exposure on every refresh. Give the stronger pulse the detail.
-    const held = ramp(21, 30, holdMS);
-    const exchange = transfer + held * ((transfer >= 0.5 ? 1 : 0) - transfer);
-    return [a, b, radiometry ? weights[1] / w : exchange, w / white];
+    return { position, span, beam, wheel, angle: discAngle(position), edge: edgeDose(position, teeth) };
   }
-  // A second, grazing lamp reads the sprocket track. The regular section
-  // uses eight flashes for nine holes. Under a steady lamp 72 holes per
-  // second would alias in opposite directions on 60 and 120 Hz screens.
-  // The optical beat here travels forward at eight holes per second.
-  const inspection = Object.freeze({
-    teeth: 9,
-    flashes: 8,
-    first: 3,
-    blend: 0.27,
-    intensity: 0.974
-  });
-  // The last 297 hole intervals correspond to 264 pulses. The die
-  // is therefore in phase both at take-up and when the light goes
-  // steady. Do not cross-fade the holes before that exact alignment.
-  function witness(position, rate, span = 1, interrupted = false) {
-    const { teeth, flashes, first, blend, intensity } = inspection;
-    const n = position * gauge.holes;
-    const step = teeth / flashes;
-    const drive = (n - first) / (span * step) - (step - 1);
-    const k = floor(drive);
-    const t = drive - k;
-    const strike = (i) => max(0, first + (i + step - 1) * step * span);
-    const a = strike(k - 1),
-      b = strike(k);
-    const alpha = turn * (step - 1);
-    const den = sin(alpha * t) + sin(alpha * (1 - t));
-    const weight = sin(alpha * t) / den;
-    const lit = ramp(first - blend, first + blend, n);
-    const release = interrupted ? ramp(0.022, 0.199, rate) : +(rate > 0);
-    const amount = lit * intensity * release * (span > 1 ? ramp(4.27, 12.31, rate) : 1);
-    const bundle = [position - a / gauge.holes, position - b / gauge.holes, weight, amount];
-    if (span === 1) bundle.push(k - 1);
-    return bundle;
-  }
-  // Resolve the two measured phases around a single hole. The apparent
-  // pitch repeats after every hole. A non-periodic print mark repeats
-  // only after a full frame, so retain the cam index as well.
-  function railExposure(flash, shaft = 0, rate = 24) {
-    if (!flash || flash[3] < 0.000001) return [0, 0, 0, 0];
-    const [past, now, second, excitation, order = 0] = flash;
-    const a = past * gauge.holes,
-      b = now * gauge.holes;
-    const offset = b - a - round(b - a);
-    const angle = turn * offset;
-    // The first reading is aligned with the die in continuous light.
-    // Integrate the phase over the opening slit, including the dark
-    // sector. This is the exact mean of the positive part of a linear
-    // ramp, across ±0.27 of a perforation pitch.
-    const entry = shaft * gauge.holes - inspection.first;
-    if (entry < inspection.blend) {
-      const arc = max(0, entry + inspection.blend);
-      const mean = (arc * arc * inspection.flashes) / (4 * inspection.blend * inspection.teeth);
-      const phase = mean * ramp(0.022, 0.199, rate);
-      const duty = clamp(excitation / inspection.intensity, 0, 1);
-      return [phase, 0.138 * ramp(0.56, 6.32, rate), phase / gauge.holes, duty];
-    }
-    const phase = a + Math.atan2(second * sin(angle), 1 - second + second * cos(angle)) / turn;
-    const coupled = clamp(excitation / inspection.intensity, 0, 1);
-    const c = turn * phase;
-    const centre = Math.atan2(coupled * sin(c), 1 - coupled + coupled * cos(c)) / turn;
-    const span = 0.138 * ramp(0.56, 6.32, rate);
-    const record = (order + round(phase - centre) + centre) / gauge.holes;
-    return [centre, span, record, coupled];
-  }
+  const rays = (s) => s.optical || [0, 0, 0, 1];
 
-  function rays(state) {
-    const f = state.optical;
-    if (!f) return [0, 0, 0, 1];
-    return f;
-  }
-  function leader(initial, t, holdMS = 1000 / 60) {
+  function leader(initial, t, holdMS = 1000 / 60, edgeTrack = rimTrack(holdMS)) {
     const seconds = clamp(t, 0, 1) * duration * 0.001;
     const [shaft, rate] = motor(seconds);
-    const position = shaft;
-    const feed = shaft / 100;
+    const moment = pass(seconds, shaft, rate, holdMS, motor, 0, edgeTrack);
+    const position = moment.position;
     const settled = seconds - stopTime;
+    // The camera moves independently of the film speed. Bring the
+    // established camera cues forward as the motor reaches full speed.
+    const cameraStop = 5 + 2 / 3;
+    const story = seconds + (cameraStop - stopTime) * ramp(0, acceleration, seconds);
     const room = 1 - ramp(-0.127, 1.384, settled);
-    const take = ramp(0.22, 3.121, seconds);
+    const take = ramp(0.22, 3.121, story);
     const returnToTable = 1 - ramp(0.34, 1.727, settled);
-    // The beach needs time at human scale. Hold the lens near the
-    // film until the jacket and camera have reached their final position.
-    const give = ramp(-0.457, 1.395, settled);
+    const give = ramp(-0.43, 1.422, settled);
     const boost = take * (1 - give);
-    const person = ramp(2.951, 4.683, seconds) * (1 - ramp(-0.484, 1.214, settled));
-    const drive = ramp(3.34, 5.061, shaft) * (1 - ramp(0.665, 1.485, settled));
-    const light = ramp(0.406, 1.827, seconds) * (1 - ramp(0.073, 1.54, settled));
-    const tension = ramp(0.146, 1.812, seconds) * (1 - ramp(4.318, stopTime - 0.293, seconds));
-    const water = sin(seconds * 1.719 - 0.524);
-    const wave = sin(seconds * 2.831 - 0.5) + 0.264 * sin(seconds * 5.538);
-    const width = rate * 0.01317;
-    const optical = developed(seconds, shaft, rate, motor, sensorTime, holdMS);
+    const person = ramp(2.951, 4.683, story) * (1 - ramp(-0.438, 1.229, settled));
+    const drive = ramp(1.9, 4.15, shaft) * (1 - ramp(0.665, 1.485, settled));
+    const light = ramp(0.39, 1.63, story) * (1 - ramp(0.073, 1.54, settled));
+    const tension = ramp(0.146, 1.812, story) * (1 - ramp(4.318, cameraStop - 0.293, story));
+    const water = sin(story * 1.719 - 0.524);
+    const wave = sin(story * 2.831 - 0.5) + 0.264 * sin(story * 5.538);
     return {
       seconds,
       holdMS,
       shaft,
       person,
-      pan: ramp(2.633, 3.74, seconds) * (1 - ramp(3.74, 4.883, seconds)),
+      edgeTrack,
+      follow: ramp(68, 94, shaft) * (1 - ramp(-0.369, -0.035, settled)),
+      pan: ramp(2.633, 3.74, story) * (1 - ramp(3.74, 4.883, story)),
       frame: initial,
       transport: position - 100,
       cameraRoom: 1 - ramp(0.116, 1.467, settled),
-      threading: 1 - ramp(0.052, 1.849, seconds),
+      threading: 1 - ramp(0.052, 1.849, story),
       mounted: 1 - ramp(0.34, 1.524, settled),
       hub: 1 - ramp(-0.028, 0.722, settled),
       negative: 4 + position,
-      optical,
-      guard: witness(position, rate),
-      rim: witness(position, rate, 3),
+      optical: moment.beam,
+      shutterWheel: moment.wheel,
+      rotation: moment.angle,
+      guard: moment.edge,
+      filmPosition: position,
       rate,
-      shutter: width,
+      shutter: moment.span,
       beam: light,
       seated: drive,
       lamp: room,
       shot: 1 - ramp(0.28, 1.396, settled),
-      colour: ramp(0.463, 0.763, feed),
-      flight: feed,
+      colour: ramp(0.463, 0.763, shaft / 100),
+      flight: shaft / 100,
       pressure: tension,
       approach: boost,
       bend: (-0.627 + 0.21 * wave) * room * tension + 0.672 * tension - 0.576 * (1 - take) * room,
       shift:
-        (0.806 * ramp(0.16, 1.775, seconds) -
-          1.19 * ramp(1.55, 3.92, seconds) +
-          0.384 * ramp(3.792, stopTime - 0.211, seconds)) *
+        (0.806 * ramp(0.16, 1.775, story) -
+          1.19 * ramp(1.55, 3.92, story) +
+          0.384 * ramp(3.792, cameraStop - 0.211, story)) *
         returnToTable,
       sway: (water + 0.127 * wave) * tension,
       slide: ramp(0.024, 1.35, settled)
@@ -750,41 +716,27 @@
         (30 * distance * s * s * (1 - s) ** 2) / span + rate * (1 - s * s * (18 + s * (-32 + 15 * s)));
       return [pos, max(0, velocity)]; // Remove roundoff at the stationary endpoint.
     };
-    const timings = new Map();
-    const when = (perf) => {
-      if (perf <= begin * gauge.holes) return sensorTime(perf);
-      if (perf > atRest * gauge.holes) return Infinity;
-      if (timings.has(perf)) return timings.get(perf);
-      let a = from,
-        b = from + span;
-      for (let i = 0; i < 28; i++) {
-        const m = 0.5 * (a + b);
-        if (flight(m)[0] * gauge.holes < perf) a = m;
-        else b = m;
-      }
-      const t = 0.5 * (a + b);
-      timings.set(perf, t);
-      return t;
-    };
     const length = 0.463;
-    return function (t) {
+    return function brake(t) {
       const now = from + t,
         [p, v] = flight(now);
-      const exposure = developed(now, p, v, flight, when, start.holdMS);
       const rise = ramp(0.033, 0.42, t);
       const ease = 1 - rise;
       const frame = 1 - ramp(0.083, 0.291, t);
       const open = ramp(0.024, length, t);
+      const sample = pass(now, p, v, start.holdMS, flight, open, start.edgeTrack);
       return {
         shaft: p,
         rate: v,
-        transport: p - atRest,
+        filmPosition: sample.position,
+        transport: sample.position - atRest,
         spindleOrigin: atRest - 100,
-        negative: 4 + p,
-        optical: exposure,
-        guard: witness(p, v, 1, true),
-        rim: witness(p, v, 3, true),
-        shutter: v * 0.01317,
+        negative: 4 + sample.position,
+        optical: sample.beam,
+        shutterWheel: sample.wheel,
+        rotation: sample.angle,
+        guard: sample.edge,
+        shutter: sample.span,
         beam: start.beam * (1 - ramp(0.008, 0.243, t)),
         seated: start.seated * (1 - ramp(0.002, 0.128, t)),
         lamp: start.lamp * (1 - open),
@@ -800,6 +752,7 @@
         threading: start.threading * ease,
         person: start.person * ease,
         pan: start.pan * ease,
+        follow: start.follow * ease,
         approach: start.approach * ease,
         hub: start.hub * (1 - ramp(0.014, 0.213, t)),
         mounted: start.mounted * (1 - ramp(0.077, 0.361, t)),
@@ -807,6 +760,7 @@
       };
     };
   }
+
   function currentPrint(index) {
     const n = clamp(round(index), 0, 89);
     return [floor(n / 30), ...tileOrigins[n], min(400, windows[n][2]), min(328, windows[n][3])];
@@ -916,6 +870,8 @@
       x += (subjectX - x) * subject;
       if (small) x += (state.pan || 0) * 0.235 * (1 - ramp(0.47, 0.804, w / h));
       y += (0.469 - y) * 0.62 * subject;
+      // Follow the last few inches of the strip into the take-up.
+      x += (state.follow || 0) * (small ? 0.032 : 0.0218);
       pitchAngle *= 1 - 0.68 * subject;
       axis *= 1 - 0.79 * subject;
       yaw *= 1 - 0.734 * subject;
@@ -1266,6 +1222,7 @@
   uniform sampler2D roomRoll;
   uniform sampler2D stock;
   uniform float stockRows;
+  uniform vec4 blade; // gate modulation, rim light, reserved, transfer
   uniform vec4 facets;
   uniform vec2 registration;
   uniform float filmAt, shutter, condenser;
@@ -1325,36 +1282,8 @@
     }
     return energy;
   }
-  // A wider opening on the same inspection drive samples the image
-  // rebate once for every three readings of the perforations. This is
-  // the lamp seen in the glass beside the optical field stop.
   uniform vec4 guardLight;
-  uniform vec4 rimFlash;
   uniform bool unassisted;
-  vec3 incident(vec3 room,float address,float y,inout float area,out float border) {
-    if(rimFlash.w<.0001){border=area;return room;}
-    float width=.039+0.1044*shutter;
-    float a=address-rimFlash.x,b=address-rimFlash.y;
-    float pa=1.-exposed(a-.5,frameLine,width);
-    float pb=1.-exposed(b-.5,frameLine,width);
-    vec3 past=exposureAt(a,y,width,pa);
-    vec3 latest=exposureAt(b,y,width,pb);
-    float coverage=mix(pa,pb,rimFlash.z);
-    vec3 lit=mix(pa*past,pb*latest,rimFlash.z)/max(.0001,coverage);
-    // Angular centroid of the same wide inspection flash as the
-    // perforations. Its exposure straddles the true space between two
-    // prints. This faint shadow and the adjacent die travel together.
-    float scope=1.-exposed(address-guardLight.z-.5,frameLine,0.069);
-    float strength=rimFlash.w*0.864;
-    coverage=mix(coverage,scope,0.966);
-    border=mix(area,coverage,rimFlash.w);
-    // Sum dose through the actual open fractions. Fully opaque
-    // portions of the emulsion make no contribution to the light.
-    vec2 open=vec2((1.-strength)*area,strength*coverage);
-    area=open.x+open.y;
-    vec3 spill=lit*vec3(1.041,1.008,.931);
-    return sqrt((room*room*open.x+spill*open.y)/max(.00001,area));
-  }
   // Objective field fit. Distortion is in ten-thousandths of image height.
   const float field2 = 136.9136722500;
   vec3 inverseGlass(float u){return 1.+.0001*(vec3(-38.42075039,-39.52377858,-38.00565653)+u*(vec3(56.45820587,54.26171885,52.53462932)+u*(vec3(13.51330044,14.38354965,15.35399423)+u*vec3(-58.26573819,-63.42430445,-68.24456569))));}
@@ -1400,117 +1329,86 @@
     float wait=.021+.265*smoothstep(.47,3.7,distance);
     return min(run.x,1.-smoothstep(wait,wait+.66,timing.y));
   }
+  // Material and light share one coordinate across the whole strip.
+  // Integrate the transmitted light over the exposure history of the
+  // rotary shutter. Motion between openings stays on the moving stock.
   vec3 inLight(vec3 oldPrint,inout float frame,float y) {
     float x=abs(along);
     float a=registration.x+along;
-    float aa=max(.0003,.88*fwidth(along));
-    float area=1.-exposed(a-.5,frameLine,max(aa,shutter));
+    float aa=max(.00032,.88*fwidth(along));
+    float sweepAt=a-.5*shutter;
+    float area=1.-exposed(sweepAt-.5,frameLine,max(aa,shutter));
     float inFilm=cover(abs(uv.y-.5)-(.5-gate));
     if(inFilm<=.0001)return oldPrint;
     y=clamp(y,0.,1.);
-    // The registered image forms on the back of a thin ground crown
-    // plate in front of the moving film. Cast the viewing ray through
-    // the polished surface. The two planes only meet when the plate
-    // seats home; the photographic source never changes.
-    vec3 incidentRay=normalize(transpose(turn)*vec3(0.,0.,eye)-table);
-    vec2 tilt=incidentRay.xy/max(.46,incidentRay.z);
-    float lift=smoothstep(.009,.872,condenser)*(1.-smoothstep(.0,.239,timing.y));
-    float front=.169*lift;
-    float glass=.114*lift;
-    vec2 clear=table.xy+tilt*front;
-    vec3 entering=refract(-incidentRay,vec3(0.,0.,1.),1./1.51872);
-    vec2 screen=clear+glass*entering.xy/max(.53,-entering.z);
-    vec2 apertureOffset=vec2(-.032,.162)*(front-.66*glass);
-    vec2 onGlass=screen-apertureOffset;
-    float apertureScale=1.-.063*lift;
-    vec2 axis=onGlass*vec2(1./pitch,-1./(1.-2.*gate))/apertureScale;
-    vec2 lens=axis*vec2(22.86,10.26);
-    float radius2=dot(lens,lens);
-    float cosine2=1./(1.+radius2/(32.*32.));
-    float falloff=cosine2;
-    float penumbra=exp(-radius2/167.);
-    vec2 edge=vec2(.5*pitch*imageWidth,.5-gate)*apertureScale;
-    float inner=rect(onGlass,edge,.016);
-    float outer=rect(clear-apertureOffset,edge+.013,.022);
-    float fade=max(.00035,.79*fwidth(inner));
-    float radius=length(lens);
-    float iris=1.-smoothstep(.033+condenser*8.951,3.711+condenser*8.802,radius);
-    float zone=smoothstep(.44,.63,abs(onGlass.x));
-    float opening=1.-smoothstep(-.016-.041*zone-fade,.014+fade,inner);
-    float cone=smoothstep(.08,.926,condenser*timing.z)*opening*iris;
-    // A dark frame line can be seen by the ambient room light as the
-    // next exposure advances. The shutter excludes that crossing from
-    // the lamp, but not from the actual film in front of it.
-    vec3 room=direct(a,y,area);
+    vec3 room=direct(sweepAt,y,area);
     if(unassisted){
       frame=sqrt(max(0.,area))*inFilm;
       return room*.818;
     }
-    float border;
-    float actualBar=area;
-    room=incident(room,a,y,area,border);
-    float frost=max(timing.w,smoothstep(64.,95.,registration.x));
+    // The fixed aperture constrains light. It never transports a picture.
+    // Film-plane millimetres determine the lens correction and illumination.
+    vec2 axis=vec2(along,y-.5);
+    vec2 glass=axis*vec2(pitch,1.-2.*gate);
+    float inner=rect(glass,vec2(.5*pitch*imageWidth-.006,.5-gate-.002),.013);
+    float falloff=1./(1.+dot(glass,glass)*.255);
+    float fade=max(.00035,.85*fwidth(inner));
+    float penumbra=exp(-1.547*dot(glass,glass));
+    float axisLight=condenser*timing.z;
+    float iris=1.-smoothstep(.016+axisLight*.676,.237+axisLight*.72,length(glass));
+    float edge=1.-smoothstep(-.028-fade,.004+fade,inner);
+    float cone=smoothstep(.038,.968,axisLight)*edge*iris;
+    float speed=smoothstep(1.3,10.,run.y);
+    float shade=.489+penumbra*.057+.033*condenser*(1.-cone)-.036*speed;
+    vec3 air=mix(vec3(.849,.95,1.025),vec3(1.,.982,.945),penumbra);
+    // Scattered light along the changing strip. Preserve enough of the
+    // fast frame boundaries to show their travel past the gate.
+    float person=smoothstep(44.,72.,registration.x);
+    float frost=max(timing.w,max(person*.919, .251*speed));
     if(frost>0.){
       float base=floor(registration.x+.5);
-      vec3 smoothLight=integral(base,1.,y)*.46+
-        integral(base,1.,max(0.,y-.128))*.27+integral(base,1.,min(1.,y+.128))*.27;
-      room=mix(room,sqrt(smoothLight),frost*.941*(1.-cone));
+      vec3 tint=integral(base,1.,y)*.46+
+        integral(base,1.,max(0.,y-.142))*.27+integral(base,1.,min(1.,y+.142))*.27;
+      room=mix(room,sqrt(tint),frost*.873*(1.-cone));
+      float soften=(1.-smoothstep(.8,1.6,x))*speed*axisLight;
+      float filmLine=1.-exposed(sweepAt-.5,frameLine,max(.091,shutter));
+      float floorMask=.245+.747*filmLine;
+      area=mix(area,floorMask,soften*(.312+.50*frost));
     }
-    float printing=smoothstep(.6,6.8,run.y);
-    float cold=(1.-printing)*(1.-smoothstep(5.,22.,registration.x));
-    float fill=.391+.086*penumbra+.041*condenser+cold*(.069+.093*penumbra);
-    fill+=0.051*rimFlash.w*condenser*(1.-cone);
-    vec3 air=mix(vec3(.818,.94,1.04),vec3(1.,.984,.948),penumbra);
-    vec3 roomEnergy=room*room*air*air*fill*fill;
-    // The eye adapts more slowly than the moving image. Retain the
-    // sampled rhythm at a low contrast suitable for a luminous screen.
-    float rapidity=smoothstep(5.,16.,run.y);
-    float dose=1.+0.023*rapidity*tanh((facets.w-1.)*4.);
-    vec3 emulsion=roomEnergy;
-    if(cone>.0001){
-      vec3 light=refraction(a,axis);
-      float flare=0.184+0.055*smoothstep(.15,.44,abs(axis.x));
-      float black=flare*(1.-mix(border,actualBar,.153))*smoothstep(.042,.22,shutter);
-      vec3 exposure=light*vec3(1.12,1.055,.960)*falloff*dose;
-      emulsion=mix(roomEnergy,exposure*(1.-black),cone);
+    vec3 roomEnergy=room*room*air*air*shade*shade;
+    // The finite pupil modulates the light inside the fixed mask.
+    float rotor=blade.x;
+    vec3 emulsion=roomEnergy*(1.+.038*rotor);
+    if(cone>.0001) {
+      vec3 exposedCell=refraction(a,axis);
+      float luma=dot(exposedCell,vec3(.228,.702,.07));
+      float bounded=.145*(1.-.353*person)/(1.+1.57*luma);
+      vec3 bright=exposedCell*vec3(1.119,1.051,.968)*falloff;
+      bright*=1.+bounded*rotor;
+      float coverage=1.-smoothstep(.436,.459,x);
+      float movingEdge=(1.-area)*speed*blade.w*(1.-.809*person);
+      float obstruction=1.-(.185-.131*coverage)*movingEdge;
+      emulsion=mix(emulsion,bright*obstruction,cone);
     }
     vec3 result=sqrt(max(vec3(0.),emulsion));
-    result+=vec3(1.,.805,.492)*(.028*penumbra+.021*penumbra*penumbra)*condenser;
-    // The matte absorbs oblique rays. Two slightly separated highlights
-    // follow its bevel and the silvered lip of the crown plate. Both are
-    // stationary in the housing, even when a frame line runs underneath.
-    float backing=1.-smoothstep(.004,.044,inner);
-    float stop=smoothstep(-.006,.001,inner)*backing;
-    float returnLight=smoothstep(.036,.581,condenser)*lift;
-    float bright=1.-smoothstep(.0001,.0019+fade,abs(outer));
-    float fine=1.-smoothstep(.00015,.00136+fade,abs(inner-.0047));
-    float reflected=dot(tilt,vec2(.733,.38));
-    float silk=exp(-34.*pow(abs(onGlass.x-.19*onGlass.y+reflected-.19),2.));
-    float corner=exp(-32.*pow(abs(onGlass.y+.26*onGlass.x+reflected),2.));
-    float polish=.225+.399*silk+.325*corner;
-    vec3 gilt=mix(vec3(.667,.792,1.),vec3(1.,.786,.462),.39+.54*condenser);
-    float glassLight=returnLight*(.019+.31*(1.-smoothstep(.16,.31,abs(onGlass.y))))
-            *(.727-.4*smoothstep(.13,.5,timing.y));
-    result*=1.-glassLight*(.44*stop+.136*exp(-90.*max(0.,inner)));
-    result+=gilt*glassLight*(.417*bright*polish+.218*fine);
-    float angle=abs(reflected-.203*onGlass.x+.171*onGlass.y);
-    float flutter=exp(-231.*angle*angle);
-    result+=gilt*glassLight*opening*(.008+.026*flutter)*(.33+.67*silk);
+    result+=vec3(1.,.8,.46)*(.028*penumbra+.023*penumbra*penumbra)*condenser*(1.+rotor*.23);
+    // Grazing reflection on glass at the aperture.
+    float bevel=exp(-105.*abs(inner-.006))+.28*exp(-97.*abs(inner+.007));
+    float polish=.395+.51*exp(-22.*pow(abs(glass.x+.57*glass.y-.22),2.));
+    vec3 gold=vec3(.95,.797,.561);
+    result+=gold*bevel*(.035+.043*polish)*axisLight*(1.+.41*rotor);
     float impression=sqrt(max(0.,area));
     float printable=mix(impression,1.,cone)*inFilm;
     float grey=dot(result,vec3(.25,.671,.079));
     result=mix(grey*vec3(1.009,1.,.966),result,.446+.554*run.w);
-    float seat=1.-smoothstep(.425,.489,x);
     float masked=paper(x);
-    // The catalogue lies at film depth. Seat the optical plate on it
-    // before lifting the light. Otherwise two different magnifications
-    // of the same sea stack would be visible during the handover.
     float anchor=1.-smoothstep(.461,.489,x);
     float seatedPhoto=1.-smoothstep(.247,.628,timing.y);
     masked=mix(masked,run.x*seatedPhoto,anchor);
     frame=mix(frame,printable,masked);
     return mix(oldPrint,result,masked);
   }
+
   // Read the same edge lettering across a finite inspection flash.
   // Each sample covers its own interval on the moving emulsion.
   float runningInk(vec2 stamp, float width) {
@@ -1523,9 +1421,22 @@
     }
     return .2*lit;
   }
-  float travelledRail(vec2 material,vec2 delta,float nearCut,float farCut,float hole){
+  float lampDie(float phase,float span,float blur) {
+    float blurWidth=sqrt(blur*blur+9.*shutter*shutter);
+    float moving=exposed(phase-1.5*shutter,span,blurWidth);
+    float mixLamp=(unassisted?0.:blade.y);
+    if(mixLamp<=.0001)return moving;
+    const float tau=6.28318530718;
+    float theta=tau*phase;
+    vec2 h=vec2(cos(theta),sin(theta));
+    vec2 k=vec2(h.x*h.x-h.y*h.y,2.*h.x*h.y);
+    float sine=sin(tau*span);
+    float lamp=2.*span+4./tau*(sine*dot(h,guardLight.xy)
+               +.395*sin(tau*2.*span)*dot(k,guardLight.zw));
+    return mix(moving,smoothstep(.026,.651,lamp),mixLamp);
+  }
+  float travelledRail(vec2 material,vec2 delta,float hole){
     float y=.5-abs(material.y-.5);
-    float phase=fract(material.x*3.)-.5;
     float edge=abs(y-holeLine)+abs(delta.y);
     float r=dieRadius;
     float trim=max(0.,edge-die.y+r);
@@ -1534,10 +1445,11 @@
     float fy=max(.0004,.63*fwidth(y));
     float band=1.-smoothstep(die.y-fy,die.y+fy,edge);
     float blur=3.*max(.00021,.91*fwidth(along));
-    float width=mix(3.*shutter,guardLight.y+.071*shutter,guardLight.w);
-    float image=exposed(phase-guardLight.x,span,sqrt(blur*blur+width*width))*band;
-    return mix(hole,image,max(guardLight.w,smoothstep(.00081,.0051,shutter)));
+    float phase=fract(material.x*3.)-.5;
+    float area=unassisted?exposed(phase-1.5*shutter,span,sqrt(blur*blur+9.*shutter*shutter)):lampDie(phase,span,blur);
+    return mix(hole,area*band,max((unassisted?0.:blade.y),smoothstep(.00081,.0051,shutter)));
   }
+
   // Projection of the actual light through the print and its two rows
   // of perforations onto blackened glass. Backtrace each floor point
   // through z=0 toward the condenser's virtual source. In the near field
@@ -1555,7 +1467,7 @@
     float near=(1.-smoothstep(.65,1.27,loc));
     float cone=near*direction*direction;
     float intensity=run.z*.206+.793*condenser;
-    float temporal=1.+.021*smoothstep(5.,22.,run.y)*tanh((facets.w-1.)*6.);
+    float temporal=1.+.212*blade.x;
     float fill=temporal*cone*t*t*intensity*run.x;
     // The blade is fully closed during transfer. Traces of the colour
     // of the print pass through an unfocused pupil and scatter at the base.
@@ -1568,13 +1480,12 @@
     vec3 tungsten=vec3(1.,.768,.48);
     vec3 sky=sqrt(max(image,vec3(.0)));
     vec3 light=sky*tungsten*inGate*fill*.326;
-    // Two actual readings of the die, accumulated between the last
-    // pair of emissions from the inspection lamp.
+
+    // The foot of the projector sees the same passing light.
     float eye=3.*(u+registration.x);
     float halfWidth=die.x*3./pitch;
     float penumbra=max(.029,(soft*3.72+fwidth(u)*3.));
-    float spread=mix(3.*shutter,guardLight.y,guardLight.w);
-    float holes=exposed(eye-guardLight.x,halfWidth,penumbra+spread);
+    float holes=unassisted?exposed(eye-1.5*shutter,halfWidth,penumbra+3.*shutter):lampDie(eye,halfWidth,penumbra);
     float v=abs(y-(1.-holeLine));
     float strength=1.-smoothstep(die.y-soft,die.y+soft,v);
     float streak=exp(-pow(abs(y-1.+holeLine)*8.,2.));
@@ -1723,13 +1634,13 @@
     vec3 n=normalize(transpose(turn)*N);
     vec3 side=vec3(n.z,0.,-n.x);
     vec2 delta=vec2(dot(v,side)/pitch,-v.y)*halfThickness / max(.096,abs(dot(n,v)))*(1.-flatness);
-    vec2 dieUV=uv-vec2(guardLight.z*run.x,0.);
+    vec2 dieUV=uv-vec2(.5*shutter*run.x,0.);
     float front=punched(dieUV+delta),far=punched(dieUV-delta);
     float hole=max(front,far);
     float perforation=projectedEdge(hole);
     // Drive a single die along both edges. At rest the hole seen by
     // an oblique ray is the intersection of its front and back lips.
-    float rail=travelledRail(uv,delta,front,far,perforation);
+    float rail=travelledRail(uv,delta,perforation);
     float rim=abs(hole);
     float soft=max(.00079,.62*fwidth(hole));
     float bevel=(projectedEdge(front)-projectedEdge(hole))+.431*(1.-smoothstep(.00019,.0009+soft,rim));
@@ -1737,14 +1648,14 @@
     float row=uv.y<.5?uv.y/gate*.5:1.-(1.-uv.y)/gate*.5;
     vec2 inkUV=vec2(uv.x,(number+clamp(row,.002,.998))/(total+2.));
     float writing=texture(inscription,inkUV).r;
-    float moving=smoothstep(.005,.074,shutter);
+    float moving=max(blade.w,smoothstep(.005,.074,shutter));
     if (run.x>.0001) {
       perforation=mix(perforation,rail,run.x);
       inkUV=vec2(fract(dieUV.x),(total+clamp(row,.002,.998))/(total+2.));
       // A short contact-printed tail carries the same autograph on
       // successive stills. Its density rises with the actual frame
       // number. Ink and punched lip always use the same cam phase.
-      float imprint=registration.x-guardLight.z;
+      float imprint=registration.x-.5*shutter;
       float window=1.-smoothstep(.421,.495,abs(along+imprint-floor(imprint+.5)));
       float onTail=window*smoothstep(102.2,103.538,registration.x+along);
       float type=texture(inscription,inkUV).r;
@@ -1760,6 +1671,21 @@
         float latent=runningInk(contact,0.014+0.024*smoothstep(.03,.15,shutter));
         float signedInk=mix(calm,latent*0.880,moving);
         printCode=mix(printCode,signedInk,onTail);
+      }
+      // The notches along the edge belong to the stock. Emulsion marks
+      // of different lengths on successive prints break the repeated die.
+      float edgeX=registration.x+along;
+      float amount=smoothstep(2.,10.,run.y)*(1.-smoothstep(94.,101.,registration.x));
+      if(amount>.0001&&y<gate){
+        float sw=max(.024,min(.56,shutter));
+        float id=floor(edgeX+.5);
+        float im=fract(id*.381966+step(.5,uv.y)*.31);
+        float density=.38+.62*im;
+        float zone=uv.y<.5?.0338:.036;
+        float thin=1.-smoothstep(.0018,.0047+fwidth(y),abs(y-zone));
+        float key=exposed((edgeX-0.5*sw)/3.+.27,.043,sw/3.);
+        printCode*=1.-amount*.6;
+        printCode+=thin*(.06+.12*density+.35*key)*amount;
       }
       writing=mix(writing,printCode,paper(abs(along)));
       // A diffuse edge reflection and a thin polished lip.
@@ -1779,7 +1705,7 @@
       float x=dot(N,normalize(vec3(0.,0.,eye)-P));
       float flare=exp(-1.826*a*a);
       float silver=smoothstep(.2,.63,abs(x))*.155;
-      float hot=(1.-frame)*(.1*condenser*flare+.038*run.z);
+      float hot=(1.-frame)*(.1*condenser*flare+.038*run.z)*(1.+.16*blade.x);
       vec3 gold=vec3(1.,.715,.407);
       float edge=1.-smoothstep(.0001,.0031,abs(hole));
       float inside=max(0.,min(1.,perforation*(1.-perforation)*4.));
@@ -1844,15 +1770,14 @@
   // The film curls entirely behind the focal plane in one turn. Develop
   // that far loop and the soft table light at a lower sampling rate, then
   // draw the near frames and all their edge lettering at screen resolution.
-  function groundGlass(gl, canvas, link) {
-    const pass = link(
-      `#version 300 es
+  const glassPair = [
+    `#version 300 es
       out vec2 p;
       void main(){
         p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
         gl_Position=vec4(p*2.-1.,0.,1.);
       }`,
-      `#version 300 es
+    `#version 300 es
       precision highp float;
       uniform sampler2D plate;
       uniform vec2 lens;
@@ -1872,7 +1797,9 @@
                       texture(plate,p-dx+dy)+texture(plate,p-dx-dy);
         result=(near*4.+next*2.+diagonal)*.0625;
       }`
-    );
+  ];
+  function groundGlass(gl, canvas, link) {
+    const pass = link(glassPair);
     const lens = gl.getUniformLocation(pass, 'lens'),
       horizon = gl.getUniformLocation(pass, 'horizon');
     const target = gl.createFramebuffer(),
@@ -2060,15 +1987,14 @@
   // exposure of the stock. One integral per NEW negative, irrespective
   // of the frame rate of the display. Endpoint subtraction integrates
   // a shutter of any length without discrete copies of the bird or cliff.
-  function rowExposure(gl, link, film) {
-    const pass = link(
-      `#version 300 es
+  const exposurePair = [
+    `#version 300 es
       out vec2 p;
       void main(){
         p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
         gl_Position=vec4(p*2.-1.,0.,1.);
       }`,
-      `#version 300 es
+    `#version 300 es
       precision highp float;
       in vec2 p;
       uniform vec2 cell;
@@ -2095,7 +2021,9 @@
         whole=vec4(floor(scaled)/255.,1.);
         fraction=vec4(fract(scaled),1.);
       }`
-    );
+  ];
+  function rowExposure(gl, link, film) {
+    const pass = link(exposurePair);
     const cell = gl.getUniformLocation(pass, 'cell');
     const rowCount = gl.getUniformLocation(pass, 'stockRows');
     gl.useProgram(pass);
@@ -2144,30 +2072,14 @@
     return { expose, release };
   }
 
-  function contactStrip(gl, link, program, canvas, texture, sources, inspectionTable = false) {
-    const tileLimit = floor(gl.getParameter(gl.MAX_TEXTURE_SIZE) / 4);
-    const compact = (sources[0].naturalWidth || sources[0].width) < plateSizes[0][0];
-    const w = min(tileLimit, compact ? 512 : canvas.width < 1120 ? 768 : 1024);
-    const h = 2 * round(w / (2 * aperture));
-    const cols = 4;
-    // Include the curved return, the previous light pulses and the
-    // shutter sweep. A wider inspection table can also request the
-    // negatives on either side of the part visible on the screen.
-    function coverage() {
-      const ratio = canvas.width / max(1, canvas.height);
-      return inspectionTable || ratio > 2.38 ? 6 : ratio > 1.72 ? 5 : 4;
-    }
-    let rows = coverage(),
-      slots = cols * rows;
-    let rowsOfLight;
-    const sequence = link(
-      `#version 300 es
+  const printPair = [
+    `#version 300 es
       out vec2 p;
       void main(){
         p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
         gl_Position=vec4(p*2.-1.,0.,1.);
       }`,
-      `#version 300 es
+    `#version 300 es
       precision highp float;
       in vec2 p;
       uniform sampler2D coast;
@@ -2273,7 +2185,24 @@
         }
         colour=vec4(clamp(exposedFilm(base,a,time),0.,1.),1.);
       }`
-    );
+  ];
+  function contactStrip(gl, link, program, canvas, texture, sources, inspectionTable = false) {
+    const tileLimit = floor(gl.getParameter(gl.MAX_TEXTURE_SIZE) / 4);
+    const compact = (sources[0].naturalWidth || sources[0].width) < plateSizes[0][0];
+    const w = min(tileLimit, compact ? 512 : canvas.width < 1120 ? 768 : 1024);
+    const h = 2 * round(w / (2 * aperture));
+    const cols = 4;
+    // Include the curved return, the previous light pulses and the
+    // shutter sweep. A wider inspection table can also request the
+    // negatives on either side of the part visible on the screen.
+    function coverage() {
+      const ratio = canvas.width / max(1, canvas.height);
+      return inspectionTable || ratio > 2.38 ? 6 : ratio > 1.72 ? 5 : 4;
+    }
+    let rows = coverage(),
+      slots = cols * rows;
+    let rowsOfLight;
+    const sequence = link(printPair);
     const uniform = {};
     for (const key of ['coast', 'plate', 'tile', 'box', 'windowUV', 'lens', 'format', 'time', 'pixels'])
       uniform[key] = gl.getUniformLocation(sequence, key);
@@ -2742,9 +2671,8 @@
     for (const x of [-1, 1]) for (const y of [-1, 1]) keeper(x * shoe(rig, x, y), y, rig.jaw);
     return { boundary, points: new Float32Array(list) };
   }
-  function witnessDrum(gl, link) {
-    const pg = link(
-      `#version 300 es
+  const drumPair = [
+    `#version 300 es
       precision highp float;
       layout(location=0) in vec3 vertex;
       layout(location=1) in vec3 normal;
@@ -2790,7 +2718,7 @@
         float k=1.-scene.z/eye;
         gl_Position=vec4(lens*scene.xy+origin*k,-scene.z/7.,k);
       }`,
-      `#version 300 es
+    `#version 300 es
       precision highp float;
       uniform mat3 turn;
       uniform vec4 hub;
@@ -2971,7 +2899,9 @@
         }
         colour=vec4(sqrt(max(vec3(0.),E))*fade,fade);
       }`
-    );
+  ];
+  function witnessDrum(gl, link) {
+    const pg = link(drumPair);
     const u = {};
     for (const id of [
       'turn',
@@ -3042,32 +2972,77 @@
       }
     };
   }
-  function gpu(canvas, items) {
+  // Compile the projector once. The public cover starts the jobs together
+  // while the photographs decode. The private inspection table also accepts
+  // a synchronous create() for callers that have no render loop yet.
+  function driver(canvas) {
+    const graphics = window.StudioGraphics;
+    if (graphics?.software) return null;
     const gl = canvas.getContext('webgl2', {
+      failIfMajorPerformanceCaveat: true,
       antialias: true,
       alpha: true,
       premultipliedAlpha: true,
       powerPreference: 'low-power'
     });
-    if (!gl) return null;
-    function link(vertex, fragment) {
-      const program = gl.createProgram();
-      for (const [source, type] of [
-        [vertex, gl.VERTEX_SHADER],
-        [fragment, gl.FRAGMENT_SHADER]
-      ]) {
-        const shader = gl.createShader(type);
-        gl.shaderSource(shader, source);
-        gl.compileShader(shader);
-        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
-        gl.attachShader(program, shader);
-        gl.deleteShader(shader);
-      }
-      gl.linkProgram(program);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
-      return program;
+    if (!gl || graphics?.remember(gl)) return null;
+    return gl;
+  }
+  const projectorPair = [vertex, fragment];
+  function compile(gl, pair) {
+    const program = gl.createProgram();
+    for (const [i, type] of [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].entries()) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, pair[i]);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+      gl.deleteShader(shader);
     }
-    const program = link(vertex, fragment);
+    gl.linkProgram(program);
+    return program;
+  }
+  function linked(gl, program) {
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      const log =
+        gl.getProgramInfoLog(program) ||
+        gl
+          .getAttachedShaders(program)
+          ?.map((shader) => gl.getShaderInfoLog(shader))
+          .join(' ');
+      gl.deleteProgram(program);
+      throw Error(log || 'Film program unavailable');
+    }
+    return program;
+  }
+  async function prepare(canvas, withFilm) {
+    const gl = driver(canvas);
+    if (!gl) return { gl };
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
+    const pairs = [projectorPair, glassPair];
+    if (withFilm) pairs.push(drumPair, printPair, exposurePair);
+    const programs = new Map(pairs.map((pair) => [pair, compile(gl, pair)]));
+    const pending = Array.from(programs.values());
+    // Link status can force a blocking wait even if the effect is offscreen.
+    // Poll only the nonblocking flag and keep the page interactive.
+    if (parallel) {
+      while (pending.some((p) => !gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR))) {
+        if (gl.isContextLost()) throw Error('Film context lost while preparing');
+        await new Promise((done) => setTimeout(done, document.hidden ? 100 : 12));
+      }
+    } else {
+      await new Promise((done) => setTimeout(done, 0));
+    }
+    return { gl, programs };
+  }
+  function gpu(canvas, items, setup) {
+    const gl = setup ? setup.gl : driver(canvas);
+    if (!gl || gl.isContextLost()) return null;
+    function link(pair) {
+      const ready = setup?.programs?.get(pair);
+      if (ready) setup.programs.delete(pair);
+      return linked(gl, ready || compile(gl, pair));
+    }
+    const program = link(projectorPair);
     const lensPass = groundGlass(gl, canvas, link);
     gl.useProgram(program);
     const u = {};
@@ -3101,12 +3076,12 @@
       'registration',
       'stock',
       'stockRows',
+      'blade',
       'facets',
       'guardLight',
       'lastLens',
       'lastTurn',
       'raster',
-      'rimFlash',
       'unassisted',
       'accumulated',
       'remainder',
@@ -3313,9 +3288,9 @@
       gl.uniform4f(u.run, running ? state.shot : 0, state.rate || 0, state.lamp || 0, state.colour ?? 1);
       gl.uniform2f(u.registration, state.negative || 0, 0);
       if (running) {
+        gl.uniform4fv(u.blade, state.shutterWheel || [0, 0, 0, 0]);
         gl.uniform4fv(u.facets, rays(state));
-        gl.uniform4fv(u.guardLight, railExposure(state.guard, state.shaft, state.rate));
-        gl.uniform4fv(u.rimFlash, state.rim || [0, 0, 0, 0]);
+        gl.uniform4fv(u.guardLight, state.guard || [1, 0, 1, 0]);
         gl.uniform1i(u.unassisted, state.unassisted ? 1 : 0);
         // Keep the emulsion constant across a mid-run network upgrade.
         // The new high-resolution file waits behind the physical negative.
@@ -3496,6 +3471,8 @@
       for (const plate of [...plates, blank, rebate]) if (plate) gl.deleteTexture(plate);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
+      setup?.programs?.forEach((program) => gl.deleteProgram(program));
+      setup?.programs?.clear();
     }
     // The staging print stays on the glass until the first real draw
     // has reached the GPU. A slow link or shader compile must never
@@ -3660,7 +3637,7 @@
     }
   }
   // The 2D path uses the very same images, camera, clock, perforation
-  // detector, pulse train, mirror displacement and physical gauge.
+  // detector, metered shutter openings and physical gauge.
   // Cache the portions that change only on passage of a new print.
   function smallStrip(images, getPhoto, fit, canvas, items, ink) {
     // A decoded <img> can still make the software canvas unpack a sheet
@@ -3769,9 +3746,7 @@
         mist,
         glass,
         scratch,
-        smear: previous?.smear,
-        flash: previous?.flash,
-        developed: false
+        smear: previous?.smear
       };
       cache.set(slot, result);
       return result;
@@ -3781,11 +3756,10 @@
     // in the *next* pitch can contribute near a frame line. Work on a
     // narrow physical proof with additive samples. This path needs no
     // pixel access, even in private browsers or on disk.
-    function streak(raw, span, flash = false) {
+    function streak(raw, span) {
       const l = round(span * 45);
-      if (!flash && raw.sweep === l) return raw.smear;
-      if (flash && raw.developed) return raw.flash;
-      const smear = (flash ? raw.flash : raw.smear) || newSheet(126, 80);
+      if (raw.sweep === l) return raw.smear;
+      const smear = raw.smear || newSheet(126, 80);
       const x = smear.getContext('2d', { alpha: false });
       const { width: w, height: h } = smear;
       x.globalCompositeOperation = 'source-over';
@@ -3806,11 +3780,6 @@
       }
       x.globalAlpha = 1;
       x.globalCompositeOperation = 'source-over';
-      if (flash) {
-        raw.developed = true;
-        raw.flash = smear;
-        return smear;
-      }
       raw.smear = smear;
       raw.sweep = l;
       return smear;
@@ -3880,25 +3849,27 @@
         d = w * imageWidth,
         e = h * (1 - 2 * gate);
       const align = (0.5 - relative) * w;
-      const [phase, , traveller, inspection] = railExposure(state.guard, state.shaft, state.rate);
+      const traveller = 0.5 * state.shutter;
+      const edge = state.guard || [1, 0];
+      const phase = Math.atan2(edge[1], edge[0]) / turn;
+      const inspection = state.unassisted ? 0 : state.shutterWheel?.[1] || 0;
       const speed = state.rate || 0;
       const soft = ramp(0.58, 2.31, speed);
       const power = ramp(0.08, 0.926, state.seated * state.beam);
       const normal = 0.365 + 0.162 * (1 - ramp(0.4, 6, speed)) * (1 - ramp(5, 22, state.negative));
-      const shade = normal + 0.052 * state.beam;
+      const shade = normal + 0.032 * state.beam - 0.074 * ramp(3.67, 11.6, state.rate);
       const frost = state.unassisted ? 0 : max(state.scatter || 0, ramp(63, 95, state.negative));
       c.globalCompositeOperation = 'source-over';
       c.globalAlpha = 1;
       c.fillStyle = '#0e0f11';
       c.fillRect(0, 0, w, h);
       const duration = state.shutter;
-      const movement = ramp(0.005, 0.074, duration);
-      const rim = state.rim;
-      const metered = rim?.[3] || 0;
+      const movement = max(inspection, ramp(0.005, 0.074, duration));
+      const metered = state.unassisted ? 0 : ramp(3.67, 11.6, state.rate);
       const close = abs(relative) < 1.67;
       const exposure = state.unassisted
         ? 0.809
-        : (shade + 0.048 * metered * state.beam) * (0.902 + 0.098 * ramp(0.04, 0.21, duration));
+        : (shade + 0.012 * metered * state.beam) * (0.902 + 0.098 * ramp(0.04, 0.21, duration));
       const first = traveller - round(traveller);
       if (close || movement < 1) {
         const centre = round(state.negative - traveller) - (state.negative - traveller);
@@ -3936,31 +3907,8 @@
         c.drawImage(raw.plate, a, b, d, e);
       }
       if (soft > 0.0001) {
-        const pulse = close ? 0.695 * metered * (1 - frost) : 0;
-        c.globalAlpha = exposure * soft * (1 - pulse);
+        c.globalAlpha = exposure * soft;
         c.drawImage(streak(raw, duration), 0, b, w, e);
-        if (pulse > 0.001) {
-          c.globalCompositeOperation = 'lighter';
-          // Two successive readings of the actual material. Split each
-          // exposure at the pitch boundary so there is no seam.
-          const at = (lag, weight) => {
-            if (weight < 0.005) return;
-            const n = state.negative + relative - lag,
-              k = floor(n);
-            const x = w * (k - n);
-            c.globalAlpha = weight * pulse * exposure;
-            const show = (i, left) => {
-              const cell = sample(i);
-              const ink = streak(cell, 0.075, true);
-              c.drawImage(ink, left, b, w, e);
-            };
-            show(k, x);
-            if (x < -0.2) show(k + 1, x + w);
-          };
-          at(rim[0], 1 - rim[2]);
-          at(rim[1], rim[2]);
-          c.globalCompositeOperation = 'source-over';
-        }
       }
       const margin = soft * a;
       if (frost > 0.001) {
@@ -3970,7 +3918,7 @@
         c.globalAlpha = frost * exposure;
         c.drawImage(raw.mist, a - margin, b, d + 2 * margin, e);
       }
-      shadow(0.376 * metered);
+      shadow(0.274 * metered);
       if (power > 0.002 && abs(relative) < 1.05) {
         // Each segment receives just its part of the rays from the film
         // plane. The two moving edges meet in the middle of a projection.
@@ -4018,8 +3966,8 @@
           c.fillStyle = iris;
           c.fillRect(0, b, w, e);
           c.globalCompositeOperation = 'source-over';
-          const light = ramp(5, 16, speed) * Math.tanh((bundle[3] - 1) * 4);
-          c.globalAlpha = 0.026 * abs(light) * power;
+          const light = state.shutterWheel?.[0] || 0;
+          c.globalAlpha = 0.042 * abs(light) * power;
           c.fillStyle = light < 0 ? '#080a0c' : '#fff7ec';
           c.fillRect(left, b, d, e);
           c.globalAlpha = 0.03 * power * (1 - state.colour);
@@ -4029,7 +3977,7 @@
         }
       }
       if (abs(relative) < 1.05) shadow(0.077 * power * metered);
-      const drive = inspection * ramp(0.57, 3.55, state.rate);
+      const drive = inspection;
       const hole = (shift, weight, blur, open) => {
         if (weight < 0.0001) return;
         railCuts(c, shift, blur);
@@ -4049,8 +3997,8 @@
         c.stroke();
       };
       const widen = w * min(0.19, duration * 0.63);
-      hole(phase / 3, (1 - drive) * 0.981 * min(1, 0.071 / (0.071 + 0.46 * duration)), widen, speed < 0.97);
-      if (drive > 0.001) engraving(c, drive, duration, phase);
+      hole(traveller, (1 - drive) * 0.981 * min(1, 0.071 / (0.071 + 0.46 * duration)), widen, speed < 0.97);
+      if (drive > 0.001) engraving(c, drive, 0.138, phase);
       c.globalAlpha = 1;
     }
     return {
@@ -4569,12 +4517,12 @@
     };
   }
 
-  function create(canvas, items, force2D = false) {
+  function create(canvas, items, force2D = false, setup = null) {
     let renderer,
       flat = false;
     if (!force2D) {
       try {
-        renderer = gpu(canvas, items);
+        renderer = gpu(canvas, items, setup);
       } catch (error) {
         console.warn('Film renderer:', error.message);
       }
@@ -4690,13 +4638,18 @@
     const view = project(rig, state, rect.width, rect.height);
     return pick(data, view, state.frame, x - rect.left, y - rect.top);
   }
-  function measureExposure(time) {
-    const [pos, rate] = motor(time);
-    return developed(time, pos, rate, motor, sensorTime, 0, true);
-  }
   window.Projection = {
-    measureExposure,
+    mechanism,
+    disc,
+    discAngle,
+    discOpen,
+    rimTrack,
+    edgeLight,
+    edgeOffset,
+    pass,
+    timeAt,
     create,
+    prepare,
     fitPhoto,
     pickPrint,
     leader,
@@ -4704,12 +4657,6 @@
     flightImages,
     advanceClock,
     spindle,
-    inspection,
-    railExposure,
-    relayDistance,
-    scanScale,
-    mirrorAngle,
-    foldedField,
     disengage,
     currentPrint,
     gauge,
@@ -4719,11 +4666,7 @@
     pitch,
     frameLine,
     holeLine,
-    mechanism,
-    developed,
     sensorTime,
-    relay,
-    witness,
     motor,
     rays,
     cameraAt,

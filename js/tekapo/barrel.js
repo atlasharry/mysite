@@ -436,10 +436,15 @@
       fit
     );
   }
+  T.reflectorSteps = function* (m) {
+    for (const part of [tube, finder, focuser, ocular]) {
+      part(m);
+      yield;
+    }
+  };
   T.reflector = (m) => {
-    tube(m);
-    finder(m);
-    focuser(m);
-    ocular(m);
+    for (const step of T.reflectorSteps(m)) {
+      /* The print/bake tools are synchronous. */
+    }
   };
 })();

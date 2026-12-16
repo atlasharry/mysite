@@ -38,6 +38,18 @@
   --before: 1;
   --field: 0;
 }
+/* Dusk shares the original composition but has only one moving position.
+   This keeps asynchronous wheel/touch scrolling from briefly applying both
+   the native scroll and the previous frame's compensating transform. */
+#astro.observatory.twilight .lake-stage {
+  position: fixed;
+  inset-inline: 0;
+  top: var(--shore-top, var(--bar));
+  transform: none;
+}
+#astro.observatory.twilight:not(.walking) {
+  height: var(--shore-height);
+}
 .high-country {
   position: relative;
   height: var(--screen-height);

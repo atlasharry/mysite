@@ -34,6 +34,7 @@
   function mount(main) {
     const chart = main.querySelector('#travel');
     const pillar = chart.querySelector('.atlas-dock');
+    const deskStage = chart.querySelector('.desk-stage');
     const map = chart.querySelector('.map-body');
     const plate = chart.querySelector('.map-plate');
     const gallery = main.querySelector('#photographs');
@@ -52,7 +53,6 @@
       started = false,
       failed = false,
       surface = null,
-      clock = 0,
       travel = null;
     let plainTurn = false;
     function wake() {
@@ -78,7 +78,7 @@
     overlay.className = 'travelling-paper';
     overlay.hidden = true;
     overlay.innerHTML = `<a class="fold-route" href="#travel" tabindex="-1" aria-label="${Print.say('展开旅行手记', 'Unfold travel journals')}"></a>`;
-    main.append(overlay);
+    deskStage.append(overlay);
     const link = overlay.firstElementChild;
     function release() {
       overlay.hidden = true;
@@ -86,7 +86,7 @@
         gallery.style.removeProperty(k);
       for (const k of ['--lift', '--table', '--notes', '--sphere', '--prints', '--carry'])
         chart.style.removeProperty(k);
-      chart.classList.remove('carried');
+      chart.classList.remove('carried', 'flat-turn');
       gallery.classList.remove('departing');
       Print.header.style.removeProperty('--crossing');
       Print.header.classList.remove('crossing', 'paper-lit');
@@ -106,12 +106,7 @@
         passing && plainTurn
           ? chart.querySelector('.travel-table').getBoundingClientRect().top - bar
           : before;
-      present =
-        !failed &&
-        !reduced.matches &&
-        !!window.WebGL2RenderingContext &&
-        !!window.DecompressionStream &&
-        !navigator.connection?.saveData;
+      present = !failed && !reduced.matches && !navigator.connection?.saveData;
       gallery.classList.toggle('has-programme', present);
       chart.classList.toggle('after-gallery', present);
       release();
@@ -151,9 +146,11 @@
           return;
         }
         surface = model;
-        overlay.prepend(canvas);
+        const drawing = model.canvas || canvas;
+        shared.canvas = drawing;
+        overlay.prepend(drawing);
         listen(
-          canvas,
+          drawing,
           'webglcontextlost',
           (e) => {
             e.preventDefault();
@@ -187,46 +184,44 @@
       const remaining = r.top - bar;
       const raw = clamp(1 - remaining / travel);
       paint(gallery, '--peek', clamp(travel - remaining, -rect.extra, 0), 'px');
-      let p = raw < 0.0006 ? 0 : raw > 0.99935 ? 1 : raw;
+      const p = raw < 0.0006 ? 0 : raw > 0.99935 ? 1 : raw;
       const inSight = p > 0 && p < 1;
-      if (!started && (seen || inSight)) setup();
-      // A quick return to the gallery may outrun the first terrain
-      // decode. In that case slide the real table over the lit gallery.
-      // Finish this pass in the same mode, even if the paper becomes
-      // available halfway. Every visible photograph keeps its link.
-      // A visitor can also return with the chart already open. Never
-      // draw the folded sphere on top of a live flat projection.
-      plainTurn = inSight && (plainTurn || !surface || plate.dataset.projection !== 'sphere');
-      const dt = clamp((now - clock) * 0.001, 0.001, 0.066);
-      clock = now;
-      if (
-        !plainTurn &&
-        !newLayout &&
-        t >= 0 &&
-        Math.abs(p - t) < 0.26 &&
-        Math.abs(p - t) > 0.00033 &&
-        p > 0 &&
-        p < 1
-      ) {
-        p = mix(t, p, 1 - Math.exp(-dt * 23.5));
-        wake();
-      }
+      // A direct visit to the journals does not need a hidden copy of
+      // the atlas. Start its surface from the gallery side, or the first
+      // time a visitor turns back before the live instrument takes over.
+      if (!started && (inSight || (seen && p === 0))) setup();
+      // Only an explicitly opened map needs the flat return. An unset
+      // projection is still loading, not the visitor's choice of a map.
+      // The programme has its own small terrain field and can lift
+      // immediately, before the operating globe finishes its first load.
+      plainTurn = inSight && (plainTurn || ['sheet', 'moving'].includes(plate.dataset.projection));
+      // Native scroll is the clock. A second, delayed progress value
+      // can keep lifting the paper after a finger has already reversed.
+      // Only the explicit link below animates the scroll position.
       if (p === t && !newLayout && !(raw > 0 && raw < 1)) return;
       t = p;
       const during = p > 0 && p < 1;
       const wall = plainTurn ? 0 : p;
       const desk = plainTurn ? 1 : p;
       const top = plainTurn ? (1 - p) * h : 0;
-      overlay.hidden = !during || plainTurn;
+      // The paper has reached the live globe's exact pose by .938.
+      // Give that single instrument ownership at .94, including when
+      // its selected place or drag inertia is still moving after scroll.
+      const handed = !surface?.flat && desk >= 0.94;
+      overlay.hidden = !during || plainTurn || handed;
       gallery.classList.toggle('departing', wall > 0.13);
       chart.classList.toggle('carried', desk < 0.857);
       paint(chart, '--table', smooth(0.57, 0.816, desk));
-      paint(chart, '--lift', during ? top - remaining : 0, 'px');
+      // A cover in the air and the live chart have the same compositor
+      // origin. Moving a document layer up in JS to cancel native scrolling
+      // exposes two globes on the first fast swipe in mobile Safari.
+      chart.classList.toggle('flat-turn', plainTurn);
+      paint(chart, '--lift', during && plainTurn ? top - remaining : 0, 'px');
       const cards = smooth(0.733, 0.953, desk);
       paint(chart, '--notes', desk >= 0.857 ? 1 : 0);
       paint(chart, '--prints', cards);
       paint(chart, '--carry', (1 - cards) * min(0.052 * w, 0.113 * h), 'px');
-      paint(chart, '--sphere', smooth(0.914, 0.952, desk));
+      paint(chart, '--sphere', surface?.flat ? smooth(0.65, 0.81, desk) : handed ? 1 : 0);
       const starting = smooth(0.0, 0.5, wall);
       paint(gallery, '--near', 1 + 0.158 * starting);
       paint(gallery, '--focus', min(w * 0.02, 16.7) * smooth(0.103, 0.571, wall), 'px');
@@ -236,9 +231,9 @@
       const crossing = plainTurn ? smooth(0.865, 1, p) : smooth(0.63, 0.808, p);
       paint(Print.header, '--crossing', crossing);
       Print.header.classList.toggle('paper-lit', during && crossing > 0.445);
-      if (!during || plainTurn || !surface) return;
+      if (!during || plainTurn || !surface || handed) return;
       const here = map.getBoundingClientRect();
-      const dock = pillar.getBoundingClientRect();
+      const dock = overlay.getBoundingClientRect();
       const heights = bench.getBoundingClientRect();
       const origin = onBench(heights, view, bar);
       const pMap = { left: here.left, top: here.top - dock.top, w: here.width, h: here.height };
@@ -295,7 +290,7 @@
       (entries) => {
         if (signal.aborted) return;
         seen = entries[0].isIntersecting;
-        if (seen && present) setup();
+        if (seen && present && chart.getBoundingClientRect().top > Print.header.offsetHeight + 1) setup();
         update();
       },
       { rootMargin: document.documentElement.dataset.arrival === 'lake' ? '-115px 0px 144px' : '94% 0px' }

@@ -34,14 +34,43 @@
 #travel.after-gallery {
   z-index: 2;
   margin-block-start: calc(-1 * var(--view-height));
+  display: flow-root;
   background: transparent;
 }
-.atlas.after-gallery .travel-table {
+/* Reserve the length of the handoff above the journal, then put the
+   same length below the stage to keep this chapter's bounds unchanged.
+   Native scrolling now takes both paper and globe along together. */
+.desk-track,
+.desk-stage {
+  display: contents;
+}
+.after-gallery:not(.flat-turn) .desk-track {
+  display: flow-root;
+  margin-block-start: calc(-1 * var(--passage));
+  pointer-events: none;
+}
+.after-gallery:not(.flat-turn) .desk-track::after {
+  content: "";
+  display: block;
+  height: var(--passage);
+}
+.after-gallery:not(.flat-turn) .desk-stage {
+  display: block;
+  position: sticky;
+  top: var(--bar);
+}
+.after-gallery:not(.carried) .travel-table {
+  pointer-events: auto;
+}
+.after-gallery.flat-turn .travel-table {
   transform: translate3d(0, var(--lift, 0px), 0);
+}
+.atlas.after-gallery .travel-table {
   opacity: var(--table, 1);
 }
 .atlas.carried,
-.atlas.carried * {
+.atlas.carried .travel-table,
+.atlas.carried .travel-table * {
   pointer-events: none !important;
 }
 .after-gallery:not(:has(.unfolded)) .map-body {
@@ -59,8 +88,8 @@
   transition: none;
 }
 .travelling-paper {
-  position: fixed;
-  inset: var(--bar) 0 auto;
+  position: absolute;
+  inset: 0 0 auto;
   height: max(216px, 100svh - var(--bar));
   z-index: 9;
   pointer-events: none;
@@ -93,7 +122,8 @@
   transition: none;
 }
 @media (max-width: 755px) {
-  .album.has-programme {
+  .album.has-programme,
+  .atlas.after-gallery {
     --passage: clamp(689px, 126svh, 1540px);
   }
 }

@@ -185,12 +185,110 @@
     return tex;
   }
 
+  function paperPose({ w, h, origin }, p) {
+    const fold = smooth(0.308, 0.618, p);
+    const prepare = smooth(0.006, 0.354, p);
+    const front = smooth(0.018, 0.343, p);
+    const card = min(0.463 * h, 0.293 * w + 0.27 * w * (1 - smooth(0.62, 1.43, w / h)));
+    const unfolded = min(mix(0.985, 0.818, smooth(0.74, 1.46, w / h)) * w, h * 1.49);
+    const rest = max(0.001, origin.size);
+    const s = mix(mix(rest, card, prepare ** 1.571), unfolded / 3, fold);
+    const page = mix(s, max(w * 0.398, h * 0.817), smooth(0.642, 0.789, p));
+    const roll = mix(origin.rotation, -0.108, front) * (1 - fold);
+    const x = mix(origin.x, w * (0.51 - 0.042 * fold + 0.032 * fold * fold), front);
+    const y = mix(origin.y, h * (0.512 - 0.024 * fold), front) - sin(PI * front) * h * 0.054;
+    const flat = smooth(0.559, 0.63, p);
+    return { x, y, s, page, roll, fold, prepare, front, flat };
+  }
+
+  // Keep the same lift and reading order on a machine without WebGL.
+  // The cover opens into the actual vector chart and dissolves onto the
+  // live table. This path has no network or terrain prerequisite.
+  function flatPaper(canvas) {
+    let pen = canvas.getContext('2d');
+    if (!pen) {
+      canvas = document.createElement('canvas');
+      pen = canvas.getContext('2d');
+    }
+    if (!pen) return null;
+    canvas.className = 'fold-scene';
+    canvas.setAttribute('aria-hidden', 'true');
+    let cover, sheet, edition;
+    function resetCover() {
+      edition = '';
+    }
+    function draw(info, p) {
+      const { w, h, map } = info;
+      const key = Print.lang() + Print.theme();
+      if (edition !== key) {
+        edition = key;
+        cover = Pocket.cover();
+        sheet = Pocket.sheet();
+      }
+      const density = min(1.6, devicePixelRatio || 1);
+      const width = Math.round(w * density),
+        high = Math.round(h * density);
+      if (canvas.width !== width || canvas.height !== high) {
+        canvas.width = width;
+        canvas.height = high;
+      }
+      pen.setTransform(density, 0, 0, density, 0, 0);
+      pen.clearRect(0, 0, w, h);
+      const pose = paperPose(info, p);
+      const docking = smooth(0.61, 0.814, p);
+      const x = mix(pose.x, map.left + map.w / 2, docking);
+      const y = mix(pose.y, map.top + map.h / 2, docking);
+      const s = mix(pose.s, map.w / 3, docking);
+      const opening = smooth(0.33, 0.618, p);
+      const pitch = mix(-PI / 2, -0.063, pose.front) * (1 - pose.flat);
+      pen.save();
+      pen.globalAlpha = smooth(0.006, 0.052, p) * (1 - smooth(0.704, 0.814, p));
+      pen.translate(x, y);
+      pen.rotate(-pose.roll);
+      pen.scale(1, max(0.025, Math.cos(pitch)));
+      const across = s * (1 + 2 * opening),
+        deep = s * height;
+      if (opening > 0) {
+        pen.drawImage(sheet, -across / 2, -deep / 2, across, deep);
+        pen.strokeStyle = 'rgba(51,39,20,0.22)';
+        pen.lineWidth = 1;
+        for (const side of [-1, 1]) {
+          pen.beginPath();
+          pen.moveTo((side * across) / 6, -deep / 2);
+          pen.lineTo((side * across) / 6, deep / 2);
+          pen.stroke();
+        }
+      }
+      const turn = smooth(0.363, 0.562, p);
+      if (turn < 1) {
+        const face = s * Math.cos((turn * PI) / 2);
+        pen.drawImage(cover, -s / 2 - opening * s, -deep / 2, face, deep);
+      }
+      pen.restore();
+      return { x, y, width: across, height: deep };
+    }
+    return { canvas, flat: true, draw, resetCover, close() {} };
+  }
+
   async function build(canvas) {
-    const sky = await Globe.imprint(canvas);
-    if (!sky) return null;
+    let sky;
+    try {
+      if (window.WebGL2RenderingContext && window.DecompressionStream)
+        sky = await Globe.imprint(canvas, Pocket.terrain());
+    } catch {
+      // A refused shader is equivalent to an unavailable GPU here.
+    }
+    if (!sky) return flatPaper(canvas);
     const { rig, state, layout } = sky;
     const gl = canvas.getContext('webgl2');
-    const { u, job } = program(gl);
+    let ink;
+    try {
+      ink = program(gl);
+    } catch {
+      rig.dispose();
+      return flatPaper(canvas);
+    }
+    const { u, job } = ink;
     let print,
       face,
       mode = '',
@@ -217,29 +315,18 @@
     }
     function draw(info, p) {
       const { w, h, origin, map } = info;
+      if (p < 0.3 && sky.refine()) mode = '';
       paint();
       rig.resize(w, h, min(2, devicePixelRatio));
-      const fold = smooth(0.308, 0.618, p);
+      const { x, y, s, page, roll, fold, prepare, front, flat } = paperPose(info, p);
       const open = clamp((p - 0.642) / 0.296);
-      const prepare = smooth(0.006, 0.354, p);
-      const front = smooth(0.018, 0.343, p);
-      const card = min(0.463 * h, 0.293 * w + 0.27 * w * (1 - smooth(0.62, 1.43, w / h)));
-      const unfolded = min(mix(0.985, 0.818, smooth(0.74, 1.46, w / h)) * w, h * 1.49);
-      const rest = max(0.001, origin.size);
-      const s = mix(mix(rest, card, prepare ** 1.571), unfolded / 3, fold);
       // After the projection has lifted, the backing paper moves beyond
       // the sides of the view. Its front becomes the new floor of light.
-      const spread = smooth(0.642, 0.789, p);
-      const page = mix(s, max(w * 0.398, h * 0.817), spread);
-      const roll = mix(origin.rotation, -0.108, front) * (1 - fold);
-      const x = mix(origin.x, w * (0.51 - 0.042 * fold + 0.032 * fold * fold), front);
-      const y = mix(origin.y, h * (0.512 - 0.024 * fold), front) - sin(PI * front) * h * 0.054;
       const offsetX = (2 * x) / w - 1,
         offsetY = 1 - (2 * y) / h;
       const width = (2 * page) / w;
       const appear = smooth(0.006, 0.052, p);
       const peel = 1 - smooth(0.704, 0.814, p);
-      const flat = smooth(0.559, 0.63, p);
       const facePlate = smooth(0.61, 0.639, p);
       const turn = smooth(0.363, 0.562, p);
       const other = smooth(0.364, 0.618, p);

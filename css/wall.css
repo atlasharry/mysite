@@ -136,6 +136,7 @@ section.chapter.album {
   letter-spacing: 0.066em;
   text-shadow: 0 1px 4px #100b06b3;
   text-align: left;
+  cursor: zoom-in;
 }
 .open-foreword::after {
   position: absolute;
@@ -152,168 +153,115 @@ section.chapter.album {
 .open-foreword .mark {
   width: 1.17em;
   height: 1.17em;
-  transition: transform 0.51s var(--curve);
+  transition: transform 0.3s var(--curve);
 }
 .open-foreword:is(:hover, :focus-visible) .mark {
-  transform: rotate(90deg);
+  transform: scale(1.14);
 }
-/* The exhibition text is set on the tall plate itself. All five prints
-   keep their original proportions. The credits follow the last line. */
+.open-foreword span {
+  text-decoration: underline;
+  text-decoration-color: #e9d8b74d;
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 1px;
+}
+.open-foreword:is(:hover, :focus-visible) span {
+  text-decoration-color: currentColor;
+}
+/* The wall label is a quiet, complete first reading. Its smaller type
+   leaves air around all three paragraphs; the whole board opens a
+   larger copy. A short notebook may put the two titles on one line,
+   but never compress the prose to force it onto the plate. */
 .title-plaque.lettered {
-  padding: 1.63cqw 1.92cqw;
+  padding: 1.8cqw 2.08cqw;
   align-items: stretch;
+}
+.title-plaque.lettered:lang(en) {
+  padding-inline: 1.8cqw;
 }
 .lettered .plaque-sheet {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: 1.03cqw 0;
+  gap: 1.28cqw 0.65cqw;
   width: 100%;
   align-self: center;
   flex: none;
 }
 .lettered .plaque-heading {
   display: grid;
-  gap: 0.36cqw;
+  gap: 0.38cqw;
   grid-column: 1 / -1;
 }
 .chapter .lettered h2 {
-  font: 448 max(1.26rem, 2.05cqw) / 1.24 var(--serif);
+  font: 435 clamp(1.23rem, 1.77cqw, 2rem) / 1.28 var(--serif);
   letter-spacing: 0.04em;
 }
 .chapter .lettered h2:lang(en) {
-  font: 439 max(1.48rem, 2.32cqw) / 1.08 var(--serif);
+  font: 425 clamp(1.3rem, 1.96cqw, 2.2rem) / 1.12 var(--serif);
   letter-spacing: -0.018em;
 }
 .lettered .plaque-heading i {
-  font: italic 363 max(0.965rem, 1.22cqw) / 1.18 var(--serif);
+  font: italic 355 clamp(0.77rem, 1.04cqw, 1.16rem) / 1.24 var(--serif);
   margin: 0;
   color: var(--metal);
   white-space: nowrap;
 }
 .lettered .plaque-heading i:lang(zh) {
-  font: 420 max(0.825rem, 0.987cqw) / 1.51 var(--serif);
-  letter-spacing: 0.11em;
+  font: 410 clamp(0.7rem, 0.83cqw, 0.95rem) / 1.5 var(--serif);
+  letter-spacing: 0.1em;
 }
 .lettered .wall-text {
   grid-column: 1 / -1;
   display: grid;
-  row-gap: 0.655em;
-  font: 425 clamp(0.92rem, 1.03cqw, 1.26rem) / 1.68 var(--serif);
-  letter-spacing: 0.016em;
+  row-gap: 0.95em;
+  font: 410 clamp(0.75rem, 0.87cqw, 0.99rem) / 1.76 var(--serif);
+  letter-spacing: 0.013em;
   text-align: left;
-  color: var(--type-light);
+  color: #eae3d7;
   text-wrap: pretty;
 }
 .lettered .wall-text:lang(zh) {
-  text-align: justify;
   line-break: strict;
 }
 .lettered .wall-text:lang(en) {
-  font: 402 clamp(0.98rem, 1.139cqw, 1.39rem) / 1.415 var(--serif);
+  font: 400 clamp(0.79rem, 0.92cqw, 1.04rem) / 1.55 var(--serif);
   letter-spacing: 0;
 }
 .lettered .byline {
   margin: 0;
-  font: 450 max(0.767rem, 0.89cqw) / 1.45 var(--sans);
-  letter-spacing: 0.039em;
+  font: 430 clamp(0.65rem, 0.78cqw, 0.89rem) / 1.5 var(--sans);
+  letter-spacing: 0.02em;
   color: var(--metal);
   white-space: nowrap;
 }
 .lettered .open-foreword {
   margin: 0;
-  font-size: max(0.862rem, 1.03cqw);
+  gap: 0.5em;
+  font-size: clamp(0.66rem, 0.79cqw, 0.9rem);
+  font-weight: 430;
+  letter-spacing: 0.025em;
   align-self: center;
-  color: var(--metal);
-  min-height: 1.34em;
+  color: #e9d8b7;
+  min-height: 1.65em;
+  white-space: nowrap;
 }
 .lettered .open-foreword span {
-  display: none;
+  display: inline;
 }
-.lettered.condensed {
-  padding: 1.46cqw 1.673cqw;
+.title-plaque.lettered.compact-heading {
+  padding: 1.62cqw;
 }
-.condensed .plaque-sheet {
-  row-gap: 0.89cqw;
-}
-.condensed .plaque-heading {
+.lettered.compact-heading .plaque-heading {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.57cqw;
+  gap: 0.6cqw;
 }
-.chapter .condensed h2,
-.chapter .condensed h2:lang(en) {
-  font-size: max(1.24rem, 1.947cqw);
-  white-space: nowrap;
+.lettered.compact-heading .plaque-heading i {
+  font-size: 0.75rem;
 }
-.condensed .plaque-heading i {
-  font-size: max(0.87rem, 1.077cqw);
-}
-.condensed .plaque-heading i:lang(zh) {
-  font-size: max(0.77rem, 0.95cqw);
-}
-.condensed .wall-text {
-  font-size: clamp(0.866rem, 1.002cqw, 1.22rem);
-  line-height: 1.6;
-  row-gap: 0.58em;
-}
-.condensed .wall-text:lang(en) {
-  font-size: clamp(0.927rem, 1.094cqw, 1.31rem);
-  line-height: 1.39;
-}
-/* One title and a short colophon on compact notebook displays. */
-.title-plaque.single-line {
-  padding: 1.18cqw 1.42cqw;
-}
-.single-line .plaque-sheet {
-  row-gap: 0.78cqw;
-}
-.single-line .plaque-heading i {
-  display: none;
-}
-.single-line .wall-text {
-  row-gap: 0.44em;
-  font-size: max(0.859rem, 1.032cqw);
-  line-height: 1.484;
-  letter-spacing: 0.008em;
-}
-.single-line .wall-text:lang(en) {
-  font-size: max(0.875rem, 1.113cqw);
-  line-height: 1.329;
-}
-.single-line .byline {
-  font-size: 0.74rem;
-  letter-spacing: 0.012em;
-}
-/* On a compact laptop, put the reading mark at the end of the title
-   and leave the credit in the closer view. Keep all of the prose. */
-.narrow-plate .plaque-heading {
-  grid-row: 1;
-  grid-column: 1;
-}
-.narrow-plate .byline {
-  display: none;
-}
-.narrow-plate .open-foreword {
-  grid-row: 1;
-  grid-column: 2;
-  margin-top: 0;
-}
-.title-plaque.narrow-plate {
-  padding: 1.049cqw 1.255cqw;
-}
-.narrow-plate .wall-text {
-  font-size: max(0.833rem, 1.098cqw);
-  line-height: 1.438;
-  letter-spacing: 0;
-}
-.narrow-plate .wall-text:lang(en) {
-  font-size: max(0.865rem, 1.128cqw);
-  line-height: 1.325;
-}
-.narrow-plate .plaque-sheet {
-  row-gap: 0.752cqw;
+.lettered.compact-heading .plaque-heading i:lang(zh) {
+  font-size: 0.65rem;
 }
 /* At large text sizes the credit remains in the reading view. Keep the
    title and its target inside the physical edge of the wall label. */
@@ -321,8 +269,8 @@ section.chapter.album {
   display: none;
 }
 .title-plaque.short-label .open-foreword {
-  /* Leave room for the plus even at 200% on a short phone in landscape. */
-  font-size: min(0.86rem, calc(var(--sight) * 0.0136cqw));
+  /* Keep the reading invitation and expansion mark inside the plate. */
+  font-size: min(0.86rem, calc(var(--sight) * 0.011cqw));
   white-space: nowrap;
   margin-top: 0.37em;
   min-height: 1.68em;

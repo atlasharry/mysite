@@ -1,6 +1,6 @@
 {
-  "prompt": "Triangular college pennant with doubled canvas ties for the About wall. Original mesh, felt, pins and lettering set in local Newsreader by tools/campus.py. Proportions and two-line lettering inspired by the owner-supplied reference. No copied image data.",
-  "legend": "Wesleyan",
+  "prompt": "Wesleyan pennant based on the owner's reference. Red felt, slim black binding, fine loose ties and eight individually sized black sans serif capitals. All parts rendered from geometry in tools/campus.py.",
+  "legend": "WESLEYAN",
   "school": "Wesleyan University",
   "role": "portfolio decoration",
   "size": [
@@ -8,8 +8,91 @@
     278
   ],
   "engine": "Blender Cycles 5.3.1",
-  "samples": 36,
+  "samples": 48,
   "threads": 6,
-  "sha256": "64c7207fccf195c29d839f942983331754e2cd903d92ba47e1152ff2f3e24c6d",
-  "createdAt": "2026-12-15T04:21:55.894618+00:00"
+  "sha256": "dd466d9bae62b7cc1955b0c732df849ca1180f9a864cd802f8d93fed2f33a42f",
+  "createdAt": "2026-12-16T05:45:06.298714+00:00",
+  "referenceSpecimen": {
+    "title": "Owner-supplied photograph of a Wesleyan pennant",
+    "observed": "Red felt, flat-ended black capitals, narrow dark binding, knotted black ties and an unlettered tail.",
+    "body": [
+      357,
+      131
+    ],
+    "units": "Approximate proportions read from the photograph, excluding the cords",
+    "date": "2026-12-16"
+  },
+  "construction": {
+    "modelBodyAspectRatio": 2.7251908396946565,
+    "letters": "eight flat-ended block capitals",
+    "letterBoxes": [
+      [
+        21,
+        70,
+        41,
+        44,
+        93,
+        93
+      ],
+      [
+        74,
+        100,
+        45,
+        47,
+        93,
+        93
+      ],
+      [
+        106,
+        134,
+        48,
+        51,
+        92,
+        91
+      ],
+      [
+        141,
+        165,
+        52,
+        54,
+        90,
+        89
+      ],
+      [
+        169,
+        192,
+        54,
+        56,
+        89,
+        88
+      ],
+      [
+        196,
+        222,
+        56,
+        58,
+        87,
+        86
+      ],
+      [
+        219,
+        244,
+        59,
+        61,
+        86,
+        85
+      ],
+      [
+        248,
+        269,
+        62,
+        64,
+        85,
+        84
+      ]
+    ],
+    "field": "red felt",
+    "inkAndTies": "near-black",
+    "imageInputs": []
+  }
 }

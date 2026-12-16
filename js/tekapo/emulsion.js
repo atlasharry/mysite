@@ -212,7 +212,7 @@
       gl.deleteRenderbuffer(depth);
       program.clear();
     }
-    return { begin, end, close };
+    return { begin, end, close, ready: program.ready };
   }
   T.lens = lens;
 })();

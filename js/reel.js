@@ -134,10 +134,10 @@
       const t = state.seconds;
       const settled = t - Projection.stopTime;
       const release = state.exit || 0;
-      const approach = ease(t, 0.78, 1.533);
+      const approach = ease(t, 0.48, 1.123);
       const paper = root.dataset.theme === 'light';
       const forward = paper ? ease(settled, 0.746, 1.163) : ease(settled, 0.699, 1.196);
-      const player = ease(t, 1.176, 2.326) * (1 - ease(settled, -0.244, 1.215));
+      const player = ease(t, 0.827, 1.86) * (1 - ease(settled, -0.244, 1.215));
       const glow = state.beam;
       const out = state.lamp;
       const lit = (x) => x + (1 - x) * release;
@@ -149,7 +149,7 @@
       set(screen, 'bloom', (0.098 + 0.871 * glow) * out);
       set(screen, 'take-light', (0.19 + 0.792 * glow) * out);
       set(credit, 'name-weight', lit(1 - approach + forward));
-      set(credit, 'name-in', lit(ease(t, 2.1, 3.89)));
+      set(credit, 'name-in', lit(ease(t, 1.731, 3.421)));
       set(credit, 'role-in', lit(ease(settled, 0.923, 1.382)));
       set(strip, 'player-lift', player * (1 - release));
       set(mast, 'shade-weight', (0.43 + 0.54 * glow) * (1 - ease(settled, -0.247, 1.248)) * (1 - release));
@@ -491,6 +491,7 @@
         'exit',
         'holdMS',
         'person',
+        'follow',
         'pan',
         'scatter',
         'slide',
@@ -513,7 +514,7 @@
       ])
         state[k] = 0;
       state.colour = 1;
-      state.guard = state.optical = null;
+      state.shutterWheel = state.guard = state.optical = null;
     }
     function brake(now) {
       if (!windingDown) return false;
@@ -629,11 +630,11 @@
         atRest = false;
       }
       const t = Projection.advanceClock(feed, now);
-      Object.assign(state, Projection.leader(initial, t, feed.period));
-      if (root.dataset.invite === 'visible' && state.seconds > 1.483) welcome.dismiss();
+      Object.assign(state, Projection.leader(initial, t, feed.period, feed.track));
+      if (root.dataset.invite === 'visible' && state.seconds > 1.23) welcome.dismiss();
       key.tick(t);
       stage.classList.toggle('lamp-on', state.beam > 0.06);
-      stage.classList.toggle('at-lens', state.seconds > 0.77 && state.seconds < Projection.stopTime + 0.533);
+      stage.classList.toggle('at-lens', state.seconds > 0.5 && state.seconds < Projection.stopTime + 0.533);
       house.use(state);
       if (state.seconds > Projection.stopTime + 1.359) markGate(true);
       if (t >= 1) {
@@ -1528,7 +1529,7 @@
           keyLabel();
           if (!blocked && !transition)
             state.scroll = reduced.matches ? 0 : clamp(scrollY / max(1, stage.offsetHeight), 0, 1);
-          if (!ready && !blocked && document.body.dataset.mode === 'book') launch();
+          if (!ready && !blocked) onStage();
           previous = 0;
           wake();
         } else {
@@ -1615,6 +1616,9 @@
             setTimeout(done, 0);
           });
     async function boot() {
+      const flat = window.StudioGraphics?.software === true || (local && !window.localFilm);
+      const shaders = flat ? null : Projection.prepare(canvas, Boolean(feed));
+      shaders?.catch(() => {}); // boot() owns recovery even if local photos are still decoding.
       const program = feed && Projection.flightImages(stock).catch(() => null);
       if (!feed) stock = null;
       const contact = compact && proofStrip();
@@ -1654,7 +1658,10 @@
       // Keep each setup task small enough to yield to real input.
       await stepAside();
       try {
-        surface = Projection.create(canvas, reel, local && !window.localFilm);
+        const current = canvas;
+        const prepared = await shaders;
+        if (!surface && current === canvas)
+          surface = Projection.create(canvas, reel, flat || prepared?.gl === null, prepared);
       } catch {
         surface = null;
       }
@@ -1734,6 +1741,19 @@
     }
 
     if (root.dataset.arrival) stage.classList.add('away');
+    let entryFrame;
+    function onStage() {
+      // In WebKit an initial intersection at scrollY=0 can arrive before
+      // the document restores a shared chapter. Check the actual film after
+      // the first layout and respect the route that was ultimately shown.
+      if (entryFrame || document.body.dataset.mode !== 'book') return;
+      entryFrame = requestAnimationFrame(() => {
+        entryFrame = 0;
+        if (ready || blocked || document.body.dataset.mode !== 'book') return;
+        const bounds = stage.getBoundingClientRect();
+        if (bounds.height && bounds.bottom > -100 && bounds.top < innerHeight + 100) launch();
+      });
+    }
     function launch() {
       stage.classList.remove('away');
       if (!ready)
@@ -1834,10 +1854,7 @@
             state.scroll = clamp(scrollY / stage.offsetHeight, 0, 1);
             // A shared chapter positions the page later in this turn.
             // Leave the projector off until its real viewport is near.
-            if (!ready && document.body.dataset.mode === 'book')
-              requestAnimationFrame(() => {
-                if (!blocked && !ready && scrollY < stage.offsetHeight) launch();
-              });
+            if (!ready) onStage();
           }
           invalidate = true;
           wake();
@@ -1873,6 +1890,7 @@
         cancelAnimationFrame(raf);
         window.removeEventListener('paperchange', wake);
         watcher.disconnect();
+        cancelAnimationFrame(entryFrame);
         resize.disconnect();
       }
     };
