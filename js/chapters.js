@@ -325,7 +325,6 @@
     if (
       !img ||
       img.parentElement.classList.contains('developing') ||
-      (img.complete && img.naturalWidth) ||
       !Number.isInteger(n)
     )
       return;
@@ -349,12 +348,24 @@
     paper.setAttribute('aria-hidden', 'true');
     mat.classList.add('developing');
     img.before(paper);
-    function reveal() {
-      mat.classList.remove('developing');
-      paper.remove();
+    // 'load' and naturalWidth do not imply that the next compositor
+    // frame can paint the photograph. Keep the roll's pixels underneath
+    // until the actual image is decoded and has had a chance to paint.
+    async function develop() {
+      try {
+        await img.decode();
+      } catch {
+        if (!img.complete || !img.naturalWidth) return;
+      }
+      if (img.parentElement !== mat || !mat.isConnected) return;
+      mat.classList.add('printed');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        mat.classList.remove('developing', 'printed');
+        paper.remove();
+      }));
     }
-    if (img.complete && img.naturalWidth) reveal();
-    else img.addEventListener('load', reveal, { once: true });
+    if (img.complete && img.naturalWidth) develop();
+    else img.addEventListener('load', develop, { once: true });
   }
   function proofs() {
     const sheet = byId('all');
@@ -364,6 +375,7 @@
     sheet.classList.toggle('open-index', spotlight);
     if (proofKey === key) return;
     proofKey = key;
+    sheet.classList.remove('assembled');
     const works = group.plates || group.entries;
     const first = group.plates ? exposure : works.indexOf(pin);
     const order = works.map((_, i) => i);

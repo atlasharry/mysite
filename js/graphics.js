@@ -80,7 +80,35 @@ window.StudioGraphics = (() => {
     });
     return pending;
   }
+  async function linked(gl, vertex, fragment) {
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
+    const program = gl.createProgram();
+    for (const [type, code] of [
+      [gl.VERTEX_SHADER, vertex],
+      [gl.FRAGMENT_SHADER, fragment]
+    ]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, code);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+      gl.deleteShader(shader);
+    }
+    gl.linkProgram(program);
+    if (parallel) {
+      while (!gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+        if (gl.isContextLost()) throw Error('Lost chart context');
+        await new Promise((done) => setTimeout(done, 12));
+      }
+    } else await new Promise((done) => setTimeout(done, 0));
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      const message = gl.getProgramInfoLog(program);
+      gl.deleteProgram(program);
+      throw Error(message);
+    }
+    return program;
+  }
   return {
+    linked,
     remember,
     probe,
     hint,

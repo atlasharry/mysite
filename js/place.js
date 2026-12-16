@@ -283,7 +283,23 @@
       );
     }
     window.addEventListener('resize', realign, { capture: true, passive: true });
-    window.addEventListener('scroll', later, { passive: true });
+    // This bookmark only serves a future reflow. Don't force a full
+    // paragraph/layout scan on every 120 Hz scroll frame. Navigation
+    // still calls read() synchronously and the final position is exact.
+    let sampled = -Infinity, trailing = 0;
+    function sample() {
+      clearTimeout(trailing);
+      trailing = 0;
+      sampled = performance.now();
+      later();
+    }
+    function onScroll() {
+      const wait = 48 - (performance.now() - sampled);
+      if (wait <= 0) sample();
+      else if (!trailing) trailing = setTimeout(sample, wait);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scrollend', sample, { passive: true });
     for (const event of ['load', 'pageshow', 'translation', 'paperchange'])
       window.addEventListener(event, later);
     document.addEventListener('visibilitychange', later);

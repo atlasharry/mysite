@@ -55,29 +55,15 @@
       const cap = mast.getBoundingClientRect();
       const x = (a.left + b.right) * 0.5;
       const y = (b.top + b.bottom) * 0.5;
-      lamp.style.left = x - cap.left + 'px';
-      lamp.style.top = y - cap.top + 'px';
-      lamp.style.width = b.right - a.left + 'px';
-      const half = label.offsetWidth * 0.5;
-      const end = Math.max(0, x + half + 12 - cap.right);
-      label.style.setProperty('--shift', end + 'px');
-      const top = document.querySelector('#home-name').getBoundingClientRect().top;
-      // Keep clear of the name on short landscape displays and large text.
-      const gap = Math.min(
-        24,
-        top - y - label.offsetHeight - 5,
-        innerHeight * 0.134 - y - label.offsetHeight
-      );
-      const beside =
-        gap < 22 &&
-        a.left - document.getElementById('links').getBoundingClientRect().right > label.offsetWidth + 14;
-      lamp.classList.toggle('beside', beside);
-      lamp.style.setProperty('--down', Math.max(15, gap) + 'px');
+      lamp.style.setProperty('--x', x - cap.left + 'px');
+      lamp.style.setProperty('--y', y - cap.top + 'px');
+      lamp.style.setProperty('--pair', b.right - a.left + 'px');
+      const title = document.getElementById('home-name').getBoundingClientRect();
+      lamp.classList.toggle('tight', title.top - y < 59 && title.right > x - 220);
     }
     function show() {
-      if (root.dataset.invite !== 'pending') return;
+      if (root.dataset.invite !== 'pending' || document.hidden) return;
       if (
-        document.hidden ||
         (document.body.dataset.mode && document.body.dataset.mode !== 'book') ||
         !['', '#top', '#home'].includes(location.hash) ||
         scrollY > 2 ||
@@ -89,7 +75,10 @@
       lamp.className = 'switch-light';
       lamp.setAttribute('aria-hidden', 'true');
       label = document.createElement('span');
-      label.textContent = Print.say('语言与主题', 'Language & theme');
+      label.textContent = Print.say('语言与深色模式', 'Language & theme');
+      lamp.innerHTML =
+        '<i></i><svg viewBox="0 0 45 24" preserveAspectRatio="none" focusable="false">' +
+        '<path d="M1 24Q35 24 41 1M33 6L41 1L44 10"/></svg>';
       lamp.append(label);
       mast.append(lamp);
       place();
@@ -97,6 +86,7 @@
       observer.observe(mast);
       observer.observe(language);
       observer.observe(label);
+      // Let readers finish reading even after the short roll has stopped.
       remember();
       timer = setTimeout(dismiss, 3650);
     }
@@ -108,77 +98,6 @@
     return { show, dismiss, dispose };
   }
 
-  // The light cue uses the same motor time as the strip, including after
-  // a late first paint or a slow draw. Interaction returns the actual UI.
-  function houseLights(stage) {
-    const mast = document.getElementById('masthead');
-    const credit = stage.querySelector('.credit');
-    const screen = stage.querySelector('.screen');
-    const strip = stage.querySelector('.gate');
-    const root = document.documentElement;
-    let previous = {},
-      mounted = false;
-    function set(node, key, amount) {
-      const v = document.hidden ? 0 : Math.round(amount * 10000) * 0.0001;
-      if (previous[key] === v) return;
-      previous[key] = v;
-      node.style.setProperty('--' + key, String(v));
-    }
-    const ease = (t, a, b) => {
-      const q = clamp((t - a) / (b - a), 0, 1);
-      return q * q * (3 - 2 * q);
-    };
-    // Continue the existing cue from the instantaneous level. A change of
-    // input must not bring up the whole room in a single screen refresh.
-    function use(state) {
-      const t = state.seconds;
-      const settled = t - Projection.stopTime;
-      const release = state.exit || 0;
-      const approach = ease(t, 0.48, 1.123);
-      const paper = root.dataset.theme === 'light';
-      const forward = paper ? ease(settled, 0.746, 1.163) : ease(settled, 0.699, 1.196);
-      const player = ease(t, 0.827, 1.86) * (1 - ease(settled, -0.244, 1.215));
-      const glow = state.beam;
-      const out = state.lamp;
-      const lit = (x) => x + (1 - x) * release;
-      mounted = true;
-      // The paper near the credit catches the room light first.
-      // The opposite edge is still in shade as the film relaxes.
-      set(stage, 'room-weight', paper ? out ** 1.26 : out);
-      set(stage, 'paper-shadow', paper ? ease(out, 0, 0.645) : 0);
-      set(screen, 'bloom', (0.098 + 0.871 * glow) * out);
-      set(screen, 'take-light', (0.19 + 0.792 * glow) * out);
-      set(credit, 'name-weight', lit(1 - approach + forward));
-      set(credit, 'name-in', lit(ease(t, 1.731, 3.421)));
-      set(credit, 'role-in', lit(ease(settled, 0.923, 1.382)));
-      set(strip, 'player-lift', player * (1 - release));
-      set(mast, 'shade-weight', (0.43 + 0.54 * glow) * (1 - ease(settled, -0.247, 1.248)) * (1 - release));
-      // Change ink as the penumbra clears the navigation and the two
-      // corner links, slightly later than the paper under the credit.
-      root.classList.toggle('day-desk', out < (paper ? 0.365 : 0.53));
-      // Once the illuminated inscription on the emulsion goes dark,
-      // let the paper credit appear beside the printed name.
-      set(credit, 'trace', lit(paper ? ease(settled, 0.755, 1.181) : ease(settled, 0.761, 1.206)));
-    }
-    function clear() {
-      if (!mounted) return;
-      root.classList.remove('day-desk');
-      for (const [node, props] of [
-        [mast, ['shade-weight']],
-        [stage, ['room-weight', 'paper-shadow']],
-        [screen, ['bloom', 'take-light']],
-        [credit, ['name-weight', 'name-in', 'role-in', 'trace']],
-        [strip, ['player-lift']]
-      ]) {
-        for (const prop of props) node.style.removeProperty('--' + prop);
-      }
-      previous = {};
-      mounted = false;
-    }
-    return { use, clear };
-  }
-  // A single stop on the way from the monogram to the navigation.
-  // It belongs to the opening. Nothing is added to the reading pages.
   function projectorKey(press) {
     const mast = document.getElementById('masthead');
     const stamp = mast.querySelector('.ident'),
@@ -265,7 +184,6 @@
     };
   }
   function mount(stage, callbacks) {
-    const house = houseLights(stage);
     let canvas = stage.querySelector('.ribbon'),
       surface = null;
     const title = stage.querySelector('.frame-link'),
@@ -278,23 +196,7 @@
       draw: 0,
       shutter: 0,
       beam: 0,
-      shot: 0,
-      shift: 0,
-      transport: 0,
-      negative: 0,
-      lamp: 0,
-      seated: 0,
-      slide: 0,
-      hub: 0,
-      mounted: 0,
-      cameraRoom: 0,
-      threading: 0,
-      sway: 0,
-      rate: 0,
-      pressure: 0,
-      approach: 0,
-      colour: 1,
-      flight: 0,
+      running: 0,
       scroll: 0,
       flatness: 0
     };
@@ -326,6 +228,7 @@
     let atRest = true,
       exposureTap = null,
       dial = null,
+      lastWheel = -1000,
       notch = -1000;
     const textures = new Map(),
       requests = new Map();
@@ -365,30 +268,28 @@
       if (root.dataset.leader) root.dataset.leader = 'gate';
       delete root.dataset.invite;
     }
-    let stock = early?.takeStock?.();
     const lowData = navigator.connection?.saveData;
-    const compact = Boolean(stock?.compact || (!local && !window.personalAssets && performance.now() > 1020));
+    const compact = Boolean(
+      root.hasAttribute('data-proof') ||
+        early?.contact ||
+        (!local && !window.personalAssets && performance.now() > 1020)
+    );
     const useSmall = lowData || smallViewport.matches;
     let feed = root.dataset.leader === 'ready' ? { previous: null, elapsed: 0 } : null;
     let invitation;
-    let dismissWait;
+    const first = Projection.leader(initial, 0).frame;
+    if (feed) state.frame = first;
     // The instruction belongs to the interactive roll. Do not ask for
     // a swipe that would end the very shot the visitor is watching.
     function markGate(animate) {
       if (root.dataset.leader !== 'ready') return;
-      const visible = animate && getComputedStyle(controls).visibility === 'visible';
       root.dataset.leader = 'gate';
-      if (!animate || reduced.matches || !controls.animate || visible) return;
-      controls.animate(
-        [
-          { opacity: 0, transform: 'translate3d(0,5px,0)' },
-          { opacity: 1, transform: 'translate3d(0,0,0)' }
-        ],
-        { duration: 429, easing: 'cubic-bezier(.27,.72,.27,1)' }
-      );
+      if (animate && !reduced.matches && title.animate) {
+        title.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 305, easing: 'ease-out' });
+      }
     }
-    let windingDown = null,
-      rethread = null;
+    let rethread = null;
+    let skippedByScroll = false;
     const key = projectorKey(() => {
       if (rethread || feed) takeOver();
       else if (
@@ -418,147 +319,57 @@
     }
     function cancelReplay() {
       if (!rethread) return;
-      const job = rethread;
       rethread = null;
-      clearTimeout(job.timer);
-      job.stop?.(null);
-      stage.classList.remove('threading');
-      if (job.armed && job.surface === surface) {
-        surface.cinema(null);
-        wake();
-      }
       keyLabel();
     }
     async function replay() {
       takeOver();
-      if (windingDown) standby();
       cancelMotion();
       const job = (rethread = { surface });
-      const active = () => rethread === job && surface === job.surface && !document.hidden && !blocked;
-      const wait = new Promise((finish) => {
-        job.stop = finish;
-        job.timer = setTimeout(() => finish(null), compact ? 4800 : 3100);
-      });
       firstRun = new AbortController();
       listen();
       keyLabel();
-      key.tick(0.67);
       try {
-        if (current !== initial) warm(initial);
-        const program = Projection.flightImages(null, compact);
-        const arrivals = Promise.all([program, load(initial, true), load(initial - 1), load(0)]);
-        const plates = await Promise.race([arrivals, wait]);
-        if (!active() || !plates || !plates.slice(1).every(Boolean)) return;
-        // Let the glass darken over the existing position before swapping
-        // prints. No barrier is put over the links or the film during load.
-        stage.classList.add('threading');
-        await Promise.race([new Promise((done) => setTimeout(done, 172)), wait]);
-        if (!active()) return;
-        clearTimeout(job.timer);
-        job.armed = true;
-        surface.cinema(plates[0]);
-        const start = Projection.leader(initial, 0);
-        await surface.prime(start, active);
-        if (!active()) return;
-        velocity = state.mouseX = state.mouseY = pointerX = pointerY = state.draw = 0;
-        destination = state.frame = initial;
-        previous = state.scroll = state.flatness = 0;
+        const loaded = await Promise.all(Array.from({ length: 16 }, (_, i) => load(initial - 9 + i)));
+        if (
+          rethread !== job ||
+          blocked ||
+          document.hidden ||
+          job.surface !== surface ||
+          !loaded.every(Boolean)
+        )
+          return;
+        rethread = null;
         pointer = dial = null;
+        state.mouseX = state.mouseY = pointerX = pointerY = state.draw = state.bend = velocity = 0;
+        previous = state.scroll = state.flatness = 0;
+        destination = initial;
+        state.frame = first;
         caption(initial, true);
         stage.classList.remove('resting', 'turned');
-        rethread = null;
         feed = { previous: null, elapsed: 0 };
         root.dataset.leader = 'ready';
-        house.use(start);
         key.tick(0);
         keyLabel();
-        stage.classList.remove('threading');
         wake();
-      } catch {
-        // A lost optional sheet leaves the current work operable.
       } finally {
-        clearTimeout(job.timer);
         if (rethread === job) cancelReplay();
       }
-    }
-    function standby() {
-      windingDown = null;
-      house.clear();
-      stage.style.removeProperty('--board-edge');
-      delete root.dataset.leader;
-      stage.classList.remove('winding', 'lamp-on', 'at-lens');
-      for (const k of [
-        'exit',
-        'holdMS',
-        'person',
-        'follow',
-        'pan',
-        'scatter',
-        'slide',
-        'hub',
-        'mounted',
-        'spindleOrigin',
-        'cameraRoom',
-        'threading',
-        'rate',
-        'shutter',
-        'shift',
-        'pressure',
-        'sway',
-        'seated',
-        'lamp',
-        'beam',
-        'shot',
-        'transport',
-        'approach'
-      ])
-        state[k] = 0;
-      state.colour = 1;
-      state.shutterWheel = state.guard = state.optical = null;
-    }
-    function brake(now) {
-      if (!windingDown) return false;
-      const drop = windingDown;
-      const time = max(0, (now - drop.at) * 0.001);
-      const t = max(time, 0.463 * easeBetween(state.scroll, 0, 0.46));
-      if (t >= 0.463 || document.hidden || reduced.matches) {
-        standby();
-        return false;
-      }
-      const bent = drop.bend;
-      Object.assign(state, drop.roll(t));
-      state.bend += bent * state.exit;
-      const blend = easeBetween(state.scroll, 0, 0.024);
-      if (blend > 0) stage.style.setProperty('--board-edge', (25 * blend - 25).toFixed(2) + '%');
-      house.use(state);
-      if (state.exit > 0.441) stage.classList.remove('at-lens');
-      return true;
     }
     function releaseFeed(snap = false) {
       if (!feed) return;
       feed = null;
-      stock?.stop?.();
-      stock = null;
-      dismissWait?.(null);
-      dismissWait = null;
-      const brakeHere = !snap && shown && usable && visible && !blocked && state.seconds != null;
-      stage.classList.remove('winding', 'lamp-on');
-      markGate(brakeHere);
-      if (brakeHere) {
-        const at = performance.now();
-        windingDown = { at, bend: 0, roll: Projection.disengage({ ...state }) };
-        brake(at);
-      } else {
-        standby();
-        state.frame = destination;
-        state.bend = 0;
-      }
+      stage.classList.remove('winding');
+      markGate(false);
+      delete root.dataset.leader;
+      state.beam = state.running = state.shutter = 0;
+      if (snap) state.frame = destination = initial;
+      else destination = round(state.frame);
+      caption(destination, true);
       keyLabel();
-      stage.dataset.frame = at(round(destination)).no;
-      caption(destination);
       wake();
     }
-    function takeOver(event) {
+    function takeOver(event, holdFrame = false) {
       // Reading the opening in another language or changing the paper
       // does not ask the transport to stop. Consume the welcome cue,
       // leaving the current exposure, motor and replay state intact.
@@ -584,15 +395,30 @@
         return;
       if (event?.type === 'keydown' && event.key === 'Tab') return;
       if (event?.type === 'scroll' && scrollY < 1 && !feed?.previous) return;
-      if (event?.type === 'visibilitychange' && !document.hidden) return;
+      if (event?.type === 'visibilitychange' && !document.hidden) {
+        if (!feed && root.dataset.invite === 'pending') welcome.show();
+        return;
+      }
       if (event?.type === 'keydown' && ['Meta', 'Alt', 'Shift', 'Control'].includes(event.key)) return;
       firstRun.abort();
       cancelReplay();
       clearTimeout(invitation);
       welcome.dismiss(event);
-      // Hand off to the brake at the current shaft position. A deliberate
-      // pull can take control while the mechanism is coming to rest.
-      releaseFeed(reduced.matches || document.hidden);
+      // Let a vertical scroll take the actual passing print with it.
+      // Don't race through the remaining prints in a single display update.
+      const vertical =
+        event?.type === 'scroll' || (event?.type === 'wheel' && abs(event.deltaY) > abs(event.deltaX));
+      skippedByScroll = Boolean(feed && vertical && shown && !drag && abs(state.frame - initial) > 0.45);
+      releaseFeed(
+        !shown ||
+          document.hidden ||
+          reduced.matches ||
+          (!holdFrame &&
+            !drag &&
+            !vertical &&
+            event?.type !== 'pointerdown' &&
+            !['ArrowLeft', 'ArrowRight'].includes(event?.key))
+      );
     }
     function listen() {
       const notice = { signal: firstRun.signal, passive: true };
@@ -624,25 +450,20 @@
       }
       if (feed.previous === null) {
         stage.classList.add('winding', 'fed');
-        // Show a first-time visitor the two preference keys while the
-        // projector threads. No new message follows the final credit.
-        if (root.dataset.invite === 'pending') welcome.show();
         atRest = false;
       }
-      const t = Projection.advanceClock(feed, now);
-      Object.assign(state, Projection.leader(initial, t, feed.period, feed.track));
-      if (root.dataset.invite === 'visible' && state.seconds > 1.23) welcome.dismiss();
+      if (feed.previous !== null) feed.elapsed += clamp(now - feed.previous, 0, 65);
+      feed.previous = now;
+      const t = min(1, feed.elapsed / Projection.leadTime);
+      Object.assign(state, Projection.leader(initial, t));
+      // Let the last photograph enter before drawing attention away.
+      if (t >= 0.64 && root.dataset.invite === 'pending') welcome.show();
       key.tick(t);
-      stage.classList.toggle('lamp-on', state.beam > 0.06);
-      stage.classList.toggle('at-lens', state.seconds > 0.5 && state.seconds < Projection.stopTime + 0.533);
-      house.use(state);
-      if (state.seconds > Projection.stopTime + 1.359) markGate(true);
+      if (t > 0.715) markGate(true);
       if (t >= 1) {
         releaseFeed(true);
         return false;
       }
-      // The compensator is stationary only in the reference frame
-      // of the illuminated exposure. Every part of the roll keeps moving.
       draw();
       wake();
       return true;
@@ -678,6 +499,7 @@
       }
       textures.set(i, { source, big, last: performance.now() });
       if (!surface || !booted) return;
+      if (passage && i === initial) passage.drawn = null;
       try {
         surface.upload(i, source);
         if (booted) wake();
@@ -700,10 +522,12 @@
       const key = i + (big ? 'H' : 'S');
       if (requests.has(key)) return requests.get(key);
       const task = (async () => {
-        const img = (!big && i === initial && stock?.coast) || new Image();
+        const img = new Image();
         img.decoding = 'async';
         const inFront =
-          (!booted && abs(modular(i - round(destination), reel.length)) < 2) || (big && i === current);
+          (!booted &&
+            (abs(modular(i - round(destination), reel.length)) < 2 || (feed && abs(i - first) <= 1))) ||
+          (big && i === current);
         img.fetchPriority = inFront || (big && !compact && originalFirst.includes(i)) ? 'high' : 'low';
         const file = it.picture.src + (big ? '.webp' : '-thumb.webp');
         if (localSrc) img.src = 'data:image/webp;base64,' + localSrc;
@@ -745,8 +569,7 @@
       developing = print
         .decode()
         .then(() => {
-          if (booted || (feed && !compact) || print.naturalWidth !== 740 || print.naturalHeight !== 500)
-            return;
+          if (booted || print.naturalWidth !== 740 || print.naturalHeight !== 500) return;
           for (let i = 0; i < reel.length; i++) {
             if (textures.has(i)) continue;
             const source = document.createElement('canvas');
@@ -762,7 +585,7 @@
         .catch(() => false);
       return developing;
     }
-    if (early?.contact) proofStrip();
+    if (early?.contact && compact) proofStrip();
     function waitForPrint() {
       if (booted) return;
       stage.classList.add('awaiting-print');
@@ -826,7 +649,6 @@
     }
     function fallback() {
       if (booted) takeOver();
-      if (windingDown) standby();
       returnStrip();
       if (surface?.flat) return unavailable();
       try {
@@ -874,7 +696,8 @@
       passage.holder.style.removeProperty('opacity');
       passage.holder.style.removeProperty('visibility');
       passage.holder.inert = false;
-      canvas.style.removeProperty('filter');
+      canvas.style.removeProperty('transform-origin');
+      passage.shade.remove();
       passage = exposureTap = null;
     }
     function projectionState() {
@@ -916,7 +739,11 @@
       if (!passage || passage.screen !== screen) {
         returnStrip();
         stage.classList.add('carrying');
-        passage = { screen, holder: screen.closest('.sleeve') };
+        const shade = document.createElement('i');
+        shade.className = 'print-shadow';
+        shade.setAttribute('aria-hidden', 'true');
+        canvas.before(shade);
+        passage = { screen, shade, holder: screen.closest('.sleeve') };
       }
       pointer = null;
       const lean = host.width / host.height < 0.8;
@@ -930,7 +757,7 @@
       const shift = (stop - drift * easeBetween(y, 0, 0.286)) * heightOnPage;
       credit.style.transform = 'translate3d(0,' + shift + 'px,0)';
       const ink = 1 - easeBetween(y, until - 0.104, until + 0.036);
-      credit.style.opacity = windingDown ? 'calc(' + ink + ' * var(--name-weight, 1))' : String(ink);
+      credit.style.opacity = String(ink);
       // The lower controls leave at the same pace as the film, preserving
       // the white gap beneath the last row of perforations.
       gate.style.transform = 'translate3d(0,' + 0.685 * min(0.17, y) * heightOnPage + 'px,0)';
@@ -953,43 +780,55 @@
       );
       const height = (width * mount.height) / mount.width;
       const left = mix(0.505 * host.width, localX, easeBetween(t, 0.163, 0.628)) - width * 0.5;
-      const table = mix(min(localY, 0.719 * host.height), localY, easeBetween(t, 0.455, 0.61));
-      const top = mix((lean ? 0.52 : 0.513) * host.height, table, travel) - height * 0.5;
+      // Match the mount's velocity on arrival. Its centre already moves
+      // with the document, so subtract that motion only once.
+      const progress = clamp((t - 0.198) / 0.436, 0, 1);
+      const seatedY = localY + (y - 0.634) * heightOnPage;
+      const arc = progress * progress * (1 - progress) * 0.436 * heightOnPage;
+      const trail = localY + (t - 0.634) * heightOnPage;
+      const aim = t >= 0.634 ? localY : mix(seatedY, trail, easeBetween(t, 0.42, 0.603));
+      const targetY = mix((lean ? 0.52 : 0.513) * host.height, aim, travel) + arc;
+      const limit = innerHeight - height * 0.58;
+      // Let the window arrive before the negative crosses its lower edge.
+      const edge = min(limit, targetY) - Math.log1p(Math.exp(-abs(limit - targetY) / 17)) * 17;
+      const top = (t < 0.634 ? mix(targetY, edge, 1 - easeBetween(t, 0.56, 0.634)) : localY) - height * 0.5;
       const hold = release * (1 - present);
-      canvas.style.transform = 'translate3d(0,' + lift + 'px,0)';
+      const angle = mix(-0.048, mount.angle, travel);
+      const flat = release === 1;
+      const cx = left + width * 0.5,
+        cy = top + height * 0.5;
+      const anchorWidth = min(host.width * (lean ? 0.797 : 0.362), host.height * (lean ? 0.521 : 0.49));
+      const anchorHeight = Math.round((4 * anchorWidth * mount.height) / mount.width) / 4;
+      // Once the adjacent frames are gone, the remaining negative is a
+      // rigid plane. Keep one full-resolution draw and move its layer.
+      const scale = width / anchorWidth;
+      const move =
+        'translate3d(' + cx + 'px,' + (cy + lift) + 'px,0) rotate(' + angle + 'rad) scale(' + scale + ')';
+      const shade = passage.shade;
+      shade.style.width = anchorWidth + 'px';
+      shade.style.height = anchorHeight + 'px';
+      shade.style.transform = move + ' translate(-50%,-50%)';
+      shade.style.opacity = hold;
+      canvas.style.transformOrigin = '0 0';
+      canvas.style.transform = flat ? move + ' translate(-50%,-50%)' : 'translate3d(0,' + lift + 'px,0)';
       canvas.style.opacity = String(1 - laid);
-      // Once only the central transparency remains, expose the biography
-      // and links around it to pointer input without clipping its shadow.
-      if (t >= 0.351 && t < 0.634) {
-        const border = 59 + 0.151 * width;
+      if (flat) {
+        const x = ((anchorWidth * (1 - 0.026 * aperture)) / 0.974) * 0.5;
+        const y = ((anchorHeight * (1 - 0.154 * aperture)) / 0.846) * 0.5;
         canvas.style.clipPath =
-          'inset(' +
-          [
-            top - border,
-            host.width - left - width - border,
-            host.height - top - height - border,
-            left - border
-          ]
-            .map((n) => max(0, n) + 'px')
-            .join(' ') +
-          ')';
+          'inset(' + max(0, host.height * 0.5 - y - 1) + 'px ' + max(0, host.width * 0.5 - x - 1) + 'px)';
       } else canvas.style.removeProperty('clip-path');
-      canvas.style.filter =
-        'drop-shadow(' +
-        (-4 * hold).toFixed(2) +
-        'px ' +
-        (12 * hold).toFixed(2) +
-        'px ' +
-        (11 * hold).toFixed(2) +
-        'px rgba(16,20,17,' +
-        (0.212 * hold).toFixed(3) +
-        '))';
       passage.holder.style.visibility = present > 0 ? 'visible' : 'hidden';
       passage.holder.inert = t <= 0.627;
       passage.holder.style.opacity = String(present);
       screen.style.opacity = String(easeBetween(t, 0.626, 0.652));
       gate.style.opacity = String(1 - fade);
       stage.classList.toggle('unlatched', !!fade);
+      if (flat) {
+        const tag = [canvas.width, canvas.height, host.width, host.height, root.dataset.theme].join('/');
+        if (passage.drawn === tag) return null;
+        passage.drawn = tag;
+      } else passage.drawn = null;
       return {
         ...state,
         flatness: release,
@@ -1000,12 +839,12 @@
           loose,
           offset: state.scroll * host.height * (lean ? 0.176 : 0.264),
           advance: 0,
-          angle: mix(-0.048, mount.angle, travel),
-          aperture,
-          left,
-          top,
-          width,
-          height
+          angle: flat ? 0 : angle,
+          aperture: flat ? 0 : aperture,
+          left: flat ? (host.width - anchorWidth) / 2 : left,
+          top: flat ? (host.height - anchorHeight) / 2 : top,
+          width: flat ? anchorWidth : width,
+          height: flat ? anchorHeight : height
         }
       };
     }
@@ -1017,7 +856,8 @@
           const interim = surface.flat || !textures.get(initial)?.big;
           stage.classList.toggle('resting', atRest && interim);
         }
-        surface.draw(projectionState());
+        const pose = projectionState();
+        if (pose) surface.draw(pose);
         if (!pointer || transition || blocked || grip || drag || pending || passage) clearNote();
         else if (showing !== null) showNote(showing);
         if (!shown && usable) {
@@ -1030,7 +870,7 @@
     }
     function tick(now) {
       raf = 0;
-      if (!visible || blocked || document.hidden || rethread?.armed) return;
+      if (!visible || blocked || document.hidden) return;
       const dt = previous ? clamp((now - previous) / 1000, 1 / 240, 0.05) : 1 / 60;
       previous = now;
       if (invalidate) {
@@ -1045,8 +885,20 @@
         const p = tr.show ? ease(travel) : 1 - ease(travel);
         if (tr.rect) {
           state.cut = { t: p, rect: tr.rect };
-          tr.cover(p);
-        } else state.flatness = p;
+          tr.cover(p, tr.show ? travel : 1 - travel);
+        } else {
+          // Settle the image boxes before the paper becomes opaque.
+          const clock = tr.show ? travel : 1 - travel;
+          const settled = state.flatness === 1;
+          state.flatness = ease(min(1, clock * 1.15));
+          tr.cover(clock);
+          // Once aligned, only the opacity of the real paper changes.
+          if (settled && state.flatness === 1) {
+            if (travel >= 1 || reduced.matches) endTransition();
+            else wake();
+            return;
+          }
+        }
         if (travel >= 1 || reduced.matches) {
           draw();
           endTransition();
@@ -1080,18 +932,6 @@
         ['mouseY', pointerY],
         ['draw', tension],
         ['beam', 0],
-        ['shot', 0],
-        ['shift', 0],
-        ['transport', 0],
-        ['lamp', 0],
-        ['cameraRoom', 0],
-        ['threading', 0],
-        ['seated', 0],
-        ['hub', 0],
-        ['mounted', 0],
-        ['pressure', 0],
-        ['approach', 0],
-        ['sway', 0],
         ['bend', clamp(push * 0.137, -1, 1)]
       ]) {
         if (instant || abs(goal - state[key]) < 0.001) state[key] = instant ? 0 : goal;
@@ -1100,10 +940,6 @@
           state[key] += (goal - state[key]) * (1 - exp(-dt * rate));
           moving = true;
         }
-      }
-      if (windingDown) {
-        windingDown.bend += (clamp(push * 0.137, -1, 1) - windingDown.bend) * (1 - exp(-dt * 14.4));
-        if (brake(now)) moving = true;
       }
       if (!transition) {
         const index = at(round(state.frame)).index;
@@ -1137,6 +973,7 @@
     }
     function cancelMotion() {
       if (feed || rethread) takeOver();
+      skippedByScroll = false;
       clearTimeout(wheel);
       grip = 0;
       pointer = null;
@@ -1167,7 +1004,7 @@
       wake();
     }
     function turn(by) {
-      if (feed) takeOver();
+      if (feed) takeOver(null, true);
       velocity = 0;
       settle(round(destination) + by);
     }
@@ -1204,9 +1041,7 @@
       if (!surface || transition || blocked) return null;
       const r = canvas.getBoundingClientRect();
       const n = surface.hit(e.clientX - r.left, e.clientY - r.top);
-      // Until the cut, all exposures belong to the same journal.
-      // A drag can still take the film straight out of the gate.
-      return n !== null && state.shot > 0.58 && feed ? initial : n;
+      return n;
     }
     // One fixed link below the centre, one subtitle on a neighbouring
     // exposure only when a mouse actually rests there. Keep the label
@@ -1258,7 +1093,7 @@
         }
       }
       const hint =
-        n === null || feed || windingDown || drag
+        n === null || feed || drag
           ? ''
           : Print.say('点画格，在作品目录中查看', 'Click a frame to open the work index');
       if (canvas.title !== hint) canvas.title = hint;
@@ -1342,6 +1177,7 @@
           exposureTap = { id: e.pointerId, x: e.clientX, y: e.clientY, n, waiting, onTitle };
           return;
         }
+        if (feed && !onTitle) releaseFeed(false);
         cancelMotion();
         e.currentTarget.setPointerCapture(e.pointerId);
         drag = {
@@ -1445,6 +1281,10 @@
           Math.hypot(e.clientX - act.x, e.clientY - act.y) < 10
         ) {
           activation = { n: act.n, seat: true };
+        } else if (act.catchPrint && !act.pulled && e.type === 'pointerup') {
+          // A deliberate tap skips to the final print. A real pull is
+          // handled above and stays under the finger.
+          choose(initial, true);
         } else settle(round(state.frame));
       }
       for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) onBoth(type, release);
@@ -1534,7 +1374,12 @@
           wake();
         } else {
           dial = null;
-          if (windingDown) standby();
+          if (skippedByScroll && !transition && !blocked && scrollY >= stage.offsetHeight) {
+            skippedByScroll = false;
+            velocity = 0;
+            destination = state.frame = initial;
+            caption(initial, true);
+          }
           returnStrip();
           if (transition) endTransition();
         }
@@ -1544,7 +1389,6 @@
     watcher.observe(stage);
     document.addEventListener('visibilitychange', () => {
       previous = 0;
-      if (document.hidden && windingDown) standby();
       if (document.hidden && transition) endTransition();
       if (!document.hidden) wake();
     });
@@ -1560,7 +1404,12 @@
     // and continuous touch/trackpad events keep their own timing.
     function measureNotch(e) {
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.ctrlKey && !e.shiftKey && !e.metaKey) {
-        notch = e.deltaMode !== 0 || abs(e.deltaY) > 28 ? performance.now() : -1000;
+        const now = performance.now();
+        // A trackpad flick also has large deltas. The cadence distinguishes
+        // those from isolated wheel clicks, even on high resolution mice.
+        const coarse = e.deltaMode !== 0 || (abs(e.deltaY) >= 72 && now - lastWheel > 64);
+        notch = coarse ? now : -1000;
+        lastWheel = now;
       }
     }
     function receiveScroll() {
@@ -1569,6 +1418,12 @@
       if (!visible || blocked || document.body.style.position === 'fixed' || reduced.matches) return;
       const goal = clamp(window.scrollY / max(1, stage.offsetHeight), 0, 1);
       if (goal === (dial?.goal ?? state.scroll)) return;
+      // The film is above the masthead. Don't redraw a full-width strip
+      // for each pixel while reading the portrait or reversing into it.
+      if (goal >= 0.904 && state.scroll >= 0.904 && !dial && !passage) {
+        state.scroll = goal;
+        return;
+      }
       const hop = abs(goal - state.scroll);
       if (
         booted &&
@@ -1576,7 +1431,7 @@
         !surface?.flat &&
         goal < 0.96 &&
         hop > 0.009 &&
-        hop < 0.34 &&
+        hop < 0.19 &&
         performance.now() - notch < 120 &&
         at(round(state.frame)).index === initial &&
         !drag &&
@@ -1595,7 +1450,7 @@
     }
     function advanceDial(dt) {
       if (!dial) return false;
-      const speed = 34;
+      const speed = 70;
       const d = state.scroll - dial.goal;
       const h = dial.v + speed * d,
         loss = exp(-speed * dt);
@@ -1617,10 +1472,8 @@
           });
     async function boot() {
       const flat = window.StudioGraphics?.software === true || (local && !window.localFilm);
-      const shaders = flat ? null : Projection.prepare(canvas, Boolean(feed));
+      const shaders = flat ? null : Projection.prepare(canvas);
       shaders?.catch(() => {}); // boot() owns recovery even if local photos are still decoding.
-      const program = feed && Projection.flightImages(stock).catch(() => null);
-      if (!feed) stock = null;
       const contact = compact && proofStrip();
       await localImages();
       const ratio = innerWidth / max(1, innerHeight);
@@ -1630,14 +1483,13 @@
       if (span > 2.73) near.push(-5, 9);
       if (span > 3.49) near.push(-6, 10);
       if (span > 4.15) near.push(-7, 11);
-      const selected = round(state.frame);
-      const shore = compact && feed ? load(initial) : Promise.resolve(true);
+      const selected = feed ? initial : round(state.frame);
+      if (feed) {
+        const left = min(...near);
+        for (let i = 1; i <= initial - first; i++) near.push(left - i);
+      }
       const normals = () =>
-        Promise.all(
-          near.map((delta) =>
-            load(selected + delta, !compact && ((!useSmall && abs(delta) < 2) || (feed && delta === 0)))
-          )
-        );
+        Promise.all(near.map((delta) => load(selected + delta, !compact && !useSmall && abs(delta) < 2)));
       // On constrained connections avoid making eight thumbnails
       // compete with the moving stock. A damaged or very late proof
       // still has the original roll as a fallback.
@@ -1672,32 +1524,14 @@
       stage.dataset.renderer = surface.flat ? 'canvas' : 'webgl';
       await stepAside();
       surface.resize();
+      // Bound a slow first visit by a single contact sheet rather than
+      // the last of the distant thumbnails. Never block the controls.
+      const rescue =
+        feed && !compact && !local && !window.personalAssets ? setTimeout(proofStrip, 340) : null;
       const ok = await Promise.race([arrivals, earlyTurn]);
+      clearTimeout(rescue);
       if (!ok[0] || !ok[1] || !ok[2]) return unavailable();
-      if (feed) {
-        // A missing or delayed optional scene can never hold up the
-        // actual index or a visitor already operating the page.
-        let timer;
-        const plates = await Promise.race([
-          Promise.all([program, shore]).then(([film, ok]) => (ok ? film : null)),
-          new Promise((resolve) => {
-            dismissWait = resolve;
-            timer = setTimeout(() => resolve(null), compact ? 4380 : 2380);
-          })
-        ]);
-        dismissWait = null;
-        if (!plates) stock?.stop?.();
-        stock = null;
-        clearTimeout(timer);
-        if (feed && plates && !ok.includes(false)) {
-          try {
-            surface.cinema(plates);
-          } catch {
-            releaseFeed(true);
-          }
-        } else if (feed) releaseFeed(true);
-        if (!feed && root.dataset.invite) invitation = setTimeout(welcome.show, 520);
-      }
+      if (feed && ok.includes(false)) releaseFeed(true);
       await stepAside();
       let since = performance.now();
       for (const [i, entry] of textures) {
@@ -1714,17 +1548,13 @@
           since = performance.now();
         }
       }
-      if (feed && surface && !document.hidden) {
-        const target = surface;
-        await target.prime(Projection.leader(initial, 0), () => Boolean(feed && surface === target));
-        if (!surface) return;
-      }
       usable = true;
       booted = true;
       keyLabel();
       invalidate = true;
       wake();
       if (compact && !blocked && visible) {
+        if (feed) for (let i = first; i <= initial; i++) load(i);
         // The compact roll already has its 640 px original. Rescaling
         // the larger file on the main thread can cost several exposures.
         // A resting frame asks for that image in sharpen().
@@ -1771,6 +1601,7 @@
       state.flatness = tr.rect ? 0 : tr.show ? 1 : 0;
       state.cut = null;
       clearTimeout(tr.guard);
+      tr.events.abort();
       tr.done();
     }
     function move(show, rect, cover) {
@@ -1787,14 +1618,21 @@
       previous = 0;
       surface.resize();
       state.flatness = rect ? 0 : show ? 0 : 1;
+      if (!rect) cover(show ? 0 : 1);
       if (rect) {
         state.cut = { t: show ? 0 : 1, rect };
-        cover(state.cut.t);
+        cover(state.cut.t, state.cut.t);
       }
-      draw();
+      // Preserve the already exposed frame. The first new pose is
+      // drawn by the animation clock rather than twice in one tick.
+      if (!show) draw();
       return new Promise((done) => {
-        const duration = rect ? (show ? 675 : 594) : show ? 860 : 740;
+        const duration = rect ? (show ? 628 : 542) : show ? 715 : 628;
+        const events = new AbortController();
+        for (const event of ['wheel', 'touchmove', 'pagehide', 'beforetranslation'])
+          window.addEventListener(event, endTransition, { signal: events.signal, passive: true });
         transition = {
+          events,
           done,
           show,
           start: performance.now(),
@@ -1808,9 +1646,9 @@
         wake();
       });
     }
-    function unfold(rects, show) {
+    function unfold(rects, show, reveal) {
       state.rects = rects;
-      return move(show);
+      return move(show, null, reveal);
     }
     function enlarge(rect, show, cover) {
       state.rects = null;
@@ -1836,13 +1674,12 @@
         return !usable ? 'static' : surface?.flat ? 'canvas' : surface ? 'webgl' : 'static';
       },
       get idle() {
-        return !raf && !transition && !feed && !windingDown && !rethread;
+        return !raf && !transition && !feed && !rethread;
       },
       pause(flag) {
         blocked = flag;
         if (flag) {
           takeOver();
-          if (windingDown) standby();
           dial = null;
           returnStrip();
           pending = pointer = null;
@@ -1866,13 +1703,11 @@
       pendingProof() {
         return developing;
       },
-      async preload() {
-        await launch();
-        await Promise.all(reel.map((_, i) => (compact && textures.has(i) ? true : load(i))));
+      preparePrint(index) {
+        if (!textures.has(index)) load(index);
       },
       stop() {
         takeOver();
-        if (windingDown) standby();
         key.close();
         welcome.dispose();
         gestures?.abort();

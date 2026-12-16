@@ -481,11 +481,32 @@
       gl.bindVertexArray(null);
       lens?.end(cam);
     }
+    let lastView,
+      lastWidth = 0,
+      lastHeight = 0;
     function draw(t, landing, look, pair, dusk = 0) {
       const cam = T.camera(t, width / height, landing, look, dusk);
       cam.dusk = dusk;
       cam.pair = pair;
-      expose(cam);
+      // The background, camera and glass geometry are independent of
+      // the album. At a fixed eye position update just the optical pass.
+      if (
+        lens?.cached &&
+        lastView &&
+        width === lastWidth &&
+        height === lastHeight &&
+        t === lastView.t &&
+        dusk === lastView.dusk &&
+        cam.VP.every((n, i) => n === lastView.VP[i]) &&
+        cam.pupil.every((n, i) => n === lastView.pupil[i])
+      ) {
+        lens.present(cam);
+      } else {
+        expose(cam);
+        lastView = cam;
+        lastWidth = width;
+        lastHeight = height;
+      }
       return cam;
     }
     function close() {

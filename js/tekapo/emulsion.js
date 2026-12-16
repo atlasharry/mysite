@@ -196,6 +196,11 @@
       gl.activeTexture(gl.TEXTURE0 + 12);
       gl.bindTexture(gl.TEXTURE_2D, result);
       gl.generateMipmap(gl.TEXTURE_2D);
+      present(cam);
+    }
+    function present(cam) {
+      gl.activeTexture(gl.TEXTURE0 + 12);
+      gl.bindTexture(gl.TEXTURE_2D, result);
       gl.viewport(0, 0, w, h);
       gl.bindVertexArray(null);
       gl.disable(gl.DEPTH_TEST);
@@ -212,7 +217,16 @@
       gl.deleteRenderbuffer(depth);
       program.clear();
     }
-    return { begin, end, close, ready: program.ready };
+    return {
+      begin,
+      end,
+      present,
+      get cached() {
+        return ready;
+      },
+      close,
+      ready: program.ready
+    };
   }
   T.lens = lens;
 })();

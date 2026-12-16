@@ -558,11 +558,70 @@
       vertices: data.vertices.length / data.stride,
       triangles: amount / 3
     };
+    // The camera eventually sees only the eyepiece. Bounds are computed
+    // from the actual index order in short batches during initialisation.
+    // A batch is omitted only when it is entirely outside a clip plane.
+    const blocks = [];
+    let budget = performance.now();
+    for (let first = 0; first < amount; first += 12288) {
+      const stop = Math.min(amount, first + 12288);
+      let x0 = Infinity,
+        y0 = Infinity,
+        z0 = Infinity,
+        x1 = -Infinity,
+        y1 = -Infinity,
+        z1 = -Infinity;
+      for (let j = first; j < stop; j++) {
+        const k = data.indices[j] * data.stride;
+        const x = data.vertices[k],
+          y = data.vertices[k + 1],
+          z = data.vertices[k + 2];
+        x0 = Math.min(x0, x);
+        y0 = Math.min(y0, y);
+        z0 = Math.min(z0, z);
+        x1 = Math.max(x1, x);
+        y1 = Math.max(y1, y);
+        z1 = Math.max(z1, z);
+      }
+      blocks.push({ first, stop, x0, y0, z0, x1, y1, z1 });
+      if (performance.now() - budget > 3) {
+        await T.yieldFrame();
+        budget = performance.now();
+      }
+    }
+    function visible(box, m) {
+      for (let i = 0; i < 3; i++)
+        for (let sign = -1; sign <= 1; sign += 2) {
+          const a = m[3] + sign * m[i],
+            b = m[7] + sign * m[i + 4],
+            c = m[11] + sign * m[i + 8],
+            d = m[15] + sign * m[i + 12];
+          if (
+            a * (a < 0 ? box.x0 : box.x1) +
+              b * (b < 0 ? box.y0 : box.y1) +
+              c * (c < 0 ? box.z0 : box.z1) +
+              d <
+            -0.0001
+          )
+            return false;
+        }
+      return true;
+    }
     function draw(cam) {
       use(shader, cam);
       gl.bindVertexArray(vao);
-      gl.drawElements(gl.TRIANGLES, amount, gl.UNSIGNED_INT, 0);
+      let from = -1;
+      for (const block of blocks) {
+        if (visible(block, cam.VP)) {
+          if (from < 0) from = block.first;
+        } else if (from >= 0) {
+          gl.drawElements(gl.TRIANGLES, block.first - from, gl.UNSIGNED_INT, from * 4);
+          from = -1;
+        }
+      }
+      if (from >= 0) gl.drawElements(gl.TRIANGLES, amount - from, gl.UNSIGNED_INT, from * 4);
     }
+
     function close() {
       shader.clear();
       for (const a of arrays) gl.deleteBuffer(a);

@@ -12,8 +12,8 @@
   };
   const mix = (a, b, k) => a + (b - a) * k;
   const eye = 7.6;
-  const segments = 344,
-    rows = 172;
+  const segments = 240,
+    rows = 120;
 
   const vertex = `#version 300 es
   precision highp float;
@@ -216,6 +216,11 @@
     float south=heightAt(uv+vec2(0.,scale.y));
     float feather=clamp(fwidth(h)*.63,.013,.072);
     float ground=smoothstep(.50-feather,.50+feather,h);
+    if(refinement<1.){
+      float a=texture(previous,uv).r, b=texture(atlas,uv).r;
+      float sa=clamp(.63*fwidth(a),.013,.072), sb=clamp(.63*fwidth(b),.013,.072);
+      ground=mix(smoothstep(.5-sa,.5+sa,a),smoothstep(.5-sb,.5+sb,b),refinement);
+    }
     float shore=max(0.,1.-abs(.5-h)*4.8);
     float ridge=clamp((h-.655)*2.9,0.,1.);
     float depth=clamp((.352-h)*3.12,0.,1.);
@@ -270,10 +275,13 @@
   }`;
 
   async function decode(field) {
-    const binary =
-      typeof Uint8Array.fromBase64 === 'function'
-        ? Uint8Array.fromBase64(field.values)
-        : Uint8Array.from(atob(field.values), (c) => c.charCodeAt(0));
+    let binary;
+    if (typeof Uint8Array.fromBase64 === 'function') binary = Uint8Array.fromBase64(field.values);
+    else {
+      const bytes = atob(field.values);
+      binary = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) binary[i] = bytes.charCodeAt(i);
+    }
     const input = new Blob([binary]).stream().pipeThrough(new DecompressionStream('deflate'));
     const data = new Uint8Array(await new Response(input).arrayBuffer());
     if (data.length !== field.width * field.height) throw Error('Atlas size mismatch');
@@ -281,7 +289,7 @@
       const end = row + field.width;
       for (let i = row + 1; i < end; i++) data[i] += data[i - 1];
     }
-    return { data, width: field.width, height: field.height };
+    return { data, width: field.width, height: field.height, readyAt: performance.now() };
   }
 
   // Rotate through longitude, elevation and the fixed angle of the axis.
@@ -345,7 +353,13 @@
     const k = view.r / (1 - Z / eye);
     return { x: view.cx + k * X, y: view.cy - k * Y, z: Z, visible: Z > 1 / eye };
   }
-  function make(canvas, field) {
+  // Both views use the same physical pixel grid, including on a Retina
+  // screen. The clock belongs to the terrain, never to a particular canvas.
+  const softenMS = 960;
+  function density() {
+    return min(2, max(1.25, window.devicePixelRatio || 1));
+  }
+  async function make(canvas, field) {
     const graphics = window.StudioGraphics;
     if (graphics?.software) return null;
     const gl = canvas.getContext('webgl2', {
@@ -360,20 +374,7 @@
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       return null;
     }
-    const program = gl.createProgram();
-    for (const [kind, code] of [
-      [gl.VERTEX_SHADER, vertex],
-      [gl.FRAGMENT_SHADER, fragment]
-    ]) {
-      const shader = gl.createShader(kind);
-      gl.shaderSource(shader, code);
-      gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
-      gl.attachShader(program, shader);
-      gl.deleteShader(shader);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+    const program = await graphics.linked(gl, vertex, fragment);
     gl.useProgram(program);
     const names = [
       'atlas',
@@ -408,7 +409,7 @@
         previous = key;
         oldPixel = pixel;
         key = gl.createTexture();
-        changedAt = performance.now();
+        changedAt = field.readyAt ?? performance.now();
       }
       pixel = [1 / field.width, 1 / field.height];
       gl.useProgram(program);
@@ -443,7 +444,7 @@
     function resize(width, height, dpr) {
       w = width;
       h = height;
-      factor = dpr || min(2.4, max(1.26, window.devicePixelRatio || 1), sqrt(1750000 / (w * h)));
+      factor = dpr || min(density(), sqrt(1750000 / (w * h)));
       const cw = max(1, round(w * factor)),
         ch = max(1, round(h * factor));
       if (canvas.width !== cw || canvas.height !== ch) {
@@ -453,10 +454,11 @@
       }
     }
     function draw(state) {
-      const view = layout(w, h, state);
+      const view = layout(state.printing?.w || w, state.printing?.h || h, state);
       const { curve, cx, cy, r, rotation } = view;
-      const refinement = previous ? smooth(0, 1, (performance.now() - changedAt) / 240) : 1;
-      if (previous && refinement === 1) {
+      const refinement =
+        previous && !state.printing ? smooth(0, 1, (performance.now() - changedAt) / softenMS) : 1;
+      if (previous && !state.printing && refinement === 1) {
         gl.deleteTexture(previous);
         previous = null;
       }
@@ -473,7 +475,7 @@
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       }
-      gl.uniform4f(u.stage, (2 * cx) / w - 1, 1 - (2 * cy) / h, (2 * r) / w, (2 * r) / h);
+      gl.uniform4f(u.stage, (2 * cx) / view.w - 1, 1 - (2 * cy) / view.h, (2 * r) / view.w, (2 * r) / view.h);
       const ring = state.ring || 0;
       gl.uniform1i(u.instrument, ring);
       gl.uniformMatrix3fv(
@@ -800,7 +802,7 @@
         firstCanvas = null;
         reflect();
       }
-      if (waiting || surface.refining) rise();
+      if (waiting || (surface.refining && !map.closest('.carried'))) rise();
       else last = 0;
     }
     function reflect() {
@@ -889,6 +891,7 @@
       starting = true;
       try {
         const preview = window.Pocket?.terrain?.();
+        const detail = !shared?.detailed && preview ? getTerrain().catch(() => null) : null;
         const field = preview || (await getTerrain());
         if (destroyed) return;
         if (shared && !shared.rig.software && shared.canvas.getContext('webgl2')?.isContextLost())
@@ -897,9 +900,13 @@
           let canvas = document.createElement('canvas');
           let rig;
           try {
-            rig = make(canvas, field);
+            rig = await make(canvas, field);
           } catch {
             // A shader may be unavailable even after a context was created.
+          }
+          if (destroyed) {
+            rig?.dispose();
+            return;
           }
           if (!rig) {
             canvas = document.createElement('canvas');
@@ -931,9 +938,9 @@
         // rotation, pointer state and projection remain untouched.
         const active = shared;
         if (!active.detailed)
-          getTerrain()
+          (detail || getTerrain())
             .then((field) => {
-              if (destroyed || shared !== active || active.detailed) return;
+              if (!field || destroyed || shared !== active || active.detailed) return;
               if (active.rig.terrain) {
                 active.rig.terrain(field, !prefers.matches);
               } else {
@@ -1042,6 +1049,13 @@
     });
     watch(trigger, 'click', () => change(!desired));
     watch(buttonBar.querySelector('[data-recenter]'), 'click', recenter);
+    watch(map, 'globevisible', () => {
+      // The incoming surface must already have the same terrain sample
+      // on its first visible paint, even after a long invisible interval.
+      if (!surface || !ready || !near) return;
+      if (step) cancelAnimationFrame(step);
+      draw(performance.now());
+    });
     watch(window, 'paperchange', rise);
     watch(window, 'blur', () => {
       gesture = null;
@@ -1104,22 +1118,21 @@
   async function imprint(canvas, preview) {
     // The small, registered field is enough to lift a printed programme.
     // Network latency must not decide whether its first movement exists.
-    const field = preview || (await getTerrain());
-    const rig = make(canvas, field);
-    if (!rig) return null;
-    let detail = null;
+    // Start the same elevation request as the live globe while the
+    // graphics driver compiles. The paper needn't wait for either copy.
+    const ready = getTerrain();
+    let detail = null, notify;
     if (preview)
-      getTerrain()
-        .then((field) => {
-          detail = field;
-        })
-        .catch(() => {});
-    // Apply detail only while the cover still conceals the map. A late
-    // field waits for the next pass; the existing final dissolve joins
-    // the preview to the detailed, live globe without an angle change.
+      ready.then((field) => {
+        detail = field;
+        notify?.();
+      }).catch(() => {});
+    const field = preview || (await ready);
+    const rig = await make(canvas, field);
+    if (!rig) return null;
     function refine() {
       if (!detail) return false;
-      const changed = rig.terrain(detail);
+      const changed = rig.terrain(detail, !Print.prefers.matches);
       detail = null;
       return changed;
     }
@@ -1136,7 +1149,16 @@
       gloss: Print.theme() === 'dark' ? 0.91 : 0.78,
       dark: Print.theme() === 'dark'
     });
-    return { rig, state, layout, refine };
+    return {
+      rig,
+      state,
+      layout,
+      refine,
+      density,
+      onChange(fn) {
+        notify = fn;
+      }
+    };
   }
   window.Globe = { attach, imprint };
 })();

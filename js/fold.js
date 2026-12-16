@@ -9,7 +9,7 @@
     chart = 0.812;
   const vertex = `#version 300 es
     precision highp float;
-    const int cols=480,rows=32;
+    const int cols=288,rows=20;
     const float height=${height};
     uniform vec2 fold,stage,scale,axis;
     uniform vec3 angle;
@@ -135,21 +135,8 @@
       pixel=vec4(colour*coverage,coverage);
     }`;
 
-  function program(gl) {
-    const job = gl.createProgram();
-    for (const [type, code] of [
-      [gl.VERTEX_SHADER, vertex],
-      [gl.FRAGMENT_SHADER, fragment]
-    ]) {
-      const unit = gl.createShader(type);
-      gl.shaderSource(unit, code);
-      gl.compileShader(unit);
-      if (!gl.getShaderParameter(unit, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(unit));
-      gl.attachShader(job, unit);
-      gl.deleteShader(unit);
-    }
-    gl.linkProgram(job);
-    if (!gl.getProgramParameter(job, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(job));
+  async function program(gl) {
+    const job = await window.StudioGraphics.linked(gl, vertex, fragment);
     gl.useProgram(job);
     const u = {};
     for (const key of [
@@ -283,7 +270,7 @@
     const gl = canvas.getContext('webgl2');
     let ink;
     try {
-      ink = program(gl);
+      ink = await program(gl);
     } catch {
       rig.dispose();
       return flatPaper(canvas);
@@ -303,21 +290,46 @@
       }
       if (mode === tone) return;
       mode = tone;
-      const w = 2048,
-        h = 1024;
-      rig.resize(w, h, 1);
-      rig.draw({ ...state(), t: 0, density: w / 1000, frame: { cx: w / 2, cy: h / 2, r: w / (2 * PI) } });
+      // Print directly into the texture. Reallocating the whole drawing
+      // buffer twice at the start of the gesture used to block the first pull.
+      const w = innerWidth < 720 ? 1024 : 1536,
+        h = w / 2;
+      const target = gl.createFramebuffer();
       if (print) gl.deleteTexture(print);
-      print = texture(gl, 2, null, { w, h });
+      print = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, print);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, print, 0);
+      gl.viewport(0, 0, w, h);
+      rig.draw({
+        ...state(),
+        t: 0,
+        printing: { w, h },
+        density: w / 1000,
+        frame: { cx: w / 2, cy: h / 2, r: w / (2 * PI) }
+      });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.deleteFramebuffer(target);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, print);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.viewport(0, 0, canvas.width, canvas.height);
     }
     function resetCover() {
       locale = '';
     }
+    const sqrtBudget = (w, h) => Math.sqrt(3250000 / (w * h));
     function draw(info, p) {
       const { w, h, origin, map } = info;
-      if (p < 0.3 && sky.refine()) mode = '';
+      if (sky.refine() && p < 0.31) mode = '';
       paint();
-      rig.resize(w, h, min(2, devicePixelRatio));
+      rig.resize(w, h, min(sky.density(), sqrtBudget(w, h)));
       const { x, y, s, page, roll, fold, prepare, front, flat } = paperPose(info, p);
       const open = clamp((p - 0.642) / 0.296);
       // After the projection has lifted, the backing paper moves beyond
@@ -349,7 +361,7 @@
         gl.uniform1f(u.flex, (1 - flat) * (0.71 * sin(PI * prepare) + 0.93 * sin(PI * fold)));
         gl.uniform4f(u.light, sun, peel * appear, facePlate, smooth(0.636, 0.763, p));
         gl.uniform1f(u.night, state().dark ? 1 : 0);
-        gl.drawArrays(gl.TRIANGLES, 0, 480 * 32 * 6);
+        gl.drawArrays(gl.TRIANGLES, 0, 288 * 20 * 6);
       }
       if (p > 0.609) {
         const normal = { ...state(), t: 1 };
@@ -369,7 +381,19 @@
       gl.deleteProgram(job);
       rig.dispose();
     }
-    return { draw, resetCover, close };
+    return {
+      draw,
+      resetCover,
+      close,
+      prepare() {
+        sky.refine();
+        paint();
+      },
+      onChange: sky.onChange,
+      get refining() {
+        return rig.refining;
+      }
+    };
   }
   window.AtlasFold = { build };
 })();

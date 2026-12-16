@@ -734,14 +734,19 @@ body.contact-transition {
   pointer-events: none;
   overflow-anchor: none;
 }
+body.contact-transition .all-frames.measuring:not([inert]) {
+  pointer-events: auto;
+}
 body.contact-transition #top :is(a, button) {
   pointer-events: none;
 }
 .all-frames.measuring {
   position: fixed;
+  z-index: 16;
   inset: 0;
   overflow: hidden;
-  visibility: hidden;
+  opacity: 0;
+  will-change: opacity;
   pointer-events: none;
 }
 @media (hover: hover) {

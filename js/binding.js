@@ -86,7 +86,7 @@
         gallery.style.removeProperty(k);
       for (const k of ['--lift', '--table', '--notes', '--sphere', '--prints', '--carry'])
         chart.style.removeProperty(k);
-      chart.classList.remove('carried', 'flat-turn');
+      chart.classList.remove('carried', 'flat-turn', 'folding');
       gallery.classList.remove('departing');
       Print.header.style.removeProperty('--crossing');
       Print.header.classList.remove('crossing', 'paper-lit');
@@ -146,6 +146,14 @@
           return;
         }
         surface = model;
+        model.onChange?.(wake);
+        // Warm the two textures as soon as the gallery is near. If a
+        // gesture arrives first, draw() takes over the same preparation.
+        const warm = () => {
+          if (!signal.aborted && surface === model && t <= 0 && present) model.prepare?.();
+        };
+        if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 220 });
+        else requestAnimationFrame(() => setTimeout(warm, 0));
         const drawing = model.canvas || canvas;
         shared.canvas = drawing;
         overlay.prepend(drawing);
@@ -158,11 +166,13 @@
           },
           { once: true }
         );
-        document.fonts.ready.then(() => {
-          if (signal.aborted) return;
-          surface?.resetCover();
-          update();
-        });
+        if (document.fonts.status !== 'loaded')
+          document.fonts.ready.then(() => {
+            if (signal.aborted) return;
+            surface?.resetCover();
+            warm();
+            update();
+          });
         update();
       } catch {
         if (!signal.aborted) fallback();
@@ -216,15 +226,19 @@
       // origin. Moving a document layer up in JS to cancel native scrolling
       // exposes two globes on the first fast swipe in mobile Safari.
       chart.classList.toggle('flat-turn', plainTurn);
+      chart.classList.toggle('folding', during && !plainTurn);
       paint(chart, '--lift', during && plainTurn ? top - remaining : 0, 'px');
       const cards = smooth(0.733, 0.953, desk);
       paint(chart, '--notes', desk >= 0.857 ? 1 : 0);
       paint(chart, '--prints', cards);
       paint(chart, '--carry', (1 - cards) * min(0.052 * w, 0.113 * h), 'px');
-      paint(chart, '--sphere', surface?.flat ? smooth(0.65, 0.81, desk) : handed ? 1 : 0);
+      const revealed = surface?.flat ? smooth(0.65, 0.81, desk) : handed ? 1 : 0;
+      if (revealed && chart.style.getPropertyValue('--sphere') === '0')
+        map.dispatchEvent(new Event('globevisible'));
+      paint(chart, '--sphere', revealed);
       const starting = smooth(0.0, 0.5, wall);
       paint(gallery, '--near', 1 + 0.158 * starting);
-      paint(gallery, '--focus', min(w * 0.02, 16.7) * smooth(0.103, 0.571, wall), 'px');
+
       paint(gallery, '--falloff', 1 - 0.88 * smooth(0.036, 0.492, wall));
       paint(gallery, '--exit-link', 1 - smooth(0.06, 0.262, wall));
       Print.header.classList.toggle('crossing', during);
@@ -238,12 +252,16 @@
       const origin = onBench(heights, view, bar);
       const pMap = { left: here.left, top: here.top - dock.top, w: here.width, h: here.height };
       const area = surface.draw({ w, h, origin, map: pMap }, p);
+      if (p > 0.608 && surface.refining) wake();
+      if (p >= 0.857) {
+        link.hidden = true;
+        return;
+      }
       paint(link, '--at-x', area.x, 'px');
       paint(link, '--at-y', area.y, 'px');
       paint(link, '--across', area.width, 'px');
       paint(link, '--deep', area.height, 'px');
-      link.hidden = p >= 0.857;
-      paint(overlay, '--shadow', sin(PI * smooth(0.035, 0.782, p)));
+      link.hidden = false;
     }
 
     // An explicit link follows the same fold at reading speed. There is

@@ -29,7 +29,7 @@
 .album.has-programme .museum {
   transform: scale(var(--near, 1));
   transform-origin: 51% 84%;
-  filter: blur(var(--focus, 0px)) brightness(var(--falloff, 1));
+  opacity: var(--falloff, 1);
 }
 #travel.after-gallery {
   z-index: 2;
@@ -84,6 +84,8 @@
   opacity: var(--prints, 1);
   transform: translate3d(0, var(--carry, 0px), 0);
 }
+.after-gallery.folding .collection,
+.after-gallery.twilight .collection,
 .after-gallery.carried .collection {
   transition: none;
 }
@@ -103,8 +105,7 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  filter: drop-shadow(1px 2px 1.1px rgb(9 6 3 / calc(0.36 * var(--shadow))))
-    drop-shadow(-11px 33px 36px rgb(9 6 3 / calc(0.44 * var(--shadow))));
+
 }
 .fold-route {
   position: absolute;
@@ -190,7 +191,7 @@
   pointer-events: none;
 }
 .daybook.projection-light .room-art {
-  filter: brightness(var(--matte-shade));
+  opacity: var(--matte-shade);
 }
 .cinema.projection-light::before {
   content: '';
@@ -250,9 +251,8 @@
   #travel.twilight .travel-table::after {
     opacity: calc(0.19 * var(--paper-shadow));
   }
-  #travel.twilight .table-print:not(.in-hand) .paper-mount,
-  #travel.twilight .desk-stamp:not(:hover) img {
-    filter: brightness(var(--paper-chrome));
+  #travel.twilight .collection {
+    opacity: calc(var(--prints,1) * var(--paper-chrome,1));
   }
   #astro.twilight .lake-stage {
     transform: translateY(var(--slide));

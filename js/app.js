@@ -634,42 +634,90 @@
   }
   async function showGrid(show, token) {
     if (unfolding || prefers.matches || !stage || window.scrollY > 4 || stage.renderer !== 'webgl') return;
-    const wasHidden = sheet.hidden;
-    const release = () => {
-      document.body.classList.remove('contact-transition');
-    };
+    const hero = byId('top');
+    const accept = () => stage.endTransition();
     unfolding = true;
     try {
-      if (show)
-        await Promise.race([
-          stage.preload(),
-          new Promise((r) => {
-            setTimeout(r, 155);
-          })
-        ]);
-      if (token !== switching) return;
       sheet.hidden = false;
-      sheet.classList.add('measuring');
+      sheet.inert = true;
+      sheet.classList.add('measuring', 'assembled');
       main.hidden = false;
       document.body.classList.add('contact-transition');
-      byId('top').classList.add('opening-sheet');
+      hero.classList.add('opening-sheet');
       stage.pause(false);
-      const slots = Array.from(sheet.querySelectorAll('.exposure'));
+      const slots = sheet.querySelectorAll('.exposure');
       if (!slots.length) return;
       const rects = [];
+      const visible = [];
       for (const slot of slots) {
         const index = Number(slot.parentElement.dataset.order);
-        if (Number.isInteger(index)) rects[index] = slot.getBoundingClientRect().toJSON();
+        const box = slot.getBoundingClientRect();
+        if (Number.isInteger(index)) rects[index] = box.toJSON();
+        if (box.bottom > 0 && box.top < innerHeight) {
+          visible.push(slot);
+        }
       }
-      if (token === switching) await stage.unfold(rects, show);
+      // Start the roll immediately. Only prints landing inside the
+      // viewport can possibly need a new texture during this movement.
+      for (const slot of visible) {
+        const image = slot.querySelector('img');
+        if (!image) continue;
+        image.loading = 'eager';
+        image.decode().catch(() => {});
+        const index = Number(slot.parentElement.dataset.order);
+        if (Number.isInteger(index)) stage.preparePrint(index);
+      }
+      // The actual page (including its labels and shadows) takes over
+      // while the strip is still moving, never after a blank frame.
+      const reveal = (progress) => {
+        const u = Math.max(0, Math.min(1, (progress - 0.68) / 0.30));
+        const opacity = u * u * (3 - 2 * u);
+        sheet.style.opacity = String(opacity);
+        // A reader can tap a legible work in the last few frames. Keep
+        // the same DOM target under the finger when it enters the flow.
+        if (show && opacity > 0.5 && sheet.inert) {
+          sheet.inert = false;
+          sheet.addEventListener('pointerdown', accept, { capture: true, once: true });
+        }
+      };
+      if (token === switching) await stage.unfold(rects, show, reveal);
     } finally {
+      sheet.removeEventListener('pointerdown', accept, true);
+      sheet.inert = false;
       sheet.classList.remove('measuring');
-      if (token === switching) sheet.hidden = wasHidden;
-      byId('top').classList.remove('opening-sheet');
-      release();
+      sheet.style.removeProperty('opacity');
+      if (token === switching) sheet.hidden = !show;
+      hero.classList.remove('opening-sheet');
+      document.body.classList.remove('contact-transition');
       unfolding = false;
     }
   }
+  // A slow image can outlive the flight, or the reader can interrupt
+  // it by scrolling. Anchor the existing pixels to the article itself.
+  function retainPrint(photo, source) {
+    if (!source?.width || !source.height || !photo?.isConnected ||
+        (photo.complete && photo.naturalWidth) || photo.parentElement.querySelector('.proof-copy')) return;
+    const copy = document.createElement('canvas');
+    const scale = Math.min(1, 960 / Math.max(source.width, source.height));
+    copy.width = Math.max(1, Math.round(source.width * scale));
+    copy.height = Math.max(1, Math.round(source.height * scale));
+    const ctx = copy.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(source, 0, 0, copy.width, copy.height);
+    copy.className = 'proof-copy';
+    copy.setAttribute('aria-hidden', 'true');
+    photo.after(copy);
+    photo.decode().then(() => {
+      if (!copy.isConnected || prefers.matches) return copy.remove();
+      const fade = copy.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 175, easing: 'ease-out', fill: 'both'
+      });
+      fade.finished.then(() => copy.remove(), () => copy.remove());
+    }, () => {
+      if (photo.naturalWidth) copy.remove();
+    });
+  }
+
   // Expand the actual photograph out of its curved gate. The geometry
   // meets the final image box before relinquishing the frame to the DOM.
   async function matchPrint(entry, show, token) {
@@ -697,13 +745,9 @@
       if (!photo) return false;
       if (show) {
         photo.loading = 'eager';
-        await Promise.race([
-          Promise.allSettled([photo.decode(), document.fonts.ready]),
-          new Promise((r) => {
-            setTimeout(r, 175);
-          })
-        ]);
-        if (!photo.naturalWidth || token !== switching || window.scrollY > 2) return false;
+        // Width and height are part of the catalogue. Start laying out
+        // the page immediately and decode in parallel with the movement.
+        photo.decode().catch(() => {});
       }
       main.hidden = false;
       reader.hidden = false;
@@ -713,23 +757,35 @@
       hero.classList.add('opening-sheet');
       reader.classList.add('in-gate');
       reader.inert = true;
-      hero.insertBefore(reader, hero.querySelector('.screen'));
+      const move = hero.moveBefore ? 'moveBefore' : 'insertBefore';
+      hero[move](reader, hero.querySelector('.screen'));
       photo.classList.add('under-gate');
       const r = Print.pictureBox(photo);
       const v = hero.querySelector('.ribbon').getBoundingClientRect();
       const rect = { ...r, left: r.left - v.left, top: r.top - v.top };
       if (!r.width || !r.height || rect.top > innerHeight * 0.92) return false;
-      const cover = (amount) => {
+      const cover = (amount, clock) => {
         reader.style.opacity = String(Math.max(0, Math.min(1, (amount - 0.065) * 1.26)));
+        if (entry.picture.mount) return;
+        // Let the already painted image take over from the GPU during
+        // the last few aligned frames instead of swapping on completion.
+        const blend = photo.naturalWidth && photo.complete ? Math.max(0, Math.min(1, (clock - 0.78) / 0.19)) : 0;
+        photo.classList.toggle('under-gate', blend === 0);
+        hero.style.setProperty('--screen-ink', String(1 - blend));
       };
       await stage.enlarge(rect, show, cover);
+      if (show && switching === token) retainPrint(photo, stage.proof(entry.index));
       return true;
     } finally {
       reader.classList.remove('in-gate');
       photo?.classList.remove('under-gate');
       reader.inert = false;
       reader.style.removeProperty('opacity');
-      if (reader.parentElement !== oldHost) oldHost.insertBefore(reader, after);
+      hero.style.removeProperty('--screen-ink');
+      if (reader.parentElement !== oldHost) {
+        if (oldHost.moveBefore && reader.isConnected) oldHost.moveBefore(reader, after);
+        else oldHost.insertBefore(reader, after);
+      }
       if (token === switching) reader.hidden = hidden;
       document.body.classList.remove('contact-transition', 'cut-to-print');
       hero.classList.remove('opening-sheet');
@@ -819,19 +875,43 @@
   function prepareLiveJoin(entry, reference, backward) {
     if (!reference || reference.poster || reference.exposure != null) return null;
     const old = backward ? heroInReader(entry, false) : reference.surface;
-    if (!old?.matches('img') || !old.naturalWidth || !visiblePrint(old)) return null;
+    if (!old?.matches('img') || !visiblePrint(old)) return null;
+    const preview = old.naturalWidth ? null : old.parentElement.querySelector('canvas');
+    if (!old.naturalWidth && !preview?.width) return null;
+    const index = !!reference.surface?.closest('.proofs');
     const [a, b] = entry.picture.ar.split('/').map(Number);
-    const start = Print.pictureBox(old);
-    if (Math.abs(Math.log(start.width / start.height / (a / b))) > 0.08) return null;
+    // Track the actual pixels, including cover crops at the edges of
+    // contact prints. Both rectangles are in viewport coordinates.
+    function visibleBox(el) {
+      const box = Print.pictureBox(el);
+      const scale = Math.max(box.width / a, box.height / b);
+      const dx = Math.max(0, a * scale - box.width);
+      const dy = Math.max(0, b * scale - box.height);
+      if (dx + dy < 2) return { ...box, crop: 'inset(0% 0% 0% 0%)' };
+      if (!index && Math.abs(Math.log(box.width / box.height / (a / b))) > 0.08) return null;
+      const pos = getComputedStyle(el).objectPosition.split(' ');
+      const at = (s) => s?.endsWith('%') ? parseFloat(s) / 100 : 0.5;
+      const width = a * scale, height = b * scale;
+      const x = dx * at(pos[0]), y = dy * at(pos[1]);
+      const crop = [y / height, (dx - x) / width, (dy - y) / height, x / width];
+      return {
+        left: box.left - x, top: box.top - y, width, height, angle: box.angle,
+        crop: 'inset(' + crop.map(n => (100 * n).toFixed(4) + '%').join(' ') + ')'
+      };
+    }
+    const start = visibleBox(old);
+    if (!start) return null;
     const layer = document.createElement('div');
     layer.className = 'page-flight';
     layer.inert = true;
     layer.setAttribute('aria-hidden', 'true');
-    const image = old.cloneNode();
+    const image = (preview || old).cloneNode();
+    if (preview) image.getContext('2d')?.drawImage(preview, 0, 0);
     image.removeAttribute('id');
     image.className = 'flying-print';
     image.alt = '';
     image.loading = 'eager';
+    image.decoding = 'sync';
     layer.append(image);
     let target, visibility, trip, events;
     let ended = false;
@@ -840,6 +920,8 @@
       ended = true;
       events?.abort();
       trip?.cancel();
+      if (!backward && target?.isConnected && target.closest('#reader') && !target.complete)
+        retainPrint(target, image);
       layer.remove();
       if (visibility !== undefined && target?.style.visibility === 'hidden')
         target.style.visibility = visibility;
@@ -852,8 +934,8 @@
           : reference.surface
         : heroInReader(entry, false);
       if (!target?.matches('img') || !visiblePrint(target)) return finish();
-      const end = Print.pictureBox(target);
-      if (Math.abs(Math.log(end.width / end.height / (a / b))) > 0.08) return finish();
+      const end = visibleBox(target);
+      if (!end) return finish();
       const x = start.left + start.width / 2 - end.left - end.width / 2;
       const y = start.top + start.height / 2 - end.top - end.height / 2;
       Object.assign(image.style, {
@@ -870,14 +952,17 @@
       trip = image.animate(
         [
           {
-            transform: `translate3d(${x}px,${y}px,0) rotate(${(start.angle * 180) / Math.PI}deg) scale(${start.width / end.width})`
+            transform: `translate3d(${x}px,${y}px,0) rotate(${start.angle}rad) scale(${start.width / end.width})`,
+            clipPath: start.crop
           },
-          { transform: `rotate(${(end.angle * 180) / Math.PI}deg)` }
+          { transform: `translate3d(0,0,0) rotate(${end.angle}rad) scale(1)`, clipPath: end.crop }
         ],
-        { duration: 360, easing: 'cubic-bezier(.23,.65,.18,1)', fill: 'both' }
+        { duration: index ? 442 : 360, easing: 'cubic-bezier(.23,.65,.18,1)', fill: 'both' }
       );
       endFlight = finish;
       events = new AbortController();
+      // A history traversal emits hashchange after popstate. A real
+      // change of destination is already handled by render().
       const landingY = scrollY;
       addEventListener(
         'scroll',
@@ -892,7 +977,6 @@
         'keydown',
         'resize',
         'popstate',
-        'hashchange',
         'beforetranslation',
         'paperchange',
         'pagehide'
@@ -902,7 +986,15 @@
       document.addEventListener('visibilitychange', finish, { signal: events.signal });
       // A cached thumbnail can stay in the final position until the full
       // photograph is decoded, without preventing any new interaction.
-      Promise.allSettled([trip.finished, target.decode()]).then(finish);
+      Promise.allSettled([trip.finished, target.decode()]).then(() => {
+        if (ended) return;
+        if (!target.naturalWidth && old.naturalWidth && old.src !== target.src)
+          target.src = old.currentSrc || old.src;
+        target.style.visibility = visibility;
+        layer.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 100, fill: 'forwards', easing: 'ease-out'
+        }).finished.then(finish, finish);
+      });
     }
     return { complete, finish };
   }
@@ -1232,16 +1324,20 @@
     }
     if (token !== switching) return;
     const touchInput = Print.pointerType === 'touch' || matchMedia('(pointer: coarse)').matches;
+    const fromIndex = next === 'sheet' || oldMode === 'sheet';
     const activeCut =
       !matched &&
       !readerOnly &&
       !first &&
       !prefers.matches &&
       !document.hidden &&
-      (touchInput || document.startViewTransition) &&
+      (fromIndex || touchInput || document.startViewTransition) &&
       !options.flip;
-    const joinPrint = touchInput ? prepareLiveJoin : prepareJoin;
     const backward = pop && oldMode === 'entry';
+    // A moving pointer used to cancel the whole document snapshot in
+    // mid-flight. Carry the index print over the interactive page instead.
+    const livePrint = touchInput || (fromIndex && (entry || activeEntry)?.type !== 'sky');
+    const joinPrint = livePrint ? prepareLiveJoin : prepareJoin;
     let join = null;
     if (activeCut && !backward && options.source && entry) {
       const ref = candidate(options.source, entry);
@@ -1254,7 +1350,7 @@
     // Reserve document snapshots for a photograph that actually crosses
     // between pages. An ordinary chapter cut has no shared surface and
     // must leave the persistent navigation available to a second tap.
-    if (!matched && !readerOnly && join && !touchInput && document.startViewTransition) {
+    if (!matched && !readerOnly && join && !livePrint && document.startViewTransition) {
       let update = false;
       const change = () => {
         if (!update && token === switching) {
@@ -1280,11 +1376,11 @@
       }
     } else {
       switchPage();
-      if (touchInput) join?.complete();
-      if ((fade || (touchInput && join)) && !matched) {
-        const surface = next === 'entry' ? reader : readingTarget(k) || main;
-        surface?.animate([{ opacity: jump ? 0.76 : 0.54 }, { opacity: 1 }], {
-          duration: jump ? 216 : 300,
+      if (livePrint) join?.complete();
+      if ((fade || (livePrint && join) || (backward && next === 'sheet' && !prefers.matches)) && !matched) {
+        const surface = next === 'entry' ? reader : next === 'sheet' ? sheet : readingTarget(k) || main;
+        surface?.animate([{ opacity: jump ? 0.76 : join ? 0.12 : 0.54 }, { opacity: 1 }], {
+          duration: jump ? 216 : join ? 380 : 300,
           easing: 'ease-out'
         });
       }

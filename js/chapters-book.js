@@ -330,8 +330,8 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
   };
   const mix = (a, b, k) => a + (b - a) * k;
   const eye = 7.6;
-  const segments = 344,
-    rows = 172;
+  const segments = 240,
+    rows = 120;
 
   const vertex = `#version 300 es
   precision highp float;
@@ -534,6 +534,11 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
     float south=heightAt(uv+vec2(0.,scale.y));
     float feather=clamp(fwidth(h)*.63,.013,.072);
     float ground=smoothstep(.50-feather,.50+feather,h);
+    if(refinement<1.){
+      float a=texture(previous,uv).r, b=texture(atlas,uv).r;
+      float sa=clamp(.63*fwidth(a),.013,.072), sb=clamp(.63*fwidth(b),.013,.072);
+      ground=mix(smoothstep(.5-sa,.5+sa,a),smoothstep(.5-sb,.5+sb,b),refinement);
+    }
     float shore=max(0.,1.-abs(.5-h)*4.8);
     float ridge=clamp((h-.655)*2.9,0.,1.);
     float depth=clamp((.352-h)*3.12,0.,1.);
@@ -588,10 +593,13 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
   }`;
 
   async function decode(field) {
-    const binary =
-      typeof Uint8Array.fromBase64 === 'function'
-        ? Uint8Array.fromBase64(field.values)
-        : Uint8Array.from(atob(field.values), (c) => c.charCodeAt(0));
+    let binary;
+    if (typeof Uint8Array.fromBase64 === 'function') binary = Uint8Array.fromBase64(field.values);
+    else {
+      const bytes = atob(field.values);
+      binary = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) binary[i] = bytes.charCodeAt(i);
+    }
     const input = new Blob([binary]).stream().pipeThrough(new DecompressionStream('deflate'));
     const data = new Uint8Array(await new Response(input).arrayBuffer());
     if (data.length !== field.width * field.height) throw Error('Atlas size mismatch');
@@ -599,7 +607,7 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
       const end = row + field.width;
       for (let i = row + 1; i < end; i++) data[i] += data[i - 1];
     }
-    return { data, width: field.width, height: field.height };
+    return { data, width: field.width, height: field.height, readyAt: performance.now() };
   }
 
   // Rotate through longitude, elevation and the fixed angle of the axis.
@@ -663,7 +671,13 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
     const k = view.r / (1 - Z / eye);
     return { x: view.cx + k * X, y: view.cy - k * Y, z: Z, visible: Z > 1 / eye };
   }
-  function make(canvas, field) {
+  // Both views use the same physical pixel grid, including on a Retina
+  // screen. The clock belongs to the terrain, never to a particular canvas.
+  const softenMS = 960;
+  function density() {
+    return min(2, max(1.25, window.devicePixelRatio || 1));
+  }
+  async function make(canvas, field) {
     const graphics = window.StudioGraphics;
     if (graphics?.software) return null;
     const gl = canvas.getContext('webgl2', {
@@ -678,20 +692,7 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       return null;
     }
-    const program = gl.createProgram();
-    for (const [kind, code] of [
-      [gl.VERTEX_SHADER, vertex],
-      [gl.FRAGMENT_SHADER, fragment]
-    ]) {
-      const shader = gl.createShader(kind);
-      gl.shaderSource(shader, code);
-      gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
-      gl.attachShader(program, shader);
-      gl.deleteShader(shader);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+    const program = await graphics.linked(gl, vertex, fragment);
     gl.useProgram(program);
     const names = [
       'atlas',
@@ -726,7 +727,7 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
         previous = key;
         oldPixel = pixel;
         key = gl.createTexture();
-        changedAt = performance.now();
+        changedAt = field.readyAt ?? performance.now();
       }
       pixel = [1 / field.width, 1 / field.height];
       gl.useProgram(program);
@@ -761,7 +762,7 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
     function resize(width, height, dpr) {
       w = width;
       h = height;
-      factor = dpr || min(2.4, max(1.26, window.devicePixelRatio || 1), sqrt(1750000 / (w * h)));
+      factor = dpr || min(density(), sqrt(1750000 / (w * h)));
       const cw = max(1, round(w * factor)),
         ch = max(1, round(h * factor));
       if (canvas.width !== cw || canvas.height !== ch) {
@@ -771,10 +772,11 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
       }
     }
     function draw(state) {
-      const view = layout(w, h, state);
+      const view = layout(state.printing?.w || w, state.printing?.h || h, state);
       const { curve, cx, cy, r, rotation } = view;
-      const refinement = previous ? smooth(0, 1, (performance.now() - changedAt) / 240) : 1;
-      if (previous && refinement === 1) {
+      const refinement =
+        previous && !state.printing ? smooth(0, 1, (performance.now() - changedAt) / softenMS) : 1;
+      if (previous && !state.printing && refinement === 1) {
         gl.deleteTexture(previous);
         previous = null;
       }
@@ -791,7 +793,7 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       }
-      gl.uniform4f(u.stage, (2 * cx) / w - 1, 1 - (2 * cy) / h, (2 * r) / w, (2 * r) / h);
+      gl.uniform4f(u.stage, (2 * cx) / view.w - 1, 1 - (2 * cy) / view.h, (2 * r) / view.w, (2 * r) / view.h);
       const ring = state.ring || 0;
       gl.uniform1i(u.instrument, ring);
       gl.uniformMatrix3fv(
@@ -1118,7 +1120,7 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
         firstCanvas = null;
         reflect();
       }
-      if (waiting || surface.refining) rise();
+      if (waiting || (surface.refining && !map.closest('.carried'))) rise();
       else last = 0;
     }
     function reflect() {
@@ -1207,6 +1209,7 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
       starting = true;
       try {
         const preview = window.Pocket?.terrain?.();
+        const detail = !shared?.detailed && preview ? getTerrain().catch(() => null) : null;
         const field = preview || (await getTerrain());
         if (destroyed) return;
         if (shared && !shared.rig.software && shared.canvas.getContext('webgl2')?.isContextLost())
@@ -1215,9 +1218,13 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
           let canvas = document.createElement('canvas');
           let rig;
           try {
-            rig = make(canvas, field);
+            rig = await make(canvas, field);
           } catch {
             // A shader may be unavailable even after a context was created.
+          }
+          if (destroyed) {
+            rig?.dispose();
+            return;
           }
           if (!rig) {
             canvas = document.createElement('canvas');
@@ -1249,9 +1256,9 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
         // rotation, pointer state and projection remain untouched.
         const active = shared;
         if (!active.detailed)
-          getTerrain()
+          (detail || getTerrain())
             .then((field) => {
-              if (destroyed || shared !== active || active.detailed) return;
+              if (!field || destroyed || shared !== active || active.detailed) return;
               if (active.rig.terrain) {
                 active.rig.terrain(field, !prefers.matches);
               } else {
@@ -1360,6 +1367,13 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
     });
     watch(trigger, 'click', () => change(!desired));
     watch(buttonBar.querySelector('[data-recenter]'), 'click', recenter);
+    watch(map, 'globevisible', () => {
+      // The incoming surface must already have the same terrain sample
+      // on its first visible paint, even after a long invisible interval.
+      if (!surface || !ready || !near) return;
+      if (step) cancelAnimationFrame(step);
+      draw(performance.now());
+    });
     watch(window, 'paperchange', rise);
     watch(window, 'blur', () => {
       gesture = null;
@@ -1422,22 +1436,21 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
   async function imprint(canvas, preview) {
     // The small, registered field is enough to lift a printed programme.
     // Network latency must not decide whether its first movement exists.
-    const field = preview || (await getTerrain());
-    const rig = make(canvas, field);
-    if (!rig) return null;
-    let detail = null;
+    // Start the same elevation request as the live globe while the
+    // graphics driver compiles. The paper needn't wait for either copy.
+    const ready = getTerrain();
+    let detail = null, notify;
     if (preview)
-      getTerrain()
-        .then((field) => {
-          detail = field;
-        })
-        .catch(() => {});
-    // Apply detail only while the cover still conceals the map. A late
-    // field waits for the next pass; the existing final dissolve joins
-    // the preview to the detailed, live globe without an angle change.
+      ready.then((field) => {
+        detail = field;
+        notify?.();
+      }).catch(() => {});
+    const field = preview || (await ready);
+    const rig = await make(canvas, field);
+    if (!rig) return null;
     function refine() {
       if (!detail) return false;
-      const changed = rig.terrain(detail);
+      const changed = rig.terrain(detail, !Print.prefers.matches);
       detail = null;
       return changed;
     }
@@ -1454,7 +1467,16 @@ window.WORLD_MAP_PATH="M315.6 400.8Q319.3 401.9 317.4 402.7Q315.4 403.5 314.2 40
       gloss: Print.theme() === 'dark' ? 0.91 : 0.78,
       dark: Print.theme() === 'dark'
     });
-    return { rig, state, layout, refine };
+    return {
+      rig,
+      state,
+      layout,
+      refine,
+      density,
+      onChange(fn) {
+        notify = fn;
+      }
+    };
   }
   window.Globe = { attach, imprint };
 })();
@@ -4638,7 +4660,7 @@ window.Tekapo.spur = {
     chart = 0.812;
   const vertex = `#version 300 es
     precision highp float;
-    const int cols=480,rows=32;
+    const int cols=288,rows=20;
     const float height=${height};
     uniform vec2 fold,stage,scale,axis;
     uniform vec3 angle;
@@ -4764,21 +4786,8 @@ window.Tekapo.spur = {
       pixel=vec4(colour*coverage,coverage);
     }`;
 
-  function program(gl) {
-    const job = gl.createProgram();
-    for (const [type, code] of [
-      [gl.VERTEX_SHADER, vertex],
-      [gl.FRAGMENT_SHADER, fragment]
-    ]) {
-      const unit = gl.createShader(type);
-      gl.shaderSource(unit, code);
-      gl.compileShader(unit);
-      if (!gl.getShaderParameter(unit, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(unit));
-      gl.attachShader(job, unit);
-      gl.deleteShader(unit);
-    }
-    gl.linkProgram(job);
-    if (!gl.getProgramParameter(job, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(job));
+  async function program(gl) {
+    const job = await window.StudioGraphics.linked(gl, vertex, fragment);
     gl.useProgram(job);
     const u = {};
     for (const key of [
@@ -4912,7 +4921,7 @@ window.Tekapo.spur = {
     const gl = canvas.getContext('webgl2');
     let ink;
     try {
-      ink = program(gl);
+      ink = await program(gl);
     } catch {
       rig.dispose();
       return flatPaper(canvas);
@@ -4932,21 +4941,46 @@ window.Tekapo.spur = {
       }
       if (mode === tone) return;
       mode = tone;
-      const w = 2048,
-        h = 1024;
-      rig.resize(w, h, 1);
-      rig.draw({ ...state(), t: 0, density: w / 1000, frame: { cx: w / 2, cy: h / 2, r: w / (2 * PI) } });
+      // Print directly into the texture. Reallocating the whole drawing
+      // buffer twice at the start of the gesture used to block the first pull.
+      const w = innerWidth < 720 ? 1024 : 1536,
+        h = w / 2;
+      const target = gl.createFramebuffer();
       if (print) gl.deleteTexture(print);
-      print = texture(gl, 2, null, { w, h });
+      print = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, print);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, print, 0);
+      gl.viewport(0, 0, w, h);
+      rig.draw({
+        ...state(),
+        t: 0,
+        printing: { w, h },
+        density: w / 1000,
+        frame: { cx: w / 2, cy: h / 2, r: w / (2 * PI) }
+      });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.deleteFramebuffer(target);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, print);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.viewport(0, 0, canvas.width, canvas.height);
     }
     function resetCover() {
       locale = '';
     }
+    const sqrtBudget = (w, h) => Math.sqrt(3250000 / (w * h));
     function draw(info, p) {
       const { w, h, origin, map } = info;
-      if (p < 0.3 && sky.refine()) mode = '';
+      if (sky.refine() && p < 0.31) mode = '';
       paint();
-      rig.resize(w, h, min(2, devicePixelRatio));
+      rig.resize(w, h, min(sky.density(), sqrtBudget(w, h)));
       const { x, y, s, page, roll, fold, prepare, front, flat } = paperPose(info, p);
       const open = clamp((p - 0.642) / 0.296);
       // After the projection has lifted, the backing paper moves beyond
@@ -4978,7 +5012,7 @@ window.Tekapo.spur = {
         gl.uniform1f(u.flex, (1 - flat) * (0.71 * sin(PI * prepare) + 0.93 * sin(PI * fold)));
         gl.uniform4f(u.light, sun, peel * appear, facePlate, smooth(0.636, 0.763, p));
         gl.uniform1f(u.night, state().dark ? 1 : 0);
-        gl.drawArrays(gl.TRIANGLES, 0, 480 * 32 * 6);
+        gl.drawArrays(gl.TRIANGLES, 0, 288 * 20 * 6);
       }
       if (p > 0.609) {
         const normal = { ...state(), t: 1 };
@@ -4998,7 +5032,19 @@ window.Tekapo.spur = {
       gl.deleteProgram(job);
       rig.dispose();
     }
-    return { draw, resetCover, close };
+    return {
+      draw,
+      resetCover,
+      close,
+      prepare() {
+        sky.refine();
+        paint();
+      },
+      onChange: sky.onChange,
+      get refining() {
+        return rig.refining;
+      }
+    };
   }
   window.AtlasFold = { build };
 })();
@@ -5092,7 +5138,7 @@ window.Tekapo.spur = {
         gallery.style.removeProperty(k);
       for (const k of ['--lift', '--table', '--notes', '--sphere', '--prints', '--carry'])
         chart.style.removeProperty(k);
-      chart.classList.remove('carried', 'flat-turn');
+      chart.classList.remove('carried', 'flat-turn', 'folding');
       gallery.classList.remove('departing');
       Print.header.style.removeProperty('--crossing');
       Print.header.classList.remove('crossing', 'paper-lit');
@@ -5152,6 +5198,14 @@ window.Tekapo.spur = {
           return;
         }
         surface = model;
+        model.onChange?.(wake);
+        // Warm the two textures as soon as the gallery is near. If a
+        // gesture arrives first, draw() takes over the same preparation.
+        const warm = () => {
+          if (!signal.aborted && surface === model && t <= 0 && present) model.prepare?.();
+        };
+        if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 220 });
+        else requestAnimationFrame(() => setTimeout(warm, 0));
         const drawing = model.canvas || canvas;
         shared.canvas = drawing;
         overlay.prepend(drawing);
@@ -5164,11 +5218,13 @@ window.Tekapo.spur = {
           },
           { once: true }
         );
-        document.fonts.ready.then(() => {
-          if (signal.aborted) return;
-          surface?.resetCover();
-          update();
-        });
+        if (document.fonts.status !== 'loaded')
+          document.fonts.ready.then(() => {
+            if (signal.aborted) return;
+            surface?.resetCover();
+            warm();
+            update();
+          });
         update();
       } catch {
         if (!signal.aborted) fallback();
@@ -5222,15 +5278,19 @@ window.Tekapo.spur = {
       // origin. Moving a document layer up in JS to cancel native scrolling
       // exposes two globes on the first fast swipe in mobile Safari.
       chart.classList.toggle('flat-turn', plainTurn);
+      chart.classList.toggle('folding', during && !plainTurn);
       paint(chart, '--lift', during && plainTurn ? top - remaining : 0, 'px');
       const cards = smooth(0.733, 0.953, desk);
       paint(chart, '--notes', desk >= 0.857 ? 1 : 0);
       paint(chart, '--prints', cards);
       paint(chart, '--carry', (1 - cards) * min(0.052 * w, 0.113 * h), 'px');
-      paint(chart, '--sphere', surface?.flat ? smooth(0.65, 0.81, desk) : handed ? 1 : 0);
+      const revealed = surface?.flat ? smooth(0.65, 0.81, desk) : handed ? 1 : 0;
+      if (revealed && chart.style.getPropertyValue('--sphere') === '0')
+        map.dispatchEvent(new Event('globevisible'));
+      paint(chart, '--sphere', revealed);
       const starting = smooth(0.0, 0.5, wall);
       paint(gallery, '--near', 1 + 0.158 * starting);
-      paint(gallery, '--focus', min(w * 0.02, 16.7) * smooth(0.103, 0.571, wall), 'px');
+
       paint(gallery, '--falloff', 1 - 0.88 * smooth(0.036, 0.492, wall));
       paint(gallery, '--exit-link', 1 - smooth(0.06, 0.262, wall));
       Print.header.classList.toggle('crossing', during);
@@ -5244,12 +5304,16 @@ window.Tekapo.spur = {
       const origin = onBench(heights, view, bar);
       const pMap = { left: here.left, top: here.top - dock.top, w: here.width, h: here.height };
       const area = surface.draw({ w, h, origin, map: pMap }, p);
+      if (p > 0.608 && surface.refining) wake();
+      if (p >= 0.857) {
+        link.hidden = true;
+        return;
+      }
       paint(link, '--at-x', area.x, 'px');
       paint(link, '--at-y', area.y, 'px');
       paint(link, '--across', area.width, 'px');
       paint(link, '--deep', area.height, 'px');
-      link.hidden = p >= 0.857;
-      paint(overlay, '--shadow', sin(PI * smooth(0.035, 0.782, p)));
+      link.hidden = false;
     }
 
     // An explicit link follows the same fold at reading speed. There is

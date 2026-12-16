@@ -29,8 +29,8 @@
   // work address must never replay the first movement over the reader.
   const cover = !isTravel && !html.dataset.arrival;
   const visit = performance.getEntriesByType?.('navigation')?.[0];
-  if (cover && visit?.type !== 'back_forward' && !document.hidden) {
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData)
+  if (cover && visit?.type !== 'back_forward') {
+    if (!document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData)
       html.dataset.leader = 'ready';
     if (!get('studio-switches-shown')) html.dataset.invite = 'pending';
   }
